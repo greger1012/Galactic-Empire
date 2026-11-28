@@ -76,6 +76,20 @@ export function countEnemiesInSystem(planets: Planet[], systemId: string): numbe
   return planetsInSystem(planets, systemId).filter((p) => p.owner === 'enemy').length
 }
 
+export function getAdjacentSystemIds(systemId: string): string[] {
+  return ADJACENCY[systemId] ?? []
+}
+
+export function countUnchartedAdjacentSystems(
+  systemId: string,
+  starSystems: StarSystem[]
+): number {
+  return getAdjacentSystemIds(systemId).filter((id) => {
+    const sys = starSystems.find((s) => s.id === id)
+    return sys && !sys.charted
+  }).length
+}
+
 export function getGalacticMapBounds(systems: StarSystem[], padding = 8) {
   let minX = 50
   let maxX = 50

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ConquestDossierPanel } from './ConquestDossierPanel'
+import { SystemConquestBanner } from './SystemConquestBanner'
 import { ENEMY_FACTIONS, PLANET_TYPE_INFO, getPlanetTypeSummary } from '../game/constants'
 import { getDeepVoidTierLabel } from '../game/deepVoid'
 import { getGalaxyMapBounds, getPlanetMapPosition } from '../game/frontierGeneration'
@@ -133,10 +134,12 @@ function useMapViewport(
 
 function GalacticChart({
   starSystems,
+  planets,
   selectedSystemId,
   onSelectSystem,
 }: {
   starSystems: StarSystem[]
+  planets: Planet[]
   selectedSystemId: string
   onSelectSystem: (id: string) => void
 }) {
@@ -189,19 +192,27 @@ function GalacticChart({
           {starSystems.map((system) => {
             const { x, y } = getSystemGalacticPosition(system, bounds)
             const isSelected = system.id === selectedSystemId
-            const status = system.charted ? ' · charted' : ' · sensor ghost'
+            const worlds = planets.filter((p) => (p.systemId ?? FOUNDING_SYSTEM_ID) === system.id)
+            const throne = worlds.filter((p) => p.owner === 'player').length
+            const contested = worlds.filter((p) => p.owner === 'enemy').length
+            const holdLabel =
+              system.charted && worlds.length > 0 ? ` ${throne}/${worlds.length} secured` : ''
+            const status = system.charted ? ` · charted${holdLabel}` : ' · sensor ghost'
             return (
               <button
                 key={system.id}
                 type="button"
-                className={`star-system-node${system.charted ? ' charted' : ' uncharted'}${system.isFounding ? ' founding' : ''}${isSelected ? ' selected' : ''}`}
+                className={`star-system-node${system.charted ? ' charted' : ' uncharted'}${system.isFounding ? ' founding' : ''}${isSelected ? ' selected' : ''}${contested === 0 && worlds.length > 0 ? ' system-clear' : ''}`}
                 style={{ left: x, top: y }}
                 onClick={() => handleSystemClick(system)}
-                title={`${system.name} (${system.starLabel})${status}`}
+                title={`${system.name} (${system.starLabel})${status}${contested > 0 ? ` · ${contested} contested` : ''}`}
                 disabled={!system.charted}
               >
                 <span className="star-system-icon">{system.isFounding ? '☀️' : system.charted ? '⭐' : '✦'}</span>
                 <span className="star-system-name">{system.name}</span>
+                {system.charted && worlds.length > 0 && (
+                  <span className="star-system-hold">{throne}/{worlds.length}</span>
+                )}
               </button>
             )
           })}
@@ -363,9 +374,12 @@ export function GalaxyMap() {
 
       {mapCallout && <p className="galactic-progression-callout">{mapCallout}</p>}
 
+      <SystemConquestBanner systemId={selectedSystemId} />
+
       {stellarMapView === 'galaxy' ? (
         <GalacticChart
           starSystems={starSystems}
+          planets={planets}
           selectedSystemId={selectedSystemId}
           onSelectSystem={selectStarSystem}
         />

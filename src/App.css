@@ -422,6 +422,61 @@
   line-height: 1.2;
 }
 
+.star-system-hold {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--accent-cyan);
+}
+
+.star-system-node.system-clear .star-system-hold {
+  color: var(--accent);
+}
+
+.system-conquest-banner {
+  margin-bottom: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid rgba(110, 196, 216, 0.28);
+  background: rgba(110, 196, 216, 0.06);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.system-conquest-banner.secured {
+  border-color: rgba(201, 162, 39, 0.35);
+  background: rgba(201, 162, 39, 0.06);
+}
+
+.system-conquest-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+  margin-bottom: 0.35rem;
+}
+
+.system-conquest-secured {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent-cyan);
+}
+
+.system-conquest-contested {
+  font-size: 0.75rem;
+  color: #f0a080;
+}
+
+.system-conquest-frontier {
+  font-size: 0.72rem;
+  color: #c4a8ff;
+}
+
+.system-conquest-milestone {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
 .planet-system-line {
   font-size: 0.75rem;
   color: var(--accent-cyan);
