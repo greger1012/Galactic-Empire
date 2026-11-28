@@ -1,4 +1,5 @@
 import { MASTERY_MANDATE_COUNT, getChronicleMandateViews } from '../game/chronicleMandates'
+import { getChronicleTrackerSnapshot } from '../game/chronicleTracker'
 import {
   getFrontierChronicleViews,
   isFrontierChronicleUnlocked,
@@ -26,10 +27,14 @@ export function ChroniclePanel() {
     () => isFrontierChronicleUnlocked(useGameStore.getState()),
     [chronicle, frontierWave]
   )
+  const tracker = useMemo(
+    () => getChronicleTrackerSnapshot(useGameStore.getState()),
+    [chronicle, frontierWave, planets, fleet, research]
+  )
   const completed = chronicle.completed.length
 
   return (
-    <section className="panel chronicle-panel">
+    <section id="chronicle-panel" className="panel chronicle-panel">
       <h2>{LORE.chroniclePanelTitle}</h2>
       <p className="chronicle-subtitle">{LORE.chroniclePanelSubtitle}</p>
       <div className="chronicle-mastery-track">
@@ -45,11 +50,20 @@ export function ChroniclePanel() {
         </span>
       </div>
 
+      {tracker.nextMastery && !tracker.masteryVictory && (
+        <p className="chronicle-next-callout">
+          Closest mastery chronicle: <strong>{tracker.nextMastery.icon} {tracker.nextMastery.title}</strong> (
+          {tracker.nextMastery.current}/{tracker.nextMastery.target})
+        </p>
+      )}
+
       <div className="chronicle-list">
         {views.map((mandate) => (
           <div
             key={mandate.id}
-            className={`chronicle-card${mandate.done ? ' done' : ''}`}
+            className={`chronicle-card${mandate.done ? ' done' : ''}${
+              tracker.nextMastery?.id === mandate.id ? ' chronicle-focus' : ''
+            }`}
           >
             <span className="chronicle-icon">{mandate.icon}</span>
             <div className="chronicle-body">
@@ -86,7 +100,9 @@ export function ChroniclePanel() {
             {frontierViews.map((mandate) => (
               <div
                 key={mandate.id}
-                className={`chronicle-card frontier${mandate.done ? ' done' : ''}`}
+                className={`chronicle-card frontier${mandate.done ? ' done' : ''}${
+                  tracker.nextFrontier?.id === mandate.id ? ' chronicle-focus' : ''
+                }`}
               >
                 <span className="chronicle-icon">{mandate.icon}</span>
                 <div className="chronicle-body">

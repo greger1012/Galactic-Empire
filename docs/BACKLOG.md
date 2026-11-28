@@ -6,11 +6,10 @@ Priority top = next recommended slice. Agents: implement one **ready** item per 
 
 | Prio | Item | Why |
 |------|------|-----|
-| 1 | **Imperial Chronicle tracker UI** | Surface Mandate of Mastery + Void Frontier Chronicle progress; reduces “what’s my goal?” friction |
-| 2 | **Per-system conquest summary on map** | e.g. “4/7 secured”, hyperlane unlock hint, next void wave — ties Cartography + dossier |
-| 3 | **Fleet advisory on Void Forge** | Reuse `conquestAssessment`: “+N destroyers → Favorable on selected target” |
-| 4 | **Pacification UX** | Progress bar, chronicle on complete; optional credits spend to shorten unrest |
-| 5 | **Post-assault debrief card** | Orbital + ground summary before returning to map |
+| 1 | **Per-system conquest summary on map** | e.g. “4/7 secured”, hyperlane unlock hint, next void wave — ties Cartography + dossier |
+| 2 | **Fleet advisory on Void Forge** | Reuse `conquestAssessment`: “+N destroyers → Favorable on selected target” |
+| 3 | **Pacification UX** | Progress bar, chronicle on complete; optional credits spend to shorten unrest |
+| 4 | **Post-assault debrief card** | Orbital + ground summary before returning to map |
 
 ## Later
 
@@ -28,6 +27,7 @@ Priority top = next recommended slice. Agents: implement one **ready** item per 
 - Map pan/zoom, tutorials, combat briefings, 12-star galaxy, integrated playtest branch
 - Imperial Cartography (step 2)
 - Conquest dossier, garrisons, pacification, reprisals (step 3)
+- Imperial Chronicle tracker strip + next-goal highlight in panel (`playtest-2026-11-28`+)
 
 ## Parked
 

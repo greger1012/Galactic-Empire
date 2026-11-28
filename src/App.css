@@ -1492,6 +1492,95 @@
   to { opacity: 1; }
 }
 
+/* Imperial chronicles — header tracker */
+.chronicle-tracker-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 1rem 0.35rem;
+  max-width: 1200px;
+  align-self: center;
+  width: 100%;
+}
+
+.chronicle-tracker-mastery,
+.chronicle-tracker-frontier {
+  flex: 1 1 280px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  padding: 0.45rem 0.65rem;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(110, 196, 216, 0.22);
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.chronicle-tracker-frontier {
+  border-color: rgba(160, 120, 255, 0.25);
+}
+
+.chronicle-tracker-mastery:hover,
+.chronicle-tracker-frontier:hover {
+  background: rgba(110, 196, 216, 0.08);
+}
+
+.chronicle-tracker-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.chronicle-tracker-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent-cyan);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  background: rgba(110, 196, 216, 0.12);
+}
+
+.chronicle-tracker-frontier .chronicle-tracker-pill {
+  color: #c4a8ff;
+  background: rgba(160, 120, 255, 0.12);
+}
+
+.chronicle-tracker-next {
+  flex: 1 1 100%;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.chronicle-tracker-next.done {
+  color: var(--accent);
+}
+
+.chronicle-next-callout {
+  font-size: 0.82rem;
+  margin: 0 0 0.75rem;
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid var(--accent-cyan);
+  background: rgba(110, 196, 216, 0.06);
+  line-height: 1.4;
+}
+
+.chronicle-card.chronicle-focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 1px rgba(110, 196, 216, 0.25);
+}
+
+.chronicle-card.frontier.chronicle-focus {
+  border-color: #b89cff;
+  box-shadow: 0 0 0 1px rgba(160, 120, 255, 0.3);
+}
+
 /* Imperial chronicles */
 .chronicle-panel {
   border-color: rgba(110, 196, 216, 0.25);

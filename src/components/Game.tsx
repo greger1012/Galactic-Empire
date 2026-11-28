@@ -9,6 +9,7 @@ import { GalacticMandatePanel } from './GalacticMandatePanel'
 import { GalaxyMap } from './GalaxyMap'
 import { PlanetPanel } from './PlanetPanel'
 import { ChroniclePanel } from './ChroniclePanel'
+import { ChronicleTrackerStrip } from './ChronicleTrackerStrip'
 import { MandateGuide } from './MandateGuide'
 import { ResearchPanel } from './ResearchPanel'
 import { FactionPulseIndicator } from './FactionPulseIndicator'
@@ -47,6 +48,7 @@ export function Game() {
       <div className="stars" />
       <div className="scanlines" />
       <ResourceBar />
+      <ChronicleTrackerStrip />
       <FactionPulseIndicator />
       {gameWon && !victoryBannerDismissed && (
         <div className="victory-banner">
