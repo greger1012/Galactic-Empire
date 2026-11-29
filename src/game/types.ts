@@ -1,4 +1,5 @@
 import type { FleetBattleDoctrine } from './doctrine'
+import type { ImperialEdict } from './edicts'
 import type { TitheRate } from './tithe'
 import type { TradePriceIndices } from './tradeExchange'
 
@@ -185,6 +186,8 @@ export interface GameState {
   empireName: string
   fleetBattleDoctrine: FleetBattleDoctrine
   titheRate: TitheRate
+  imperialEdict: ImperialEdict
+  edictCooldownCycles: number
   tradePriceIndices: TradePriceIndices
   tickCount: number
   resources: Resources

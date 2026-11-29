@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_CONTENTMENT } from './contentment'
 import { DEFAULT_FLEET_BATTLE_DOCTRINE } from './doctrine'
+import { DEFAULT_IMPERIAL_EDICT } from './edicts'
 import { DEFAULT_TITHE_RATE } from './tithe'
 import { createDefaultTradePriceIndices } from './tradeExchange'
 import { createInitialState } from './initialState'
@@ -42,6 +43,12 @@ describe('mandate save export/import', () => {
     expect(merged.titheRate).toBe(DEFAULT_TITHE_RATE)
   })
 
+  it('defaults missing imperial edict when loading older saves', () => {
+    const merged = mergePersistedSave({ tickCount: 7 } as never, createInitialState())
+    expect(merged.imperialEdict).toBe(DEFAULT_IMPERIAL_EDICT)
+    expect(merged.edictCooldownCycles).toBe(0)
+  })
+
   it('defaults missing fleet battle doctrine when loading older saves', () => {
     const merged = mergePersistedSave({ tickCount: 9 } as never, createInitialState())
     expect(merged.fleetBattleDoctrine).toBe(DEFAULT_FLEET_BATTLE_DOCTRINE)
@@ -71,6 +78,8 @@ describe('mandate save export/import', () => {
     expect(persisted.fleet).toEqual(state.fleet)
     expect(persisted.research).toEqual(state.research)
     expect(persisted.titheRate).toBe(state.titheRate)
+    expect(persisted.imperialEdict).toBe(state.imperialEdict)
+    expect(persisted.edictCooldownCycles).toBe(state.edictCooldownCycles)
     expect(persisted.tradePriceIndices).toEqual(state.tradePriceIndices)
   })
 

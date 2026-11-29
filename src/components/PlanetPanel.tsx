@@ -25,6 +25,10 @@ import {
   getPacificationStabilizeCost,
 } from '../game/conquestReprisal'
 import {
+  BREAD_AND_CIRCUSES_CYCLE_COST,
+  DEFAULT_IMPERIAL_EDICT,
+} from '../game/edicts'
+import {
   DESIGNATION_CHANGE_CREDIT_COST,
   DESIGNATION_RETOOLING_CYCLES,
   DESIGNATION_RETOOLING_OUTPUT_MULT,
@@ -74,6 +78,7 @@ export function PlanetPanel() {
     [rates.food, rates.credits]
   )
   const titheRate = useGameStore((s) => s.titheRate)
+  const imperialEdict = useGameStore((s) => s.imperialEdict) ?? DEFAULT_IMPERIAL_EDICT
   const mandateFocus = useGameStore((s) => getMandateFocus(s))
   const systemSummary = useMemo(
     () => getSystemSummaryForPlanet(useGameStore.getState(), planet?.systemId),
@@ -168,6 +173,10 @@ export function PlanetPanel() {
           empireNetCredits: empireNet.credits,
           mods,
           titheRate,
+          imperialEdict,
+          breadAndCircusesActive:
+            imperialEdict !== 'bread-and-circuses' ||
+            resources.credits >= BREAD_AND_CIRCUSES_CYCLE_COST,
         })
         const breakdown = formatContentmentFactorBreakdown(factors)
         const outputNote =

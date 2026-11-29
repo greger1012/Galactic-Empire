@@ -10,6 +10,11 @@ import {
 } from './contentment'
 import { occupationProductionMult } from './conquestReprisal'
 import { getTechModifiers, type TechModifiers } from './research'
+import {
+  DEFAULT_IMPERIAL_EDICT,
+  edictEmpireResourceMult,
+  type ImperialEdict,
+} from './edicts'
 import { DEFAULT_TITHE_RATE, type TitheRate, titheCreditMultiplier } from './tithe'
 import {
   designationResourceMult,
@@ -58,6 +63,10 @@ export interface EconomyLedgerEmpireMultipliers {
   foodMult: number
   creditMult: number
   titheCreditMult: number
+  edictMineralMult: number
+  edictEnergyMult: number
+  edictFoodMult: number
+  edictCreditMult: number
 }
 
 export interface EconomyLedgerTotals {
@@ -90,12 +99,14 @@ export interface EconomyLedger {
 function empireMultForResource(
   resource: keyof ProductionRates,
   mods: TechModifiers,
-  titheCreditMult: number
+  titheCreditMult: number,
+  imperialEdict: ImperialEdict
 ): number {
-  if (resource === 'minerals') return mods.mineralMult
-  if (resource === 'energy') return mods.energyMult
-  if (resource === 'food') return mods.foodMult
-  return mods.creditMult * titheCreditMult
+  const edictMult = edictEmpireResourceMult(imperialEdict, resource)
+  if (resource === 'minerals') return mods.mineralMult * edictMult
+  if (resource === 'energy') return mods.energyMult * edictMult
+  if (resource === 'food') return mods.foodMult * edictMult
+  return mods.creditMult * titheCreditMult * edictMult
 }
 
 export function computePlanetConsumption(planet: Planet): ProductionRates {
@@ -185,7 +196,8 @@ export function computePlanetPreEmpireProduction(planet: Planet): {
 export function buildEconomyLedger(
   planets: Planet[],
   mods: TechModifiers = getTechModifiers([]),
-  titheRate: TitheRate = DEFAULT_TITHE_RATE
+  titheRate: TitheRate = DEFAULT_TITHE_RATE,
+  imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT
 ): EconomyLedger {
   const titheCreditMult = titheCreditMultiplier(titheRate)
   const empireMultipliers: EconomyLedgerEmpireMultipliers = {
@@ -194,6 +206,10 @@ export function buildEconomyLedger(
     foodMult: mods.foodMult,
     creditMult: mods.creditMult,
     titheCreditMult,
+    edictMineralMult: edictEmpireResourceMult(imperialEdict, 'minerals'),
+    edictEnergyMult: edictEmpireResourceMult(imperialEdict, 'energy'),
+    edictFoodMult: edictEmpireResourceMult(imperialEdict, 'food'),
+    edictCreditMult: edictEmpireResourceMult(imperialEdict, 'credits'),
   }
 
   const rows: EconomyLedgerPlanetRow[] = []
@@ -214,7 +230,7 @@ export function buildEconomyLedger(
     const net = emptyProductionRates()
 
     for (const resource of LEDGER_RESOURCES) {
-      const empireMult = empireMultForResource(resource, mods, titheCreditMult)
+      const empireMult = empireMultForResource(resource, mods, titheCreditMult, imperialEdict)
       finalOutput[resource] = preEmpireOutput[resource] * empireMult
       net[resource] = finalOutput[resource] - consumption[resource]
 

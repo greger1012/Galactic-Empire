@@ -11,6 +11,11 @@ import {
 import { designationPopulationCapMult } from './worldDesignation'
 import { getTechModifiers, type TechModifiers } from './research'
 import { isAffordable } from './affordability'
+import {
+  DEFAULT_IMPERIAL_EDICT,
+  edictEmpireResourceMult,
+  type ImperialEdict,
+} from './edicts'
 import { DEFAULT_TITHE_RATE, type TitheRate, titheCreditMultiplier } from './tithe'
 import { formatReadableResourceDelta } from './readableResourceNumber'
 import type {
@@ -88,7 +93,8 @@ export function subtractResources(
 export function calculateProduction(
   planets: Planet[],
   mods: TechModifiers = NO_TECH,
-  titheRate: TitheRate = DEFAULT_TITHE_RATE
+  titheRate: TitheRate = DEFAULT_TITHE_RATE,
+  imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT
 ): ProductionRates {
   const rates: ProductionRates = {
     minerals: 0,
@@ -105,10 +111,13 @@ export function calculateProduction(
     }
   }
 
-  rates.minerals *= mods.mineralMult
-  rates.energy *= mods.energyMult
-  rates.food *= mods.foodMult
-  rates.credits *= mods.creditMult * titheCreditMultiplier(titheRate)
+  rates.minerals *= mods.mineralMult * edictEmpireResourceMult(imperialEdict, 'minerals')
+  rates.energy *= mods.energyMult * edictEmpireResourceMult(imperialEdict, 'energy')
+  rates.food *= mods.foodMult * edictEmpireResourceMult(imperialEdict, 'food')
+  rates.credits *=
+    mods.creditMult *
+    titheCreditMultiplier(titheRate) *
+    edictEmpireResourceMult(imperialEdict, 'credits')
 
   return rates
 }
@@ -148,9 +157,10 @@ export interface ResourceCycleBreakdown {
 export function calculateResourceCycleDeltas(
   planets: Planet[],
   mods: TechModifiers = NO_TECH,
-  titheRate: TitheRate = DEFAULT_TITHE_RATE
+  titheRate: TitheRate = DEFAULT_TITHE_RATE,
+  imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT
 ): ResourceCycleBreakdown {
-  const production = calculateProduction(planets, mods, titheRate)
+  const production = calculateProduction(planets, mods, titheRate, imperialEdict)
   const consumption = calculateConsumption(planets)
   return {
     production,

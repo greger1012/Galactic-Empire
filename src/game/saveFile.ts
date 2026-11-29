@@ -5,6 +5,7 @@ import { DEFAULT_COMBAT_TUTORIAL } from './combatTutorial'
 import { DEFAULT_CHRONICLE_STATE } from './chronicleMandates'
 import { migratePlanetsContentment } from './contentment'
 import { normalizeFleetBattleDoctrine } from './doctrine'
+import { isImperialEdict, normalizeEdictCooldown, normalizeImperialEdict } from './edicts'
 import { isTitheRate, normalizeTitheRate } from './tithe'
 import { isWorldDesignationId, migratePlanetsWorldDesignation } from './worldDesignation'
 import { normalizeTradePriceIndices, validateTradePriceIndices } from './tradeExchange'
@@ -24,6 +25,8 @@ export type PersistedGameState = Pick<
   | 'empireName'
   | 'fleetBattleDoctrine'
   | 'titheRate'
+  | 'imperialEdict'
+  | 'edictCooldownCycles'
   | 'tradePriceIndices'
   | 'tickCount'
   | 'resources'
@@ -170,6 +173,20 @@ function validatePersistedState(value: unknown): { ok: true; state: PersistedGam
     return { ok: false, error: 'Save file has an invalid tithe rate.' }
   }
   if (
+    'imperialEdict' in value &&
+    value.imperialEdict !== undefined &&
+    !isImperialEdict(value.imperialEdict)
+  ) {
+    return { ok: false, error: 'Save file has an invalid imperial edict.' }
+  }
+  if (
+    'edictCooldownCycles' in value &&
+    value.edictCooldownCycles !== undefined &&
+  (typeof value.edictCooldownCycles !== 'number' || !Number.isFinite(value.edictCooldownCycles))
+  ) {
+    return { ok: false, error: 'Save file has an invalid edict cooldown.' }
+  }
+  if (
     'tradePriceIndices' in value &&
     value.tradePriceIndices !== undefined &&
     validateTradePriceIndices(value.tradePriceIndices) === null
@@ -252,6 +269,8 @@ export function extractPersistedState(state: GameState) {
     empireName: state.empireName,
     fleetBattleDoctrine: state.fleetBattleDoctrine,
     titheRate: state.titheRate,
+    imperialEdict: state.imperialEdict,
+    edictCooldownCycles: state.edictCooldownCycles,
     tradePriceIndices: state.tradePriceIndices,
     tickCount: state.tickCount,
     resources: state.resources,
@@ -327,6 +346,8 @@ export function mergePersistedSave(
     victoryBannerDismissed: saved.victoryBannerDismissed ?? false,
     fleetBattleDoctrine: normalizeFleetBattleDoctrine(saved.fleetBattleDoctrine),
     titheRate: normalizeTitheRate(saved.titheRate),
+    imperialEdict: normalizeImperialEdict(saved.imperialEdict),
+    edictCooldownCycles: normalizeEdictCooldown(saved.edictCooldownCycles),
     tradePriceIndices: normalizeTradePriceIndices(saved.tradePriceIndices),
   }
 }

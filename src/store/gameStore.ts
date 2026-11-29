@@ -66,6 +66,19 @@ import {
 } from '../game/starSystems'
 import { canAdvanceMandateCycle } from '../game/mandateClock'
 import { type FleetBattleDoctrine } from '../game/doctrine'
+import {
+  BREAD_AND_CIRCUSES_CYCLE_COST,
+  DEFAULT_IMPERIAL_EDICT,
+  EDICT_CHANGE_COOLDOWN_CYCLES,
+  EDICT_LABELS,
+  breadAndCircusesAffordable,
+  breadAndCircusesSkippedMessage,
+  canAffordEdictChange,
+  edictChangeBlockedMessage,
+  edictEnactedMessage,
+  enactEdictCreditCost,
+  type ImperialEdict,
+} from '../game/edicts'
 import { type TitheRate } from '../game/tithe'
 import {
   DESIGNATION_CHANGE_CREDIT_COST,
@@ -101,6 +114,7 @@ interface GameActions {
   resetGame: () => void
   setEmpireName: (name: string) => void
   setTitheRate: (rate: TitheRate) => void
+  setImperialEdict: (edict: ImperialEdict) => void
   setFleetBattleDoctrine: (doctrine: FleetBattleDoctrine) => void
   buyOnExchange: (resource: TradableResource, batchSize: TradeBatchSize) => void
   sellOnExchange: (resource: TradableResource, batchSize: TradeBatchSize) => void
@@ -696,14 +710,35 @@ export const useGameStore = create<GameStore>()(
         const { net: netProduction } = calculateResourceCycleDeltas(
           state.planets,
           mods,
-          state.titheRate
+          state.titheRate,
+          state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT
         )
 
-        const resources = {
+        let resources = {
           minerals: Math.max(0, state.resources.minerals + netProduction.minerals),
           energy: Math.max(0, state.resources.energy + netProduction.energy),
           food: Math.max(0, state.resources.food + netProduction.food),
           credits: Math.max(0, state.resources.credits + netProduction.credits),
+        }
+
+        const breadAndCircusesActive =
+          (state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT) === 'bread-and-circuses' &&
+          breadAndCircusesAffordable(resources.credits)
+
+        let tickEvents = [...state.events]
+        if (
+          (state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT) === 'bread-and-circuses' &&
+          !breadAndCircusesActive
+        ) {
+          tickEvents = [
+            createEvent('warning', breadAndCircusesSkippedMessage()),
+            ...tickEvents,
+          ].slice(0, 50)
+        } else if (breadAndCircusesActive) {
+          resources = {
+            ...resources,
+            credits: Math.max(0, resources.credits - BREAD_AND_CIRCUSES_CYCLE_COST),
+          }
         }
 
         const pacifiedThisCycle: string[] = []
@@ -713,6 +748,8 @@ export const useGameStore = create<GameStore>()(
           empireNetCredits: netProduction.credits,
           mods,
           titheRate: state.titheRate,
+          imperialEdict: state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
+          breadAndCircusesActive,
         }
         const planets = state.planets.map((p) => {
           if (p.owner !== 'player') return p
@@ -772,7 +809,7 @@ export const useGameStore = create<GameStore>()(
         let tickPlanets = planets
         let tickResources = resources
         let research = state.research
-        let events = state.events
+        let events = tickEvents
 
         if (pacifiedThisCycle.length > 0) {
           const pacifiedEvents = pacifiedThisCycle.map((name) =>
@@ -821,6 +858,7 @@ export const useGameStore = create<GameStore>()(
         }
 
         const tradePriceIndices = driftTradePriceIndices(state.tradePriceIndices)
+        const edictCooldownCycles = Math.max(0, (state.edictCooldownCycles ?? 0) - 1)
 
         set(
           chroniclePatch(state, {
@@ -830,6 +868,7 @@ export const useGameStore = create<GameStore>()(
             research,
             events,
             tradePriceIndices,
+            edictCooldownCycles,
           })
         )
       },
@@ -839,6 +878,55 @@ export const useGameStore = create<GameStore>()(
       setEmpireName: (name) => set({ empireName: name }),
 
       setTitheRate: (rate) => set({ titheRate: rate }),
+
+      setImperialEdict: (edict) => {
+        const state = get()
+        const current = state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT
+        if (edict === current) return
+        const cost = enactEdictCreditCost(current, edict, state.edictCooldownCycles ?? 0)
+        if (cost === null) {
+          const remaining = state.edictCooldownCycles ?? 0
+          if (remaining > 0) {
+            set({
+              events: [
+                createEvent('warning', edictChangeBlockedMessage(remaining)),
+                ...state.events.slice(0, 49),
+              ],
+            })
+          }
+          return
+        }
+        if (!canAffordEdictChange(current, edict, state.edictCooldownCycles ?? 0, state.resources.credits)) {
+          set({
+            events: [
+              createEvent(
+                'warning',
+                `Cannot enact ${EDICT_LABELS[edict]}: treasury needs ${cost} sovereign-marks.`
+              ),
+              ...state.events.slice(0, 49),
+            ],
+          })
+          return
+        }
+        const resources =
+          cost > 0
+            ? subtractResources(state.resources, {
+                minerals: 0,
+                energy: 0,
+                food: 0,
+                credits: cost,
+              })
+            : state.resources
+        set({
+          imperialEdict: edict,
+          edictCooldownCycles: EDICT_CHANGE_COOLDOWN_CYCLES,
+          resources,
+          events: [
+            createEvent('success', edictEnactedMessage(EDICT_LABELS[edict], cost)),
+            ...state.events.slice(0, 49),
+          ],
+        })
+      },
 
       setFleetBattleDoctrine: (doctrine) => set({ fleetBattleDoctrine: doctrine }),
 
@@ -983,10 +1071,16 @@ export function useProductionRates() {
   const planets = useGameStore((s) => s.planets)
   const researched = useGameStore((s) => s.research.researched)
   const titheRate = useGameStore((s) => s.titheRate)
+  const imperialEdict = useGameStore((s) => s.imperialEdict)
   return useMemo(() => {
     const mods = getTechModifiers(researched)
-    return calculateResourceCycleDeltas(planets, mods, titheRate).net
-  }, [planets, researched, titheRate])
+    return calculateResourceCycleDeltas(
+      planets,
+      mods,
+      titheRate,
+      imperialEdict ?? DEFAULT_IMPERIAL_EDICT
+    ).net
+  }, [planets, researched, titheRate, imperialEdict])
 }
 
 export function useFleetPower() {

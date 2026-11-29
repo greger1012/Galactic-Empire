@@ -1,6 +1,14 @@
 import { useMemo, useState } from 'react'
 import { calculateResourceCycleDeltas } from '../game/engine'
 import {
+  EDICT_CHANGE_CREDIT_COST,
+  EDICT_LABELS,
+  EDICT_ORDER,
+  DEFAULT_IMPERIAL_EDICT,
+  formatEdictEffectSummary,
+  type ImperialEdict,
+} from '../game/edicts'
+import {
   TITHE_LABELS,
   TITHE_ORDER,
   type TitheRate,
@@ -38,9 +46,18 @@ export function ResourceBar() {
   const researched = useGameStore((s) => s.research.researched)
   const titheRate = useGameStore((s) => s.titheRate)
   const setTitheRate = useGameStore((s) => s.setTitheRate)
+  const imperialEdict = useGameStore((s) => s.imperialEdict) ?? DEFAULT_IMPERIAL_EDICT
+  const edictCooldownCycles = useGameStore((s) => s.edictCooldownCycles) ?? 0
+  const setImperialEdict = useGameStore((s) => s.setImperialEdict)
   const cycleDeltas = useMemo(
-    () => calculateResourceCycleDeltas(planets, getTechModifiers(researched), titheRate),
-    [planets, researched, titheRate]
+    () =>
+      calculateResourceCycleDeltas(
+        planets,
+        getTechModifiers(researched),
+        titheRate,
+        imperialEdict
+      ),
+    [planets, researched, titheRate, imperialEdict]
   )
   const activeSystem = useMemo(
     () => getActiveStarSystemLabel(useGameStore.getState()),
@@ -85,6 +102,39 @@ export function ResourceBar() {
           <span className="tithe-control-effect" data-testid="tithe-rate-effect">
             {formatTitheEffectSummary(titheRate)}
           </span>
+        </div>
+        <div className="edicts-control" data-testid="edicts-control">
+          <label className="edicts-control-label" htmlFor="empire-imperial-edict">
+            Imperial edict
+          </label>
+          <select
+            id="empire-imperial-edict"
+            className="edicts-control-select"
+            value={imperialEdict}
+            data-testid="imperial-edict-select"
+            aria-label="Imperial edict policy"
+            aria-describedby="imperial-edict-effect imperial-edict-meta"
+            onChange={(event) => setImperialEdict(event.target.value as ImperialEdict)}
+          >
+            {EDICT_ORDER.map((edict) => (
+              <option key={edict} value={edict}>
+                {EDICT_LABELS[edict]}
+              </option>
+            ))}
+          </select>
+          <span className="edicts-control-effect" id="imperial-edict-effect" data-testid="imperial-edict-effect">
+            {formatEdictEffectSummary(imperialEdict)}
+          </span>
+          <span className="edicts-control-meta" id="imperial-edict-meta" data-testid="imperial-edict-meta">
+            {edictCooldownCycles > 0
+              ? `Cooldown: ${edictCooldownCycles} cycle${edictCooldownCycles === 1 ? '' : 's'}`
+              : `Change cost: ${EDICT_CHANGE_CREDIT_COST} cr (None is free)`}
+          </span>
+          {imperialEdict !== 'none' && (
+            <span className="edicts-control-active" data-testid="imperial-edict-active">
+              Active: {EDICT_LABELS[imperialEdict]}
+            </span>
+          )}
         </div>
       </div>
       <div className="resources">
