@@ -813,6 +813,48 @@
   background: rgba(201, 162, 39, 0.1);
 }
 
+.planet-alert-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(8, 10, 14, 0.85);
+  pointer-events: none;
+}
+
+.planet-alert-badge-warning {
+  background: #d4a017;
+  box-shadow: 0 0 6px rgba(212, 160, 23, 0.55);
+}
+
+.planet-alert-badge-danger {
+  background: #c44b4b;
+  box-shadow: 0 0 6px rgba(196, 75, 75, 0.6);
+}
+
+.planet-node.planet-alert-warning {
+  box-shadow: 0 0 10px rgba(212, 160, 23, 0.25);
+}
+
+.planet-node.planet-alert-danger {
+  box-shadow: 0 0 10px rgba(196, 75, 75, 0.35);
+}
+
+.trouble-spots-control {
+  color: #e8c36a;
+  border-color: rgba(212, 160, 23, 0.35);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.trouble-spots-control:hover {
+  color: #f5d78a;
+  border-color: rgba(212, 160, 23, 0.55);
+  background: rgba(212, 160, 23, 0.08);
+}
+
 .planet-node.enemy {
   background: rgba(196, 75, 75, 0.08);
 }
