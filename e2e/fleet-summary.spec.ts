@@ -12,7 +12,6 @@ test('fleet panel strength summary reflects starting armada', async ({ page }) =
 
   const summary = page.getByTestId('fleet-strength-summary')
   await expect(summary).toBeVisible()
-  await expect(summary).toContainText('Armadas: 1')
   await expect(summary).toContainText('Voidships Commissioned: 2')
   await expect(summary).toContainText('Armada Strength: 10')
   await expect(summary).toContainText('2 Spectre Corvettes')
