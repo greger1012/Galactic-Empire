@@ -87,6 +87,10 @@ export interface Planet {
   worldDesignation?: string
   /** Mandate cycles remaining before designation retooling finishes. */
   designationRetooling?: number
+  /** Completed or in-progress planetary great work (one per world). */
+  greatWorkId?: string
+  /** Mandate cycles remaining while a great work is under construction. */
+  greatWorkCyclesRemaining?: number
 }
 
 export interface StarSystem {

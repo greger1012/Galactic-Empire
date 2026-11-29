@@ -79,6 +79,15 @@ describe('buildEconomyLedger totals', () => {
     expect(buildEconomyLedger([retooling]).rows[0].multipliers.retooling).toBe(0.65)
   })
 
+  it('matches with a completed great work minerals bonus', () => {
+    const foundry = playerPlanetWithBuildings([{ type: 'extractionHub', level: 1 }], {
+      id: 'foundry-gw',
+      greatWorkId: 'orbital-foundry',
+    })
+    expectLedgerMatchesCycle([foundry])
+    expect(buildEconomyLedger([foundry]).rows[0].multipliers.greatWork.minerals).toBe(1.15)
+  })
+
   it('matches under low contentment riots penalty', () => {
     const unrest = playerPlanetWithBuildings([{ type: 'extractionHub', level: 1 }], {
       id: 'unrest',

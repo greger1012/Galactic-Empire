@@ -71,6 +71,12 @@ function MultiplierBreakdown({ multipliers, baseOutput }: { multipliers: ReturnT
           </dd>
         </div>
       ))}
+      {LEDGER_RESOURCES.map((resource) => (
+        <div key={`gw-${resource}`}>
+          <dt>{RESOURCE_SHORT[resource]} Great Work</dt>
+          <dd>{formatMult(multipliers.greatWork[resource])}</dd>
+        </div>
+      ))}
     </dl>
   )
 }

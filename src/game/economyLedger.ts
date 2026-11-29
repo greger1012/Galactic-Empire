@@ -16,6 +16,7 @@ import {
   type ImperialEdict,
 } from './edicts'
 import { DEFAULT_TITHE_RATE, type TitheRate, titheCreditMultiplier } from './tithe'
+import { greatWorkProductionMults } from './greatWorks'
 import {
   designationResourceMult,
   designationRetoolingMult,
@@ -40,6 +41,7 @@ export interface PlanetLedgerMultipliers {
   contentment: number
   retooling: number
   designation: ProductionRates
+  greatWork: ProductionRates
   combinedPlanet: number
 }
 
@@ -145,6 +147,7 @@ export function computePlanetPreEmpireProduction(planet: Planet): {
         contentment: 1,
         retooling: 1,
         designation: emptyProductionRates(),
+        greatWork: emptyProductionRates(),
         combinedPlanet: 1,
       },
       preEmpireOutput,
@@ -163,6 +166,7 @@ export function computePlanetPreEmpireProduction(planet: Planet): {
     food: designationResourceMult(planet, 'food'),
     credits: designationResourceMult(planet, 'credits'),
   }
+  const greatWork = greatWorkProductionMults(planet)
 
   for (const building of planet.buildings) {
     const info = BUILDING_INFO[building.type]
@@ -175,20 +179,21 @@ export function computePlanetPreEmpireProduction(planet: Planet): {
       if (resource === 'food') amount *= typeInfo.foodBonus
       if (resource === 'credits') amount *= typeInfo.creditBonus
       amount *= designation[resource]
+      amount *= greatWork[resource]
       baseOutput[resource] += amount
       preEmpireOutput[resource] += amount * combinedPlanet
     }
   }
 
   if (typeInfo.strategicBonus > 0) {
-    const creditBase = (typeInfo.strategicBonus / 5) * designation.credits
+    const creditBase = (typeInfo.strategicBonus / 5) * designation.credits * greatWork.credits
     baseOutput.credits += creditBase
     preEmpireOutput.credits += creditBase * combinedPlanet
   }
 
   return {
     baseOutput,
-    multipliers: { occupation, contentment, retooling, designation, combinedPlanet },
+    multipliers: { occupation, contentment, retooling, designation, greatWork, combinedPlanet },
     preEmpireOutput,
   }
 }
