@@ -1,5 +1,6 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import { BUILDING_INFO, ENEMY_FACTIONS, PLANET_SPECIALIZATION_LABELS, PLANET_TYPE_INFO } from '../game/constants'
+import { formatShortfallHint, getResourceShortfalls, isAffordable } from '../game/affordability'
 import { getBuildingCost, getBuildingLevel, getEffectiveMaxPopulation } from '../game/engine'
 import { LORE } from '../game/lore'
 import { getPlanetEpithet } from '../game/names'
@@ -13,6 +14,11 @@ import {
 } from '../game/conquestReprisal'
 import type { BuildingType } from '../game/types'
 import { useGameStore, useProductionRates, useTechModifiers } from '../store/gameStore'
+import {
+  AffordabilityCostButton,
+  AffordabilityHint,
+  affordButtonA11y,
+} from './AffordabilityCost'
 import { EmpireNoosphereStrip } from './EmpireNoosphereStrip'
 
 function formatBonus(value: number): string {
@@ -23,6 +29,7 @@ function formatBonus(value: number): string {
 }
 
 export function PlanetPanel() {
+  const stabilizeHintId = useId()
   const selectedPlanetId = useGameStore((s) => s.selectedPlanetId)
   const planets = useGameStore((s) => s.planets)
   const starSystems = useGameStore((s) => s.starSystems)
@@ -84,7 +91,20 @@ export function PlanetPanel() {
         const unrest = planet.occupationUnrest ?? 0
         const progress = getPacificationProgressPercent(planet)
         const stabilizeCost = getPacificationStabilizeCost(unrest)
-        const canStabilize = resources.credits >= stabilizeCost
+        const stabilizeResourceCost = {
+          minerals: 0,
+          energy: 0,
+          food: 0,
+          credits: stabilizeCost,
+        }
+        const canStabilize = isAffordable(resources, stabilizeResourceCost)
+        const stabilizeHint = formatShortfallHint(
+          getResourceShortfalls(resources, stabilizeResourceCost)
+        )
+        const stabilizeA11y = affordButtonA11y(stabilizeHint, stabilizeHintId)
+        const creditsShort = getResourceShortfalls(resources, stabilizeResourceCost).some(
+          (s) => s.resource === 'credits'
+        )
         return (
           <div className="planet-pacification" data-tutorial-id="planet-pacification">
             <div className="pacification-header">
@@ -106,8 +126,14 @@ export function PlanetPanel() {
               className="btn btn-ghost btn-compact pacification-stabilize"
               disabled={!canStabilize}
               onClick={() => stabilizeOccupation(planet.id)}
+              {...stabilizeA11y}
             >
-              Rush stabilizers (⚜️{stabilizeCost})
+              Rush stabilizers (
+              <span className={creditsShort ? 'cost-item cost-item--short' : 'cost-item'}>
+                ⚜️{stabilizeCost}
+              </span>
+              )
+              <AffordabilityHint hint={stabilizeHint} id={stabilizeHintId} />
             </button>
           </div>
         )
@@ -196,11 +222,6 @@ export function PlanetPanel() {
               const level = getBuildingLevel(planet, type)
               const cost = getBuildingCost(type, level, mods)
               const maxed = level >= info.maxLevel
-              const affordable =
-                resources.minerals >= cost.minerals &&
-                resources.energy >= cost.energy &&
-                resources.food >= cost.food &&
-                resources.credits >= cost.credits
 
               return (
                 <div
@@ -217,18 +238,13 @@ export function PlanetPanel() {
                     </span>
                   </div>
                   {!maxed && (
-                    <button
+                    <AffordabilityCostButton
                       className="btn btn-upgrade"
-                      disabled={!affordable}
+                      cost={cost}
+                      resources={resources}
                       onClick={() => upgradeBuilding(planet.id, type)}
-                    >
-                      <span className="cost">
-                        ⛏️{cost.minerals} ⚡{cost.energy}
-                        {cost.food > 0 && ` 🌾${cost.food}`}
-                        {cost.credits > 0 && ` ⚜️${cost.credits}`}
-                      </span>
-                      Upgrade
-                    </button>
+                      label="Upgrade"
+                    />
                   )}
                 </div>
               )

@@ -115,6 +115,25 @@ test('chronicle topic filter shows only that topic and All restores the log', as
   await expect(entries.locator('.event-message')).toHaveText(allMessages)
 })
 
+test('unaffordable commission shows Need more resource hint', async ({ page }) => {
+  await page.goto('/')
+  const bar = page.locator('.resource-bar')
+  await expect(bar).toBeVisible({ timeout: 15_000 })
+  const tutorial = page.locator('.tutorial-overlay')
+  if (await tutorial.isVisible()) {
+    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await expect(tutorial).toBeHidden()
+  }
+  const carrierButton = page
+    .locator('.ship-card')
+    .filter({ hasText: 'Sovereign Carrier' })
+    .getByRole('button', { name: /Commission/i })
+  await expect(carrierButton).toBeDisabled()
+  const hint = carrierButton.locator('[data-testid="cost-shortfall-hint"]')
+  await expect(hint).toBeVisible()
+  await expect(hint).toContainText(/Need \d+ more Adamant/i)
+})
+
 test('shows warden tutorial on a fresh mandate', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.removeItem('galactic-empire-save-v2'))

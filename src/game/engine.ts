@@ -5,6 +5,7 @@ import {
 } from './constants'
 import { occupationProductionMult } from './conquestReprisal'
 import { getTechModifiers, type TechModifiers } from './research'
+import { isAffordable } from './affordability'
 import type {
   BuildingType,
   Fleet,
@@ -62,12 +63,7 @@ export function getShipCost(type: ShipType, mods: TechModifiers = NO_TECH): Reso
 }
 
 export function canAfford(resources: Resources, cost: Resources): boolean {
-  return (
-    resources.minerals >= cost.minerals &&
-    resources.energy >= cost.energy &&
-    resources.food >= cost.food &&
-    resources.credits >= cost.credits
-  )
+  return isAffordable(resources, cost)
 }
 
 export function subtractResources(

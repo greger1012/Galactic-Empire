@@ -1,11 +1,13 @@
 import { SHIP_INFO } from './constants'
+import { isAffordable } from './affordability'
 import { getShipCost } from './engine'
+import type { Resources } from './types'
 import {
   buildConquestDossier,
   type ConquestThreatTier,
 } from './conquestAssessment'
 import type { TechModifiers } from './research'
-import type { Fleet, GameState, Resources, ShipType } from './types'
+import type { Fleet, GameState, ShipType } from './types'
 
 const TIER_RANK: Record<ConquestThreatTier, number> = {
   apex: 0,
@@ -28,6 +30,7 @@ export interface ShipCommissionHint {
   shipName: string
   icon: string
   affordable: boolean
+  cost: Resources
   currentLabel: string
   projectedLabel: string
   improvesTier: boolean
@@ -42,15 +45,6 @@ export interface FleetCommissionAdvisory {
   currentLabel?: string
   headline?: string
   hints: ShipCommissionHint[]
-}
-
-function canAfford(resources: Resources, cost: ReturnType<typeof getShipCost>): boolean {
-  return (
-    resources.minerals >= cost.minerals &&
-    resources.energy >= cost.energy &&
-    resources.food >= cost.food &&
-    resources.credits >= cost.credits
-  )
 }
 
 function formatDeltaSummary(
@@ -93,7 +87,7 @@ export function getFleetCommissionAdvisory(
   for (const shipType of Object.keys(SHIP_INFO) as ShipType[]) {
     const info = SHIP_INFO[shipType]
     const cost = getShipCost(shipType, mods)
-    const affordable = canAfford(resources, cost)
+    const affordable = isAffordable(resources, cost)
     const hypothetical: Fleet = { ...fleet, [shipType]: fleet[shipType] + 1 }
     const projected = buildConquestDossier(state, planet.id, hypothetical, mods)
     if (!projected) continue
@@ -114,6 +108,7 @@ export function getFleetCommissionAdvisory(
       shipName: info.name,
       icon: info.icon,
       affordable,
+      cost,
       currentLabel: current.threatLabel,
       projectedLabel: projected.threatLabel,
       improvesTier,
