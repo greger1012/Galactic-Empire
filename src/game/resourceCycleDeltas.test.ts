@@ -36,11 +36,12 @@ describe('calculateResourceCycleDeltas', () => {
 })
 
 describe('formatResourceDelta', () => {
-  it('formats signed integers for the HUD', () => {
+  it('formats signed floored values for the HUD', () => {
     expect(formatResourceDelta(12.4)).toBe('+12')
-    expect(formatResourceDelta(-3.2)).toBe('-3')
+    expect(formatResourceDelta(-3.2)).toBe('-4')
     expect(formatResourceDelta(0)).toBe('0')
-    expect(formatResourceDelta(-0.4)).toBe('0')
+    expect(formatResourceDelta(-0.4)).toBe('-1')
+    expect(formatResourceDelta(12_500)).toBe('+12.5k')
   })
 })
 

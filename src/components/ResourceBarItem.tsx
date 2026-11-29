@@ -1,5 +1,8 @@
 import { useCallback, useId, useMemo, useState, type KeyboardEvent } from 'react'
-import { formatResourceDelta } from '../game/engine'
+import {
+  formatReadableResourceDelta,
+  formatReadableResourceNumber,
+} from '../game/readableResourceNumber'
 import {
   formatResourceBarTooltipLines,
   getResourceStorageCap,
@@ -77,8 +80,10 @@ export function ResourceBarItem({
       </span>
       <span className="resource-label">{shortLabel}</span>
       <span className="resource-amounts">
-        <span className="resource-value">{Math.floor(amount)}</span>
-        <span className={`resource-delta ${deltaClass}`}>{formatResourceDelta(netPerCycle)}</span>
+        <span className="resource-value">{formatReadableResourceNumber(amount)}</span>
+        <span className={`resource-delta ${deltaClass}`}>
+          {formatReadableResourceDelta(netPerCycle)}
+        </span>
       </span>
       {open && (
         <div
