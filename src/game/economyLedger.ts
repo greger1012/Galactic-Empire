@@ -17,6 +17,7 @@ import {
 } from './edicts'
 import { DEFAULT_TITHE_RATE, type TitheRate, titheCreditMultiplier } from './tithe'
 import { greatWorkProductionMults } from './greatWorks'
+import { garrisonUpkeepCredits } from './insurrection'
 import {
   designationResourceMult,
   designationRetoolingMult,
@@ -134,6 +135,7 @@ export function computePlanetConsumption(planet: Planet, foundryInputRatio = 1):
   }
 
   consumption.food += Math.ceil((planet.population / 1000) * foodDemandMultiplier)
+  consumption.credits += garrisonUpkeepCredits(planet)
   return consumption
 }
 

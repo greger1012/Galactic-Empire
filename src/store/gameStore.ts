@@ -113,6 +113,18 @@ import {
   type GreatWorkId,
 } from '../game/greatWorks'
 import {
+  GARRISON_MAX_LEVEL,
+  garrisonRaisedMessage,
+  getGarrisonRaiseCost,
+  insurrectionDangerMessage,
+  insurrectionWarningMessage,
+  planetRevoltMessage,
+  resolvePlanetGarrison,
+  resolvePlanetInsurrection,
+  revoltPlanet,
+  tickPlanetInsurrection,
+} from '../game/insurrection'
+import {
   driftTradePriceIndices,
   executeTradeBuy,
   executeTradeSell,
@@ -175,6 +187,7 @@ interface GameActions {
   cancelOrbitalApproach: () => void
   cancelOrbitalApproachAfterAnnihilation: (planetName: string) => void
   stabilizeOccupation: (planetId: string) => void
+  raiseGarrison: (planetId: string) => void
   setPlanetDesignation: (planetId: string, designation: WorldDesignationId) => void
   startGreatWork: (planetId: string, workId: GreatWorkId) => void
   cancelGreatWork: (planetId: string) => void
@@ -543,6 +556,42 @@ export const useGameStore = create<GameStore>()(
         set(chroniclePatch(state, { planets, resources, events }))
       },
 
+      raiseGarrison: (planetId) => {
+        const state = get()
+        const planet = state.planets.find((p) => p.id === planetId)
+        if (!planet || planet.owner !== 'player') return
+
+        const level = resolvePlanetGarrison(planet)
+        const cost = getGarrisonRaiseCost(level)
+        if (cost === null) return
+        if (state.resources.credits < cost) {
+          set({
+            events: [
+              createEvent(
+                'warning',
+                `Insufficient sovereign marks to raise the garrison on ${planet.name} (need ⚜️${cost}).`
+              ),
+              ...state.events.slice(0, 49),
+            ],
+          })
+          return
+        }
+
+        const nextLevel = Math.min(GARRISON_MAX_LEVEL, level + 1)
+        const planets = state.planets.map((p) =>
+          p.id === planetId ? { ...p, garrison: nextLevel } : p
+        )
+        const resources = {
+          ...state.resources,
+          credits: state.resources.credits - cost,
+        }
+        const events = [
+          createEvent('success', garrisonRaisedMessage(planet.name, nextLevel, cost)),
+          ...state.events.slice(0, 49),
+        ]
+        set(chroniclePatch(state, { planets, resources, events }))
+      },
+
       setPlanetDesignation: (planetId, designation) => {
         const state = get()
         const planet = state.planets.find((p) => p.id === planetId)
@@ -904,6 +953,12 @@ export const useGameStore = create<GameStore>()(
 
         const pacifiedThisCycle: string[] = []
         const greatWorksCompletedThisCycle: { name: string; workName: string }[] = []
+        const revoltedThisCycle: string[] = []
+        const insurrectionAlertsThisCycle: {
+          name: string
+          value: number
+          alert: 'warning' | 'danger'
+        }[] = []
         const contentmentCtx = {
           planets: state.planets,
           empireNetFood: netProduction.food,
@@ -996,10 +1051,29 @@ export const useGameStore = create<GameStore>()(
             planets: state.planets,
           })
 
-          return {
+          const tickedPlanet = {
             ...workingPlanet,
             ...contentmentPatch,
           }
+          const insurrectionTick = tickPlanetInsurrection(tickedPlanet, {
+            imperialEdict: contentmentCtx.imperialEdict,
+          })
+          if (insurrectionTick.revolted) {
+            revoltedThisCycle.push(p.name)
+            const rebelWorld = revoltPlanet(tickedPlanet)
+            return { ...rebelWorld, defenseRating: calculatePlanetDefense(rebelWorld, mods) }
+          }
+          if (insurrectionTick.alert) {
+            insurrectionAlertsThisCycle.push({
+              name: p.name,
+              value: insurrectionTick.insurrection,
+              alert: insurrectionTick.alert,
+            })
+          }
+          if (insurrectionTick.insurrection === resolvePlanetInsurrection(tickedPlanet)) {
+            return tickedPlanet
+          }
+          return { ...tickedPlanet, insurrection: insurrectionTick.insurrection }
         })
 
         let tickPlanets = planets
@@ -1019,6 +1093,22 @@ export const useGameStore = create<GameStore>()(
             createEvent('success', greatWorkCompleteMessage(name, workName))
           )
           events = [...workEvents, ...events].slice(0, 50)
+        }
+
+        if (insurrectionAlertsThisCycle.length > 0) {
+          const alertEvents = insurrectionAlertsThisCycle.map(({ name, value, alert }) =>
+            alert === 'danger'
+              ? createEvent('danger', insurrectionDangerMessage(name, value))
+              : createEvent('warning', insurrectionWarningMessage(name, value))
+          )
+          events = [...alertEvents, ...events].slice(0, 50)
+        }
+
+        if (revoltedThisCycle.length > 0) {
+          const revoltEvents = revoltedThisCycle.map((name) =>
+            createEvent('danger', planetRevoltMessage(name))
+          )
+          events = [...revoltEvents, ...events].slice(0, 50)
         }
 
         const pulse = runFactionPulse(

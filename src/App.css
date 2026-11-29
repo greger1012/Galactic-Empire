@@ -2563,6 +2563,71 @@
   line-height: 1.4;
 }
 
+.contentment-insurrection {
+  margin: 0.3rem 0 0;
+  font-size: 0.75rem;
+  color: var(--accent-danger, #c94a4a);
+  line-height: 1.4;
+}
+
+.planet-insurrection {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 6px;
+  border-left: 3px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.82rem;
+}
+
+.planet-insurrection--warning {
+  border-left-color: var(--accent-gold);
+  background: rgba(201, 162, 39, 0.08);
+}
+
+.planet-insurrection--danger {
+  border-left-color: var(--accent-danger, #c94a4a);
+  background: rgba(201, 74, 74, 0.1);
+}
+
+.insurrection-header,
+.insurrection-garrison {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.insurrection-value,
+.insurrection-upkeep {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.insurrection-bar-fill {
+  background: linear-gradient(90deg, #8a6f6f, #c98a8a);
+}
+
+.planet-insurrection--warning .insurrection-bar-fill {
+  background: linear-gradient(90deg, var(--accent-gold), #e8d48a);
+}
+
+.planet-insurrection--danger .insurrection-bar-fill {
+  background: linear-gradient(90deg, #c94a4a, #e88a8a);
+}
+
+.insurrection-hint {
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.insurrection-raise {
+  width: 100%;
+}
+
 .conquest-dossier {
   margin: 0.75rem 0;
   padding: 0.75rem 0.85rem;

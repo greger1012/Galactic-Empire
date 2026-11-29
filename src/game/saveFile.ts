@@ -10,6 +10,7 @@ import { normalizeFleetAlloyPlating } from './alloyPlating'
 import { isImperialEdict, normalizeEdictCooldown, normalizeImperialEdict } from './edicts'
 import { isTitheRate, normalizeTitheRate } from './tithe'
 import { isGreatWorkId, migratePlanetsGreatWorks } from './greatWorks'
+import { migratePlanetsInsurrection } from './insurrection'
 import { isWorldDesignationId, migratePlanetsWorldDesignation } from './worldDesignation'
 import { normalizeTradePriceIndices, validateTradePriceIndices } from './tradeExchange'
 import {
@@ -334,9 +335,11 @@ export function mergePersistedSave(
 ): GameState {
   if (persisted == null) return current
   const saved = persisted
-  let planets = migratePlanetsGreatWorks(
-    migratePlanetsWorldDesignation(
-      migratePlanetsContentment(migratePlanetsWithSystemId(saved.planets ?? current.planets))
+  let planets = migratePlanetsInsurrection(
+    migratePlanetsGreatWorks(
+      migratePlanetsWorldDesignation(
+        migratePlanetsContentment(migratePlanetsWithSystemId(saved.planets ?? current.planets))
+      )
     )
   )
   const starSystems = migrateStarSystemsForSave(saved.starSystems)

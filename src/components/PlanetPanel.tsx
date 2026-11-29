@@ -49,6 +49,20 @@ import {
   planetCanStartGreatWork,
   type GreatWorkId,
 } from '../game/greatWorks'
+import {
+  GARRISON_MAX_LEVEL,
+  GARRISON_UPKEEP_CREDITS_PER_LEVEL,
+  HOMEWORLD_INSURRECTION_CAP,
+  INSURRECTION_DANGER_THRESHOLD,
+  INSURRECTION_WARNING_THRESHOLD,
+  formatInsurrectionDrivers,
+  getGarrisonRaiseCost,
+  getInsurrectionDelta,
+  insurrectionGainMult,
+  isHomeworld,
+  resolvePlanetGarrison,
+  resolvePlanetInsurrection,
+} from '../game/insurrection'
 import type { BuildingType, ResourceType } from '../game/types'
 import {
   useFoundryInputRatio,
@@ -86,6 +100,7 @@ function formatBonus(value: number): string {
 
 export function PlanetPanel() {
   const stabilizeHintId = useId()
+  const garrisonHintId = useId()
   const designationSelectId = useId()
   const selectedPlanetId = useGameStore((s) => s.selectedPlanetId)
   const planets = useGameStore((s) => s.planets)
@@ -97,6 +112,7 @@ export function PlanetPanel() {
   const resources = useGameStore((s) => s.resources)
   const upgradeBuilding = useGameStore((s) => s.upgradeBuilding)
   const stabilizeOccupation = useGameStore((s) => s.stabilizeOccupation)
+  const raiseGarrison = useGameStore((s) => s.raiseGarrison)
   const setPlanetDesignation = useGameStore((s) => s.setPlanetDesignation)
   const startGreatWork = useGameStore((s) => s.startGreatWork)
   const cancelGreatWork = useGameStore((s) => s.cancelGreatWork)
@@ -123,6 +139,8 @@ export function PlanetPanel() {
   const typeInfo = PLANET_TYPE_INFO[planet.type]
   const specInfo = PLANET_SPECIALIZATION_LABELS[typeInfo.specialization]
   const isPlayer = planet.owner === 'player'
+  const insurrection = resolvePlanetInsurrection(planet)
+  const insurrectionDelta = getInsurrectionDelta(planet, { imperialEdict })
 
   const faction = planet.enemyFaction
     ? ENEMY_FACTIONS.find((f) => f.id === planet.enemyFaction)
@@ -339,6 +357,106 @@ export function PlanetPanel() {
             <p className="contentment-hint">
               {contentment}/100 · {outputNote}. {breakdown}
             </p>
+            {insurrection > 0 && (
+              <p className="contentment-insurrection" data-testid="contentment-insurrection-factor">
+                Insurrection: {insurrection}/100 —{' '}
+                {insurrectionDelta > 0
+                  ? `+${insurrectionDelta} per cycle while ${label.toLowerCase()} persists`
+                  : `cooling ${insurrectionDelta} per cycle`}
+              </p>
+            )}
+          </div>
+        )
+      })()}
+
+      {isPlayer && (() => {
+        const garrison = resolvePlanetGarrison(planet)
+        const raiseCost = getGarrisonRaiseCost(garrison)
+        const garrisonMaxed = raiseCost === null
+        const raiseResourceCost = {
+          minerals: 0,
+          energy: 0,
+          food: 0,
+          credits: raiseCost ?? 0,
+          alloys: 0,
+        }
+        const canRaise = !garrisonMaxed && isAffordable(resources, raiseResourceCost)
+        const raiseHint = garrisonMaxed
+          ? ''
+          : formatAffordabilityHint(resources, raiseResourceCost, rates)
+        const raiseA11y = affordButtonA11y(raiseHint, garrisonHintId)
+        const creditsShort =
+          !garrisonMaxed &&
+          getResourceShortfalls(resources, raiseResourceCost).some((s) => s.resource === 'credits')
+        const gainReductionPct = Math.round(
+          (1 - insurrectionGainMult(garrison, imperialEdict)) * 100
+        )
+        const band =
+          insurrection >= INSURRECTION_DANGER_THRESHOLD
+            ? 'danger'
+            : insurrection >= INSURRECTION_WARNING_THRESHOLD
+              ? 'warning'
+              : 'calm'
+        return (
+          <div
+            className={`planet-insurrection planet-insurrection--${band}`}
+            data-testid="planet-insurrection"
+            title={formatInsurrectionDrivers()}
+          >
+            <div className="insurrection-header">
+              <span>Insurrection</span>
+              <span className="insurrection-value" data-testid="planet-insurrection-value">
+                {insurrection}/100
+              </span>
+            </div>
+            <div
+              className="pacification-bar track insurrection-bar"
+              role="meter"
+              aria-label={`Insurrection on ${planet.name}`}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={insurrection}
+            >
+              <div
+                className="pacification-bar fill insurrection-bar-fill"
+                style={{ width: `${insurrection}%` }}
+              />
+            </div>
+            <p className="insurrection-hint">
+              {isHomeworld(planet)
+                ? `The throne world never secedes — pressure holds at ${HOMEWORLD_INSURRECTION_CAP}.`
+                : `Riots and unrest fuel revolt; at 100 the world secedes.`}{' '}
+              {gainReductionPct > 0 && `Gains reduced ${gainReductionPct}%.`}
+            </p>
+            <div className="insurrection-garrison" data-testid="planet-garrison">
+              <span>
+                Garrison {garrison}/{GARRISON_MAX_LEVEL}
+              </span>
+              <span className="insurrection-upkeep">
+                Upkeep ⚜️{garrison * GARRISON_UPKEEP_CREDITS_PER_LEVEL}/cycle
+              </span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-compact insurrection-raise"
+              data-testid="garrison-raise"
+              disabled={!canRaise}
+              onClick={() => raiseGarrison(planet.id)}
+              {...raiseA11y}
+            >
+              {garrisonMaxed ? (
+                'Garrison at full strength'
+              ) : (
+                <>
+                  Raise garrison (
+                  <span className={creditsShort ? 'cost-item cost-item--short' : 'cost-item'}>
+                    ⚜️{raiseCost}
+                  </span>
+                  , +⚜️{GARRISON_UPKEEP_CREDITS_PER_LEVEL}/cycle)
+                  <AffordabilityHint hint={raiseHint} id={garrisonHintId} />
+                </>
+              )}
+            </button>
           </div>
         )
       })()}

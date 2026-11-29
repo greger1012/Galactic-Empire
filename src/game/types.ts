@@ -92,6 +92,10 @@ export interface Planet {
   greatWorkId?: string
   /** Mandate cycles remaining while a great work is under construction. */
   greatWorkCyclesRemaining?: number
+  /** Revolt pressure 0–100; builds while the populace riots, revolt at 100. */
+  insurrection?: number
+  /** Garrison level 0–3; dampens insurrection at a credit upkeep. */
+  garrison?: number
 }
 
 export interface StarSystem {

@@ -12,6 +12,7 @@ import {
   type ImperialEdict,
 } from './edicts'
 import { calculateResourceCycleDeltas } from './engine'
+import { HOMEWORLD_INSURRECTION_CAP, isHomeworld, resolvePlanetInsurrection } from './insurrection'
 import { TITHE_ORDER, type TitheRate } from './tithe'
 import { createInitialState } from './initialState'
 import { getTechModifiers } from './research'
@@ -176,7 +177,16 @@ function assertEconomyInvariants(state: GameState) {
     if (planet.occupationUnrest != null) {
       expect(planet.occupationUnrest).toBeGreaterThanOrEqual(0)
     }
+
+    const insurrection = resolvePlanetInsurrection(planet)
+    expect(insurrection).toBeGreaterThanOrEqual(0)
+    expect(insurrection).toBeLessThan(100)
+    if (isHomeworld(planet)) {
+      expect(insurrection).toBeLessThanOrEqual(HOMEWORLD_INSURRECTION_CAP)
+    }
   }
+
+  expect(state.planets.find((p) => isHomeworld(p))?.owner).toBe('player')
 }
 
 function simulationBaseState(titheRate: TitheRate, imperialEdict: ImperialEdict): GameState {
