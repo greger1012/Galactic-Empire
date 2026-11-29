@@ -161,6 +161,55 @@ export function calculateConsumption(planets: Planet[]): ProductionRates {
   return consumption
 }
 
+export interface ResourceCycleBreakdown {
+  production: ProductionRates
+  consumption: ProductionRates
+  net: ProductionRates
+}
+
+export function calculateResourceCycleDeltas(
+  planets: Planet[],
+  mods: TechModifiers = NO_TECH
+): ResourceCycleBreakdown {
+  const production = calculateProduction(planets, mods)
+  const consumption = calculateConsumption(planets)
+  return {
+    production,
+    consumption,
+    net: {
+      minerals: production.minerals - consumption.minerals,
+      energy: production.energy - consumption.energy,
+      food: production.food - consumption.food,
+      credits: production.credits - consumption.credits,
+    },
+  }
+}
+
+function formatCycleAmount(value: number): string {
+  const rounded = Math.round(value * 10) / 10
+  if (Number.isInteger(rounded)) return String(rounded)
+  return rounded.toFixed(1)
+}
+
+export function formatResourceDelta(net: number): string {
+  const rounded = Math.round(net)
+  if (rounded === 0) return '0'
+  return rounded > 0 ? `+${rounded}` : String(rounded)
+}
+
+export function formatResourceDeltaTooltip(
+  production: number,
+  consumption: number
+): string {
+  const prodPart =
+    production > 0
+      ? `+${formatCycleAmount(production)}`
+      : formatCycleAmount(production)
+  const upkeepPart =
+    consumption > 0 ? formatCycleAmount(consumption) : '0'
+  return `Production: ${prodPart} · Upkeep: ${upkeepPart}`
+}
+
 export function calculatePlanetDefense(
   planet: Planet,
   mods: TechModifiers = NO_TECH
