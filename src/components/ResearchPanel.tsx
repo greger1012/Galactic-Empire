@@ -6,6 +6,11 @@ import {
   type TechBranch,
   type TechId,
 } from '../game/research'
+import {
+  formatResearchCyclesEta,
+  getCyclesUntilResearchComplete,
+  getResearchProgressPercent,
+} from '../game/researchProgress'
 import { getEmpireNoosphereSummary, getMandateFocus } from '../game/mandateGuide'
 import { useMemo } from 'react'
 import { useGameStore, useResearchRate } from '../store/gameStore'
@@ -25,10 +30,14 @@ export function ResearchPanel() {
   const mandateFocus = useGameStore((s) => getMandateFocus(s))
 
   const current = research.current ? TECHS[research.current as TechId] : null
-  const progressPct = current ? Math.min(100, (research.progress / current.cost) * 100) : 0
-  const cyclesLeft = current
-    ? Math.max(0, Math.ceil((current.cost - research.progress) / rate))
+  const progressPct = current
+    ? getResearchProgressPercent(research.progress, current.cost)
     : 0
+  const cyclesEta = current
+    ? formatResearchCyclesEta(
+        getCyclesUntilResearchComplete(research.progress, current.cost, rate)
+      )
+    : null
 
   return (
     <section className={`panel research-panel${mandateFocus === 'research' ? ' mandate-focus' : ''}`}>
@@ -48,14 +57,21 @@ export function ResearchPanel() {
                 <p>{current.description}</p>
               </div>
             </div>
-            <div className="research-bar">
+            <div
+              className="research-bar"
+              role="progressbar"
+              aria-valuenow={Math.round(progressPct)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`${current.name} research progress`}
+            >
               <div className="research-bar-fill" style={{ width: `${progressPct}%` }} />
             </div>
             <div className="research-meta">
               <span>
                 {Math.floor(research.progress)} / {current.cost} insight
               </span>
-              <span>~{cyclesLeft} cycles remaining</span>
+              {cyclesEta ? <span>{cyclesEta}</span> : null}
             </div>
           </>
         ) : (
