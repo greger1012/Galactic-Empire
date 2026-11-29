@@ -1111,6 +1111,76 @@
   width: 100%;
 }
 
+.assault-debrief-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(6, 10, 18, 0.88);
+}
+
+.assault-debrief-card {
+  width: min(480px, 100%);
+  max-height: min(90vh, 520px);
+  overflow-y: auto;
+  margin: 0;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  border-color: rgba(201, 162, 39, 0.35);
+}
+
+.assault-debrief-tag {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin-bottom: 0.35rem;
+}
+
+.assault-debrief-card h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.assault-debrief-section {
+  margin-bottom: 0.85rem;
+}
+
+.assault-debrief-section h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-cyan);
+}
+
+.assault-debrief-section p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.assault-debrief-stats {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.assault-debrief-stats li {
+  margin-bottom: 0.3rem;
+}
+
+.assault-debrief-confirm {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
 /* Battle Overlay */
 .orbital-overlay {
   z-index: 1000;

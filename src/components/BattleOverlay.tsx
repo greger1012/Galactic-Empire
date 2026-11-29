@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { BattleState } from '../battle/types'
+import { AssaultDebriefCard } from './AssaultDebriefCard'
 import { BattleUnitTooltip } from './BattleUnitTooltip'
 import { CombatBriefingCard } from './CombatBriefingCard'
+import { buildAssaultDebrief } from '../game/assaultDebrief'
 import { COMBAT_BRIEFINGS, hasSeenCombatBriefing } from '../game/combatTutorial'
 import { LORE } from '../game/lore'
 import { getSurvivalRatio } from '../battle/battleLogic'
@@ -38,7 +40,12 @@ function BattleOverlayActive() {
   const wrapRef = useRef<HTMLDivElement>(null)
   const lastTimeRef = useRef(0)
   const completedRef = useRef(false)
+  const [showDebrief, setShowDebrief] = useState(false)
   const [pointer, setPointer] = useState({ x: 0, y: 0 })
+  const debrief = useMemo(
+    () => (showDebrief ? buildAssaultDebrief(battle) : null),
+    [battle, showDebrief]
+  )
 
   useEffect(() => {
     let frameId: number
@@ -55,7 +62,12 @@ function BattleOverlayActive() {
   }, [update])
 
   useEffect(() => {
-    if (battle.status === 'active' || completedRef.current) return
+    if (battle.status === 'active') {
+      completedRef.current = false
+      setShowDebrief(false)
+      return
+    }
+    if (completedRef.current) return
 
     completedRef.current = true
     const survivalRatio = getSurvivalRatio(battle)
@@ -66,14 +78,14 @@ function BattleOverlayActive() {
     } else {
       game.failBattle(battle.planetId)
     }
-
-    const timer = setTimeout(() => {
-      useBattleStore.getState().endBattle()
-      completedRef.current = false
-    }, 2200)
-
-    return () => clearTimeout(timer)
+    setShowDebrief(true)
   }, [battle.status, battle.planetId])
+
+  const dismissDebrief = () => {
+    setShowDebrief(false)
+    useBattleStore.getState().endBattle()
+    completedRef.current = false
+  }
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -317,17 +329,8 @@ function BattleOverlayActive() {
             <div className="ability-hint">Click to call lance volley · Esc to cancel</div>
           )}
 
-          {battle.status === 'victory' && (
-            <div className="battle-result victory">
-              <h3>{LORE.battle.victory}</h3>
-              <p>{LORE.battle.victoryMessage}</p>
-            </div>
-          )}
-          {battle.status === 'defeat' && (
-            <div className="battle-result defeat">
-              <h3>{LORE.battle.defeat}</h3>
-              <p>{LORE.battle.defeatMessage}</p>
-            </div>
+          {showDebrief && debrief && (
+            <AssaultDebriefCard model={debrief} onDismiss={dismissDebrief} />
           )}
         </div>
 
