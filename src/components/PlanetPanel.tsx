@@ -7,6 +7,18 @@ import { getPlanetEpithet } from '../game/names'
 import { getMandateFocus } from '../game/mandateGuide'
 import { getSystemSummaryForPlanet } from '../game/galacticMandate'
 import {
+  CONTENTMENT_HIGH_BONUS_MULT,
+  CONTENTMENT_HIGH_THRESHOLD,
+  CONTENTMENT_LOW_THRESHOLD,
+  CONTENTMENT_RIOTS_PENALTY_MULT,
+  CONTENTMENT_RIOTS_THRESHOLD,
+  CONTENTMENT_UNREST_PENALTY_MULT,
+  formatContentmentFactorBreakdown,
+  getContentmentFactors,
+  getContentmentLabel,
+  resolvePlanetContentment,
+} from '../game/contentment'
+import {
   OCCUPATION_PRODUCTION_MULT,
   OCCUPATION_UNREST_CYCLES,
   getPacificationProgressPercent,
@@ -42,6 +54,13 @@ export function PlanetPanel() {
   const stabilizeOccupation = useGameStore((s) => s.stabilizeOccupation)
   const rates = useProductionRates()
   const mods = useTechModifiers()
+  const empireNet = useMemo(
+    () => ({
+      food: rates.food,
+      credits: rates.credits,
+    }),
+    [rates.food, rates.credits]
+  )
   const mandateFocus = useGameStore((s) => getMandateFocus(s))
   const systemSummary = useMemo(
     () => getSystemSummaryForPlanet(useGameStore.getState(), planet?.systemId),
@@ -86,6 +105,47 @@ export function PlanetPanel() {
           {systemSummary.throne} throne · {systemSummary.contested} contested
         </p>
       )}
+
+      {isPlayer && (() => {
+        const contentment = resolvePlanetContentment(planet)
+        const label = getContentmentLabel(contentment)
+        const factors = getContentmentFactors(planet, {
+          planets,
+          empireNetFood: empireNet.food,
+          empireNetCredits: empireNet.credits,
+          mods,
+        })
+        const breakdown = formatContentmentFactorBreakdown(factors)
+        const outputNote =
+          contentment >= CONTENTMENT_HIGH_THRESHOLD
+            ? `Output +${Math.round((CONTENTMENT_HIGH_BONUS_MULT - 1) * 100)}%`
+            : contentment < CONTENTMENT_RIOTS_THRESHOLD
+              ? `Riots — output ${Math.round(CONTENTMENT_RIOTS_PENALTY_MULT * 100)}%`
+              : contentment < CONTENTMENT_LOW_THRESHOLD
+                ? `Unrest — output ${Math.round(CONTENTMENT_UNREST_PENALTY_MULT * 100)}%`
+                : 'Output nominal'
+        return (
+          <div
+            className={`planet-contentment planet-contentment--${label.toLowerCase()}`}
+            data-testid="planet-contentment"
+            title={breakdown}
+          >
+            <div className="contentment-header">
+              <span>Populace contentment</span>
+              <span className="contentment-label">{label}</span>
+            </div>
+            <div className="pacification-bar track contentment-bar">
+              <div
+                className="pacification-bar fill contentment-bar-fill"
+                style={{ width: `${contentment}%` }}
+              />
+            </div>
+            <p className="contentment-hint">
+              {contentment}/100 · {outputNote}. {breakdown}
+            </p>
+          </div>
+        )
+      })()}
 
       {isPlayer && (planet.occupationUnrest ?? 0) > 0 && (() => {
         const unrest = planet.occupationUnrest ?? 0

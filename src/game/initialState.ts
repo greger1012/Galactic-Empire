@@ -6,6 +6,7 @@ import { DEFAULT_COMBAT_TUTORIAL } from './combatTutorial'
 import { DEFAULT_TUTORIAL } from './tutorial'
 import { LORE, OPENING_CHRONICLE } from './lore'
 import { PLANET_LORE_NAMES } from './names'
+import { INITIAL_HOME_CONTENTMENT } from './contentment'
 import { FOUNDING_SYSTEM_ID, createInitialStarSystems } from './starSystems'
 import type { GameState } from './types'
 
@@ -24,6 +25,7 @@ export function createInitialState(): GameState {
       { type: 'hydroponics' as const, level: 1 },
     ],
     defenseRating: 15,
+    contentment: INITIAL_HOME_CONTENTMENT,
   }
 
   const enemyPlanets = ENEMY_PLANETS.map((template) =>

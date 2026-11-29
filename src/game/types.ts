@@ -76,6 +76,8 @@ export interface Planet {
   isFrontierBoss?: boolean
   /** Mandate cycles before conquered worlds reach full imperial output. */
   occupationUnrest?: number
+  /** Populace morale 0–100; drifts with supply, levies, overcrowding, and war. */
+  contentment?: number
 }
 
 export interface StarSystem {

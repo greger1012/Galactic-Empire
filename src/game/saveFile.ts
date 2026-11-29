@@ -3,6 +3,7 @@ import { mergeFrontierState, spawnNextFrontierWave } from './frontierGeneration'
 import { DEFAULT_MANDATE_GUIDE } from './mandateGuide'
 import { DEFAULT_COMBAT_TUTORIAL } from './combatTutorial'
 import { DEFAULT_CHRONICLE_STATE } from './chronicleMandates'
+import { migratePlanetsContentment } from './contentment'
 import {
   FOUNDING_SYSTEM_ID,
   migratePlanetsWithSystemId,
@@ -85,6 +86,12 @@ function validatePlanet(value: unknown): boolean {
   if (
     'defenseRating' in value &&
     (typeof value.defenseRating !== 'number' || !Number.isFinite(value.defenseRating))
+  ) {
+    return false
+  }
+  if (
+    'contentment' in value &&
+    (typeof value.contentment !== 'number' || !Number.isFinite(value.contentment))
   ) {
     return false
   }
@@ -244,7 +251,9 @@ export function mergePersistedSave(
 ): GameState {
   if (persisted == null) return current
   const saved = persisted
-  let planets = migratePlanetsWithSystemId(saved.planets ?? current.planets)
+  let planets = migratePlanetsContentment(
+    migratePlanetsWithSystemId(saved.planets ?? current.planets)
+  )
   const starSystems = migrateStarSystemsForSave(saved.starSystems)
   const frontier = mergeFrontierState(saved.frontier)
   let mergedPlanets = planets
