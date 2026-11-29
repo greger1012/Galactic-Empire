@@ -6,6 +6,7 @@ import {
 import { occupationProductionMult } from './conquestReprisal'
 import { getTechModifiers, type TechModifiers } from './research'
 import { isAffordable } from './affordability'
+import { formatReadableResourceDelta } from './readableResourceNumber'
 import type {
   BuildingType,
   Fleet,
@@ -188,9 +189,7 @@ function formatCycleAmount(value: number): string {
 }
 
 export function formatResourceDelta(net: number): string {
-  const rounded = Math.round(net)
-  if (rounded === 0) return '0'
-  return rounded > 0 ? `+${rounded}` : String(rounded)
+  return formatReadableResourceDelta(net)
 }
 
 export function formatResourceDeltaTooltip(
