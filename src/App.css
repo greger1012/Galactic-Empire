@@ -785,6 +785,50 @@
   color: var(--text-muted);
 }
 
+.fleet-advisory {
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  background: rgba(201, 162, 39, 0.07);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.fleet-advisory-headline {
+  margin: 0 0 0.5rem;
+  color: var(--text-primary);
+}
+
+.fleet-advisory-hints {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fleet-advisory-hint {
+  color: var(--text-muted);
+}
+
+.fleet-advisory-hint.tier-up {
+  color: var(--accent-cyan);
+}
+
+.fleet-advisory-hint.unaffordable {
+  opacity: 0.75;
+}
+
+.fleet-advisory-tag {
+  display: inline-block;
+  margin-left: 0.35rem;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.8;
+}
+
 .ship-counts {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

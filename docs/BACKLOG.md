@@ -6,9 +6,8 @@ Priority top = next recommended slice. Agents: implement one **ready** item per 
 
 | Prio | Item | Why |
 |------|------|-----|
-| 1 | **Fleet advisory on Void Forge** | Reuse `conquestAssessment`: “+N destroyers → Favorable on selected target” |
-| 2 | **Pacification UX** | Progress bar, chronicle on complete; optional credits spend to shorten unrest |
-| 3 | **Post-assault debrief card** | Orbital + ground summary before returning to map |
+| 1 | **Pacification UX** | Progress bar, chronicle on complete; optional credits spend to shorten unrest |
+| 2 | **Post-assault debrief card** | Orbital + ground summary before returning to map |
 
 ## Later
 
@@ -28,6 +27,7 @@ Priority top = next recommended slice. Agents: implement one **ready** item per 
 - Conquest dossier, garrisons, pacification, reprisals (step 3)
 - Imperial Chronicle tracker strip + next-goal highlight in panel (`playtest-2026-11-28`+)
 - Per-system conquest banner + galactic node hold counts
+- Fleet commission advisory on Void Forge (conquest dossier deltas)
 
 ## Parked
 
