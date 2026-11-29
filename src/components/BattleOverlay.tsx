@@ -3,6 +3,7 @@ import type { BattleState } from '../battle/types'
 import { AssaultDebriefCard } from './AssaultDebriefCard'
 import { BattleUnitTooltip } from './BattleUnitTooltip'
 import { CombatBriefingCard } from './CombatBriefingCard'
+import { ConfirmDialog } from './ConfirmDialog'
 import { buildAssaultDebrief } from '../game/assaultDebrief'
 import { COMBAT_BRIEFINGS, hasSeenCombatBriefing } from '../game/combatTutorial'
 import { LORE } from '../game/lore'
@@ -41,6 +42,7 @@ function BattleOverlayActive() {
   const lastTimeRef = useRef(0)
   const completedRef = useRef(false)
   const [showDebrief, setShowDebrief] = useState(false)
+  const [showRetreatConfirm, setShowRetreatConfirm] = useState(false)
   const [pointer, setPointer] = useState({ x: 0, y: 0 })
   const debrief = useMemo(
     () => (showDebrief ? buildAssaultDebrief(battle) : null),
@@ -267,7 +269,7 @@ function BattleOverlayActive() {
                 </button>
                 <button
                   className="btn btn-retreat"
-                  onClick={() => retreatBattle(battle.planetId)}
+                  onClick={() => setShowRetreatConfirm(true)}
                 >
                   Retreat
                 </button>
@@ -331,6 +333,19 @@ function BattleOverlayActive() {
 
           {showDebrief && debrief && (
             <AssaultDebriefCard model={debrief} onDismiss={dismissDebrief} />
+          )}
+
+          {showRetreatConfirm && (
+            <ConfirmDialog
+              title="Retreat from assault?"
+              message="Withdrawing recalls your legions but roughly 35% of voidships in the armada are written off as covering fire. This cannot be undone."
+              confirmLabel="Retreat"
+              onConfirm={() => {
+                retreatBattle(battle.planetId)
+                setShowRetreatConfirm(false)
+              }}
+              onCancel={() => setShowRetreatConfirm(false)}
+            />
           )}
         </div>
 
