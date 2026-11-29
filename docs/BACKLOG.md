@@ -6,8 +6,7 @@ Priority top = next recommended slice. Agents: implement one **ready** item per 
 
 | Prio | Item | Why |
 |------|------|-----|
-| 1 | **Event log filters** | combat / cartography / rivals |
-| 2 | **Map keyboard shortcuts** | fit view, toggle galactic/system |
+| 1 | **Map keyboard shortcuts** | fit view, toggle galactic/system |
 
 ## Later
 
@@ -28,6 +27,7 @@ Priority top = next recommended slice. Agents: implement one **ready** item per 
 - Pacification progress UI, chronicle on complete, rush stabilizers edict
 - Post-assault debrief card (orbital + ground summary)
 - Rival mandate board (pulse preview + reprisal risk)
+- Event log category filters (combat / cartography / rivals / empire)
 
 ## Parked
 
