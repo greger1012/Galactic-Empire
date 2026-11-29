@@ -9,7 +9,14 @@ export const FACTION_PULSE_INTERVAL = 15
 
 const MAX_ENEMY_DEFENSE = 95
 
-type PulseKind = 'reinforce' | 'raid' | 'embargo' | 'muster'
+export type PulseKind = 'reinforce' | 'raid' | 'embargo' | 'muster'
+
+export const PULSE_KIND_LABELS: Record<PulseKind, string> = {
+  reinforce: 'Garrison reinforce',
+  muster: 'Sector muster (all worlds)',
+  raid: 'Void raid on trade lanes',
+  embargo: 'Sovereign-mark embargo',
+}
 
 function pulseRoll(tickCount: number, factionId: string, salt: number): number {
   let h = tickCount * 2654435761 + salt
@@ -35,6 +42,33 @@ export interface FactionPulseResult {
   planets: Planet[]
   resources: Resources
   events: GameEvent[]
+}
+
+export function getCyclesUntilPulse(tickCount: number): number {
+  const mod = tickCount % FACTION_PULSE_INTERVAL
+  return mod === 0 ? FACTION_PULSE_INTERVAL : FACTION_PULSE_INTERVAL - mod
+}
+
+/** Deterministic preview of the next scheduled pulse for one rival mandate. */
+export function previewFactionPulse(
+  tickCount: number,
+  factionId: string,
+  aggression: number
+): { pulseTick: number; mayAct: boolean; likelyKind: PulseKind | 'quiet' } {
+  const until = getCyclesUntilPulse(tickCount)
+  const pulseTick = tickCount + until
+  if (pulseTick <= 0 || pulseTick % FACTION_PULSE_INTERVAL !== 0) {
+    return { pulseTick, mayAct: false, likelyKind: 'quiet' }
+  }
+
+  const roll = pulseRoll(pulseTick, factionId, 17)
+  const mayAct = roll <= 0.42 + aggression * 0.35
+  if (!mayAct) {
+    return { pulseTick, mayAct: false, likelyKind: 'quiet' }
+  }
+
+  const kind = pickPulseKind(aggression, pulseRoll(pulseTick, factionId, 91))
+  return { pulseTick, mayAct: true, likelyKind: kind }
 }
 
 export function runFactionPulse(

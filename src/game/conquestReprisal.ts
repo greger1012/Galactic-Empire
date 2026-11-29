@@ -19,6 +19,12 @@ export interface ConquestReprisalResult {
 }
 
 /** Rival mandates react when a contested world falls — garrisons dig in on siblings. */
+export function getReprisalChance(factionId: string): number {
+  const faction = ENEMY_FACTIONS.find((f) => f.id === factionId)
+  if (!faction) return 0
+  return 0.28 + faction.aggression * 0.35
+}
+
 export function applyConquestReprisal(
   planets: Planet[],
   conquered: Planet,

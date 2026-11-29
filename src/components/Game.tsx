@@ -13,6 +13,7 @@ import { ChronicleTrackerStrip } from './ChronicleTrackerStrip'
 import { MandateGuide } from './MandateGuide'
 import { ResearchPanel } from './ResearchPanel'
 import { FactionPulseIndicator } from './FactionPulseIndicator'
+import { RivalMandatePanel } from './RivalMandatePanel'
 import { ResourceBar } from './ResourceBar'
 import { BattleOverlay } from './BattleOverlay'
 import { OrbitalOverlay } from './OrbitalOverlay'
@@ -72,6 +73,7 @@ export function Game() {
           <GalacticMandatePanel />
           <ChroniclePanel />
           <GalaxyMap />
+          <RivalMandatePanel />
           <EventLog />
         </div>
         <div className="right-column">
