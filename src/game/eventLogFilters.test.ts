@@ -1,71 +1,92 @@
 import { describe, expect, it } from 'vitest'
 import {
   EVENT_LOG_FILTERS,
+  classifyGameEvent,
   countGameEventsByFilter,
   filterGameEvents,
   getEventLogFilterLabel,
 } from './eventLogFilters'
 import type { GameEvent } from './types'
 
-function event(id: string, type: GameEvent['type']): GameEvent {
-  return { id, timestamp: 0, type, message: `${type} ${id}` }
+function event(id: string, message: string, type: GameEvent['type'] = 'info'): GameEvent {
+  return { id, timestamp: 0, type, message }
 }
 
 const events: GameEvent[] = [
-  event('a', 'warning'),
-  event('b', 'success'),
-  event('c', 'warning'),
-  event('d', 'info'),
+  event('combat-1', 'Orbital assault repulsed above Kharon.', 'danger'),
+  event('carto-1', 'Hyperlane charted to Vel Ossian.', 'success'),
+  event('rivals-1', 'Kryll embargo tightens on the rim.', 'warning'),
+  event('combat-2', 'Pacification complete on Tessaly.', 'success'),
+  event('empire-1', 'Breakthrough: Fusion Lattice.', 'success'),
 ]
 
-describe('event log filters', () => {
-  it('lists All first, then every event type', () => {
-    expect(EVENT_LOG_FILTERS).toEqual(['all', 'info', 'success', 'warning', 'danger'])
+describe('event log topic filters', () => {
+  it('lists All first, then each topic', () => {
+    expect(EVENT_LOG_FILTERS).toEqual(['all', 'combat', 'cartography', 'rivals', 'empire'])
     expect(EVENT_LOG_FILTERS.map(getEventLogFilterLabel)).toEqual([
       'All',
-      'Info',
-      'Success',
-      'Warning',
-      'Danger',
+      'Combat',
+      'Cartography',
+      'Rivals',
+      'Empire',
     ])
+  })
+
+  it('classifies messages by topic, with combat taking precedence', () => {
+    expect(classifyGameEvent('Orbital assault repulsed above Kharon.')).toBe('combat')
+    expect(classifyGameEvent('Hyperlane charted to Vel Ossian.')).toBe('cartography')
+    expect(classifyGameEvent('Kryll embargo tightens on the rim.')).toBe('rivals')
+    expect(classifyGameEvent('Kryll legions repulsed at the gate.')).toBe('combat')
+  })
+
+  it('puts unknown or odd messages in Empire', () => {
+    expect(classifyGameEvent('Breakthrough: Fusion Lattice.')).toBe('empire')
+    expect(classifyGameEvent('Import failed: File is not valid JSON.')).toBe('empire')
+    expect(classifyGameEvent('')).toBe('empire')
+    expect(classifyGameEvent('???')).toBe('empire')
   })
 
   it('returns every entry for All', () => {
     expect(filterGameEvents(events, 'all')).toBe(events)
   })
 
-  it('keeps only entries of the chosen type, in order', () => {
-    expect(filterGameEvents(events, 'warning').map((e) => e.id)).toEqual(['a', 'c'])
-    expect(filterGameEvents(events, 'info').map((e) => e.id)).toEqual(['d'])
+  it('keeps only entries of the chosen topic, in order', () => {
+    expect(filterGameEvents(events, 'combat').map((e) => e.id)).toEqual(['combat-1', 'combat-2'])
+    expect(filterGameEvents(events, 'rivals').map((e) => e.id)).toEqual(['rivals-1'])
   })
 
   it('returns an empty list when no entry matches', () => {
-    expect(filterGameEvents(events, 'danger')).toEqual([])
-    expect(filterGameEvents([], 'success')).toEqual([])
+    expect(filterGameEvents([events[4]], 'cartography')).toEqual([])
+    expect(filterGameEvents([], 'combat')).toEqual([])
   })
 
-  it('counts entries per type with All as the total', () => {
+  it('counts entries per topic with All as the total', () => {
     expect(countGameEventsByFilter(events)).toEqual({
-      all: 4,
-      info: 1,
-      success: 1,
-      warning: 2,
-      danger: 0,
+      all: 5,
+      combat: 2,
+      cartography: 1,
+      rivals: 1,
+      empire: 1,
     })
   })
 
-  it('ignores unknown types from older saves when counting per type', () => {
-    const odd = { ...event('x', 'info'), type: 'constructor' } as unknown as GameEvent
-    expect(countGameEventsByFilter([odd, event('y', 'danger')])).toEqual({
+  it('counts odd messages under Empire', () => {
+    expect(countGameEventsByFilter([event('a', ''), event('b', '???')])).toEqual({
       all: 2,
-      info: 0,
-      success: 0,
-      warning: 0,
-      danger: 1,
+      combat: 0,
+      cartography: 0,
+      rivals: 0,
+      empire: 2,
     })
   })
 
   it('counts zero for every filter on an empty log', () => {
-    expect(countGameEventsByFilter([])).toEqual({ all: 0, info: 0, success: 0, warning: 0, danger: 0 })
+    expect(countGameEventsByFilter([])).toEqual({
+      all: 0,
+      combat: 0,
+      cartography: 0,
+      rivals: 0,
+      empire: 0,
+    })
   })
 })
