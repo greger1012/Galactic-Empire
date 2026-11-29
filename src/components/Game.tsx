@@ -18,6 +18,7 @@ import { ResourceBar } from './ResourceBar'
 import { BattleOverlay } from './BattleOverlay'
 import { OrbitalOverlay } from './OrbitalOverlay'
 import { TutorialOverlay } from './TutorialOverlay'
+import { KeyboardShortcutsProvider } from './KeyboardShortcutsProvider'
 
 export function Game() {
   const tickCount = useGameStore((s) => s.tickCount)
@@ -45,6 +46,7 @@ export function Game() {
   }, [invasionPaused, tutorialCompleted])
 
   return (
+    <KeyboardShortcutsProvider>
     <div className="game">
       <div className="stars" />
       <div className="scanlines" />
@@ -120,5 +122,6 @@ export function Game() {
       <OrbitalOverlay />
       <BattleOverlay />
     </div>
+    </KeyboardShortcutsProvider>
   )
 }

@@ -9,6 +9,8 @@ import { LastSavedIndicator } from './LastSavedIndicator'
 import { MandateSaveControls } from './MandateSaveControls'
 import { ResourceBarItem } from './ResourceBarItem'
 import { useGameStore } from '../store/gameStore'
+import { useKeyboardShortcuts } from './KeyboardShortcutsProvider'
+import { isModalShortcutContextActive } from '../keyboard/keyboardShortcuts'
 
 const RESOURCE_ICONS: Record<ResourceType, string> = {
   minerals: '⛏️',
@@ -36,6 +38,8 @@ export function ResourceBar() {
     [selectedSystemId, stellarMapView, starSystems]
   )
   const [showNewMandateConfirm, setShowNewMandateConfirm] = useState(false)
+  const { openShortcuts } = useKeyboardShortcuts()
+  const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
 
   return (
     <header className="resource-bar" data-tutorial-id="resource-bar">
@@ -68,6 +72,16 @@ export function ResourceBar() {
       <div className="resource-bar-actions">
         <LastSavedIndicator />
         <MandateSaveControls />
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={() => {
+            if (tutorialCompleted && !isModalShortcutContextActive()) openShortcuts()
+          }}
+          title="Keyboard shortcuts (?)"
+        >
+          ? Shortcuts
+        </button>
         <button
           className="btn btn-ghost"
           onClick={() => setShowNewMandateConfirm(true)}
