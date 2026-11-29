@@ -154,6 +154,19 @@
   gap: 0.35rem;
 }
 
+.mandate-clock-paused {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  padding: 0.2rem 0.45rem;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 3px;
+  background: rgba(201, 162, 39, 0.08);
+}
+
 .last-saved-indicator {
   font-family: var(--font-mono);
   font-size: 0.68rem;

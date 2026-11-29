@@ -63,6 +63,7 @@ import {
   countEnemiesInSystem,
   getStarSystem,
 } from '../game/starSystems'
+import { canAdvanceMandateCycle } from '../game/mandateClock'
 import type { BuildingType, Fleet, GameState, ShipType, StellarMapView } from '../game/types'
 import { useBattleStore } from './battleStore'
 
@@ -78,6 +79,7 @@ interface GameActions {
   retreatBattle: (planetId: string) => void
   failBattle: (planetId: string) => void
   advanceTick: () => void
+  togglePause: () => void
   resetGame: () => void
   setEmpireName: (name: string) => void
   dismissMandateGuide: () => void
@@ -105,6 +107,8 @@ interface GameActions {
 interface SessionUIState {
   /** Updated on autosave (localStorage) and manual export this session; not persisted. */
   lastSavedAtMs: number | null
+  /** Session-only mandate clock pause; not included in saves. */
+  paused: boolean
 }
 
 type GameStore = GameState & GameActions & SessionUIState
@@ -165,6 +169,7 @@ export const useGameStore = create<GameStore>()(
     (set, get) => ({
       ...createInitialState(),
       lastSavedAtMs: null,
+      paused: false,
 
       selectPlanet: (planetId) => {
         const planet = get().planets.find((p) => p.id === planetId)
@@ -606,9 +611,12 @@ export const useGameStore = create<GameStore>()(
         })
       },
 
+      togglePause: () => set((s) => ({ paused: !s.paused })),
+
       advanceTick: () => {
         const state = get()
         if (state.gameOver) return
+        if (!canAdvanceMandateCycle(state.paused)) return
         const battleStore = useBattleStore.getState()
         if (battleStore.battle?.active || battleStore.orbital?.active) return
 
@@ -720,7 +728,7 @@ export const useGameStore = create<GameStore>()(
         )
       },
 
-      resetGame: () => set({ ...createInitialState(), lastSavedAtMs: null }),
+      resetGame: () => set({ ...createInitialState(), lastSavedAtMs: null, paused: false }),
 
       setEmpireName: (name) => set({ empireName: name }),
 

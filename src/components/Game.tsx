@@ -22,6 +22,7 @@ import { KeyboardShortcutsProvider } from './KeyboardShortcutsProvider'
 
 export function Game() {
   const tickCount = useGameStore((s) => s.tickCount)
+  const clockPaused = useGameStore((s) => s.paused)
   const gameWon = useGameStore((s) => s.gameWon)
   const victoryKind = useGameStore((s) => s.victoryKind)
   const victoryBannerDismissed = useGameStore((s) => s.victoryBannerDismissed)
@@ -38,12 +39,12 @@ export function Game() {
   const resetCombatBriefings = useGameStore((s) => s.resetCombatBriefings)
 
   useEffect(() => {
-    if (invasionPaused || !tutorialCompleted) return
+    if (invasionPaused || clockPaused || !tutorialCompleted) return
     const interval = setInterval(() => {
       useGameStore.getState().advanceTick()
     }, TICK_INTERVAL_MS)
     return () => clearInterval(interval)
-  }, [invasionPaused, tutorialCompleted])
+  }, [clockPaused, invasionPaused, tutorialCompleted])
 
   return (
     <KeyboardShortcutsProvider>

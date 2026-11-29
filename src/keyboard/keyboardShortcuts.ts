@@ -18,10 +18,13 @@ export const MAP_VIEW_SHORTCUTS = [
   { key: 'F', label: 'Fit map to viewport' },
 ] as const
 
+export const GENERAL_SHORTCUTS = [{ key: 'P', label: 'Pause / resume mandate clock' }] as const
+
 export type KeyboardShortcutAction =
   | { type: 'open-help' }
   | { type: 'close-help' }
   | { type: 'focus-panel'; digit: string }
+  | { type: 'toggle-pause' }
   | { type: 'ignore' }
 
 export function isEditableShortcutTarget(target: EventTarget | null): boolean {
@@ -49,6 +52,8 @@ export function resolveKeyboardShortcutKey(key: string, helpOpen: boolean): Keyb
   }
 
   if (key === '?') return { type: 'open-help' }
+
+  if (key === 'p' || key === 'P') return { type: 'toggle-pause' }
 
   const panel = GAME_PANEL_SHORTCUTS.find((entry) => entry.digit === key)
   if (panel) return { type: 'focus-panel', digit: panel.digit }
