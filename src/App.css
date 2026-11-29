@@ -3103,6 +3103,147 @@
   letter-spacing: 0.04em;
 }
 
+.imperial-ledger-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(6, 10, 18, 0.86);
+}
+
+.imperial-ledger-card {
+  width: min(920px, 100%);
+  max-height: min(90vh, 720px);
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  border-color: rgba(201, 162, 39, 0.28);
+}
+
+.imperial-ledger-header h2 {
+  margin-bottom: 0.35rem;
+}
+
+.imperial-ledger-intro {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 0.65rem;
+}
+
+.imperial-ledger-empire-mults,
+.imperial-ledger-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.imperial-ledger-empire-mults dt,
+.imperial-ledger-breakdown dt {
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.imperial-ledger-empire-mults dd,
+.imperial-ledger-breakdown dd {
+  margin: 0;
+  color: var(--text);
+}
+
+.imperial-ledger-table-wrap {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.imperial-ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.imperial-ledger-table th,
+.imperial-ledger-table td {
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.imperial-ledger-table th:first-child,
+.imperial-ledger-table td:first-child {
+  text-align: left;
+}
+
+.imperial-ledger-world-name {
+  display: block;
+  font-weight: 600;
+}
+
+.imperial-ledger-world-meta {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.imperial-ledger-th-label {
+  margin-left: 0.2rem;
+}
+
+.imperial-ledger-net-cell--top-producer {
+  background: rgba(72, 168, 120, 0.18);
+}
+
+.imperial-ledger-net-cell--top-drain {
+  background: rgba(196, 92, 72, 0.16);
+}
+
+.imperial-ledger-detail-row td {
+  background: rgba(12, 18, 28, 0.65);
+  text-align: left;
+}
+
+.imperial-ledger-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.imperial-ledger-legend {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin: 0;
+  max-width: 36rem;
+}
+
+.imperial-ledger-expand {
+  font-size: 0.72rem;
+  padding: 0.2rem 0.45rem;
+}
+
+.imperial-ledger-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .game-layout {

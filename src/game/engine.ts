@@ -3,13 +3,12 @@ import {
   PLANET_TYPE_INFO,
   SHIP_INFO,
 } from './constants'
-import { contentmentProductionMult } from './contentment'
-import { occupationProductionMult } from './conquestReprisal'
 import {
-  designationPopulationCapMult,
-  designationResourceMult,
-  designationRetoolingMult,
-} from './worldDesignation'
+  computePlanetConsumption,
+  computePlanetPreEmpireProduction,
+  LEDGER_RESOURCES,
+} from './economyLedger'
+import { designationPopulationCapMult } from './worldDesignation'
 import { getTechModifiers, type TechModifiers } from './research'
 import { isAffordable } from './affordability'
 import { DEFAULT_TITHE_RATE, type TitheRate, titheCreditMultiplier } from './tithe'
@@ -100,31 +99,9 @@ export function calculateProduction(
 
   for (const planet of planets) {
     if (planet.owner !== 'player') continue
-    const typeInfo = PLANET_TYPE_INFO[planet.type]
-    const outputMult =
-      occupationProductionMult(planet) *
-      contentmentProductionMult(planet) *
-      designationRetoolingMult(planet)
-
-    for (const building of planet.buildings) {
-      const info = BUILDING_INFO[building.type]
-      if (info.produces) {
-        for (const [key, value] of Object.entries(info.produces)) {
-          const resource = key as keyof ProductionRates
-          let amount = value * building.level
-          if (resource === 'minerals') amount *= typeInfo.mineralBonus
-          if (resource === 'energy') amount *= typeInfo.energyBonus
-          if (resource === 'food') amount *= typeInfo.foodBonus
-          if (resource === 'credits') amount *= typeInfo.creditBonus
-          amount *= designationResourceMult(planet, resource)
-          rates[resource] += amount * outputMult
-        }
-      }
-    }
-
-    if (typeInfo.strategicBonus > 0) {
-      const creditBonus = designationResourceMult(planet, 'credits')
-      rates.credits += (typeInfo.strategicBonus / 5) * outputMult * creditBonus
+    const { preEmpireOutput } = computePlanetPreEmpireProduction(planet)
+    for (const resource of LEDGER_RESOURCES) {
+      rates[resource] += preEmpireOutput[resource]
     }
   }
 
@@ -153,19 +130,10 @@ export function calculateConsumption(planets: Planet[]): ProductionRates {
 
   for (const planet of planets) {
     if (planet.owner !== 'player') continue
-    const typeInfo = PLANET_TYPE_INFO[planet.type]
-    const foodDemandMultiplier = 1 + (1 - typeInfo.survivability) * 1.5
-
-    for (const building of planet.buildings) {
-      const info = BUILDING_INFO[building.type]
-      if (info.consumes) {
-        for (const [key, value] of Object.entries(info.consumes)) {
-          consumption[key as keyof ProductionRates] += value * building.level
-        }
-      }
+    const planetUse = computePlanetConsumption(planet)
+    for (const resource of LEDGER_RESOURCES) {
+      consumption[resource] += planetUse[resource]
     }
-
-    consumption.food += Math.ceil((planet.population / 1000) * foodDemandMultiplier)
   }
 
   return consumption

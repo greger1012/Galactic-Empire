@@ -1,0 +1,244 @@
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { buildEconomyLedger, LEDGER_RESOURCES } from '../game/economyLedger'
+import { formatReadableResourceDelta } from '../game/readableResourceNumber'
+import { getTechModifiers } from '../game/research'
+import type { ProductionRates, ResourceType } from '../game/types'
+import { useGameStore } from '../store/gameStore'
+
+const RESOURCE_SHORT: Record<ResourceType, string> = {
+  minerals: 'Min',
+  energy: 'En',
+  food: 'Food',
+  credits: 'Cr',
+}
+
+const RESOURCE_ICONS: Record<ResourceType, string> = {
+  minerals: '⛏️',
+  energy: '⚡',
+  food: '🌾',
+  credits: '⚜️',
+}
+
+function formatMult(value: number): string {
+  if (value === 1) return '×1'
+  return `×${value.toFixed(2).replace(/\.?0+$/, '')}`
+}
+
+function NetCell({
+  value,
+  highlight,
+  highlightKind,
+}: {
+  value: number
+  highlight?: boolean
+  highlightKind?: 'producer' | 'drain'
+}) {
+  const classNames = ['imperial-ledger-net-cell']
+  if (highlight && highlightKind === 'producer') classNames.push('imperial-ledger-net-cell--top-producer')
+  if (highlight && highlightKind === 'drain') classNames.push('imperial-ledger-net-cell--top-drain')
+  return (
+    <td className={classNames.join(' ')}>
+      {formatReadableResourceDelta(value)}
+    </td>
+  )
+}
+
+function MultiplierBreakdown({ multipliers, baseOutput }: { multipliers: ReturnType<typeof buildEconomyLedger>['rows'][0]['multipliers']; baseOutput: ProductionRates }) {
+  return (
+    <dl className="imperial-ledger-breakdown">
+      <div>
+        <dt>Occupation</dt>
+        <dd>{formatMult(multipliers.occupation)}</dd>
+      </div>
+      <div>
+        <dt>Contentment</dt>
+        <dd>{formatMult(multipliers.contentment)}</dd>
+      </div>
+      <div>
+        <dt>Retooling</dt>
+        <dd>{formatMult(multipliers.retooling)}</dd>
+      </div>
+      <div>
+        <dt>Combined planet</dt>
+        <dd>{formatMult(multipliers.combinedPlanet)}</dd>
+      </div>
+      {LEDGER_RESOURCES.map((resource) => (
+        <div key={resource}>
+          <dt>{RESOURCE_SHORT[resource]} designation</dt>
+          <dd>
+            {formatMult(multipliers.designation[resource])}
+            {baseOutput[resource] > 0 ? ` · base ${formatReadableResourceDelta(baseOutput[resource])}` : ''}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+export interface ImperialLedgerModalProps {
+  onClose: () => void
+}
+
+export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
+  const titleId = useId()
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const planets = useGameStore((s) => s.planets)
+  const researched = useGameStore((s) => s.research.researched)
+  const titheRate = useGameStore((s) => s.titheRate)
+  const [expandedId, setExpandedId] = useState<string | null>(null)
+
+  const ledger = useMemo(
+    () => buildEconomyLedger(planets, getTechModifiers(researched), titheRate),
+    [planets, researched, titheRate]
+  )
+
+  useEffect(() => {
+    closeRef.current?.focus()
+  }, [])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        onClose()
+      }
+      event.stopPropagation()
+    }
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [onClose])
+
+  return (
+    <div
+      className="imperial-ledger-layer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      data-testid="imperial-ledger-modal"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div className="imperial-ledger-card panel">
+        <header className="imperial-ledger-header">
+          <h2 id={titleId}>Imperial Ledger</h2>
+          <p className="imperial-ledger-intro">
+            Per-cycle resource flow by throne world — net equals imperial production minus consumption.
+          </p>
+          <dl className="imperial-ledger-empire-mults">
+            <div>
+              <dt>Tech — minerals</dt>
+              <dd>{formatMult(ledger.empireMultipliers.mineralMult)}</dd>
+            </div>
+            <div>
+              <dt>Tech — energy</dt>
+              <dd>{formatMult(ledger.empireMultipliers.energyMult)}</dd>
+            </div>
+            <div>
+              <dt>Tech — food</dt>
+              <dd>{formatMult(ledger.empireMultipliers.foodMult)}</dd>
+            </div>
+            <div>
+              <dt>Tech — credits</dt>
+              <dd>{formatMult(ledger.empireMultipliers.creditMult)}</dd>
+            </div>
+            <div>
+              <dt>Imperial tithe (credits)</dt>
+              <dd>{formatMult(ledger.empireMultipliers.titheCreditMult)}</dd>
+            </div>
+          </dl>
+        </header>
+
+        <div className="imperial-ledger-table-wrap">
+          <table className="imperial-ledger-table">
+            <thead>
+              <tr>
+                <th scope="col">World</th>
+                {LEDGER_RESOURCES.map((resource) => (
+                  <th key={resource} scope="col" title={resource}>
+                    <span aria-hidden="true">{RESOURCE_ICONS[resource]}</span>
+                    <span className="imperial-ledger-th-label">{RESOURCE_SHORT[resource]} net</span>
+                  </th>
+                ))}
+                <th scope="col">
+                  <span className="imperial-ledger-sr-only">Multiplier detail</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {ledger.rows.map((row) => {
+                const expanded = expandedId === row.planetId
+                return (
+                  <Fragment key={row.planetId}>
+                    <tr
+                      data-testid={`imperial-ledger-row-${row.planetId}`}
+                      data-planet-name={row.planetName}
+                    >
+                      <th scope="row">
+                        <span className="imperial-ledger-world-name">{row.planetName}</span>
+                        <span className="imperial-ledger-world-meta">
+                          {row.designationLabel} · {row.contentmentLabel}
+                        </span>
+                      </th>
+                      {LEDGER_RESOURCES.map((resource) => {
+                        const isProducer = ledger.highlights.topProducerId[resource] === row.planetId
+                        const isDrain = ledger.highlights.topDrainId[resource] === row.planetId
+                        return (
+                          <NetCell
+                            key={resource}
+                            value={row.net[resource]}
+                            highlight={isProducer || isDrain}
+                            highlightKind={isProducer ? 'producer' : isDrain ? 'drain' : undefined}
+                          />
+                        )
+                      })}
+                      <td>
+                        <button
+                          type="button"
+                          className="btn btn-ghost imperial-ledger-expand"
+                          aria-expanded={expanded}
+                          onClick={() => setExpandedId(expanded ? null : row.planetId)}
+                        >
+                          {expanded ? 'Hide multipliers' : 'Multipliers'}
+                        </button>
+                      </td>
+                    </tr>
+                    {expanded && (
+                      <tr className="imperial-ledger-detail-row">
+                        <td colSpan={LEDGER_RESOURCES.length + 2}>
+                          <MultiplierBreakdown
+                            multipliers={row.multipliers}
+                            baseOutput={row.baseOutput}
+                          />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                )
+              })}
+            </tbody>
+            <tfoot>
+              <tr data-testid="imperial-ledger-totals-row">
+                <th scope="row">Empire total</th>
+                {LEDGER_RESOURCES.map((resource) => (
+                  <NetCell key={resource} value={ledger.totals.net[resource]} />
+                ))}
+                <td />
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <footer className="imperial-ledger-footer">
+          <p className="imperial-ledger-legend">
+            Highlighted cells: largest producer (mint) and largest consumer (ember) per resource lane.
+          </p>
+          <button ref={closeRef} type="button" className="btn btn-secondary" onClick={onClose}>
+            Close
+          </button>
+        </footer>
+      </div>
+    </div>
+  )
+}

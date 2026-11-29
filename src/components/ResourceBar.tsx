@@ -11,6 +11,7 @@ import { getActiveStarSystemLabel } from '../game/galacticMandate'
 import { getTechModifiers } from '../game/research'
 import type { ResourceType } from '../game/types'
 import { ConfirmDialog } from './ConfirmDialog'
+import { ImperialLedgerModal } from './ImperialLedgerModal'
 import { LastSavedIndicator } from './LastSavedIndicator'
 import { MandateSaveControls } from './MandateSaveControls'
 import { ResourceBarItem } from './ResourceBarItem'
@@ -46,6 +47,7 @@ export function ResourceBar() {
     [selectedSystemId, stellarMapView, starSystems]
   )
   const [showNewMandateConfirm, setShowNewMandateConfirm] = useState(false)
+  const [showImperialLedger, setShowImperialLedger] = useState(false)
   const { openShortcuts } = useKeyboardShortcuts()
   const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
   const clockPaused = useGameStore((s) => s.paused)
@@ -108,6 +110,15 @@ export function ResourceBar() {
           </span>
         )}
         <LastSavedIndicator />
+        <button
+          type="button"
+          className="btn btn-ghost"
+          data-testid="imperial-ledger-open"
+          onClick={() => setShowImperialLedger(true)}
+          aria-haspopup="dialog"
+        >
+          Imperial Ledger
+        </button>
         <MandateSaveControls />
         <button
           type="button"
@@ -137,6 +148,9 @@ export function ResourceBar() {
           New Mandate
         </button>
       </div>
+      {showImperialLedger && (
+        <ImperialLedgerModal onClose={() => setShowImperialLedger(false)} />
+      )}
       {showNewMandateConfirm && (
         <ConfirmDialog
           title="Begin a new mandate?"
