@@ -61,6 +61,7 @@ export function PlanetPanel() {
     }),
     [rates.food, rates.credits]
   )
+  const titheRate = useGameStore((s) => s.titheRate)
   const mandateFocus = useGameStore((s) => getMandateFocus(s))
   const systemSummary = useMemo(
     () => getSystemSummaryForPlanet(useGameStore.getState(), planet?.systemId),
@@ -114,6 +115,7 @@ export function PlanetPanel() {
           empireNetFood: empireNet.food,
           empireNetCredits: empireNet.credits,
           mods,
+          titheRate,
         })
         const breakdown = formatContentmentFactorBreakdown(factors)
         const outputNote =

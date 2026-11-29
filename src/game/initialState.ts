@@ -7,6 +7,7 @@ import { DEFAULT_TUTORIAL } from './tutorial'
 import { LORE, OPENING_CHRONICLE } from './lore'
 import { PLANET_LORE_NAMES } from './names'
 import { INITIAL_HOME_CONTENTMENT } from './contentment'
+import { DEFAULT_TITHE_RATE } from './tithe'
 import { FOUNDING_SYSTEM_ID, createInitialStarSystems } from './starSystems'
 import type { GameState } from './types'
 
@@ -34,6 +35,7 @@ export function createInitialState(): GameState {
 
   return {
     empireName: LORE.empireDefaultName,
+    titheRate: DEFAULT_TITHE_RATE,
     tickCount: 0,
     resources: {
       minerals: 100,

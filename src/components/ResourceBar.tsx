@@ -1,5 +1,11 @@
 import { useMemo, useState } from 'react'
 import { calculateResourceCycleDeltas } from '../game/engine'
+import {
+  TITHE_LABELS,
+  TITHE_ORDER,
+  type TitheRate,
+  formatTitheEffectSummary,
+} from '../game/tithe'
 import { LORE } from '../game/lore'
 import { getActiveStarSystemLabel } from '../game/galacticMandate'
 import { getTechModifiers } from '../game/research'
@@ -29,9 +35,11 @@ export function ResourceBar() {
   const starSystems = useGameStore((s) => s.starSystems)
   const planets = useGameStore((s) => s.planets)
   const researched = useGameStore((s) => s.research.researched)
+  const titheRate = useGameStore((s) => s.titheRate)
+  const setTitheRate = useGameStore((s) => s.setTitheRate)
   const cycleDeltas = useMemo(
-    () => calculateResourceCycleDeltas(planets, getTechModifiers(researched)),
-    [planets, researched]
+    () => calculateResourceCycleDeltas(planets, getTechModifiers(researched), titheRate),
+    [planets, researched, titheRate]
   )
   const activeSystem = useMemo(
     () => getActiveStarSystemLabel(useGameStore.getState()),
@@ -54,6 +62,28 @@ export function ResourceBar() {
         <span className="active-system-context" title="Stellar cartograph focus">
           📍 {activeSystem.name} · {activeSystem.starLabel} · {activeSystem.viewLabel}
         </span>
+        <div className="tithe-control" data-testid="tithe-control">
+          <label className="tithe-control-label" htmlFor="empire-tithe-rate">
+            Imperial tithe
+          </label>
+          <select
+            id="empire-tithe-rate"
+            className="tithe-control-select"
+            value={titheRate}
+            data-testid="tithe-rate-select"
+            aria-label="Empire tithe rate policy"
+            onChange={(event) => setTitheRate(event.target.value as TitheRate)}
+          >
+            {TITHE_ORDER.map((rate) => (
+              <option key={rate} value={rate}>
+                {TITHE_LABELS[rate]}
+              </option>
+            ))}
+          </select>
+          <span className="tithe-control-effect" data-testid="tithe-rate-effect">
+            {formatTitheEffectSummary(titheRate)}
+          </span>
+        </div>
       </div>
       <div className="resources">
         {(Object.keys(resources) as ResourceType[]).map((key) => (

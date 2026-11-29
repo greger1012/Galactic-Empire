@@ -2,6 +2,11 @@ import { FOUNDING_SYSTEM_ID, planetsInSystem } from './starSystems'
 import { OCCUPATION_UNREST_CYCLES } from './conquestReprisal'
 import type { Planet } from './types'
 import type { TechModifiers } from './research'
+import {
+  DEFAULT_TITHE_RATE,
+  type TitheRate,
+  titheContentmentFactor,
+} from './tithe'
 
 export const DEFAULT_CONTENTMENT = 60
 export const INITIAL_HOME_CONTENTMENT = 68
@@ -41,6 +46,7 @@ export interface ContentmentTickContext {
   empireNetFood: number
   empireNetCredits: number
   mods: TechModifiers
+  titheRate?: TitheRate
 }
 
 export function clampContentment(value: number): number {
@@ -123,6 +129,11 @@ export function getContentmentFactors(
 
   if (empireAtWar) {
     factors.push({ id: 'war', label: 'Wider mandate conflict', delta: -EMPIRE_AT_WAR_PENALTY })
+  }
+
+  const titheFactor = titheContentmentFactor(ctx.titheRate ?? DEFAULT_TITHE_RATE)
+  if (titheFactor) {
+    factors.push(titheFactor)
   }
 
   return factors

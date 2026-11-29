@@ -2514,6 +2514,50 @@
   letter-spacing: 0.03em;
 }
 
+.tithe-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  margin-top: 0.35rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(201, 162, 39, 0.04);
+  max-width: 28rem;
+}
+
+.tithe-control-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.tithe-control-select {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.2rem 0.45rem;
+  cursor: pointer;
+}
+
+.tithe-control-select:focus-visible {
+  outline: 2px solid rgba(110, 196, 216, 0.45);
+  outline-offset: 1px;
+}
+
+.tithe-control-effect {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  flex: 1 1 12rem;
+  line-height: 1.35;
+}
+
 .planet-system-context {
   font-size: 0.78rem;
   color: var(--text-muted);

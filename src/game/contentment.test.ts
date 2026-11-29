@@ -12,6 +12,7 @@ import {
   contentmentProductionMult,
   conquestContentmentStart,
   driftContentmentToward,
+  getContentmentFactors,
   getContentmentLabel,
   getContentmentTarget,
   migratePlanetsContentment,
@@ -48,6 +49,12 @@ describe('contentment target and drift', () => {
     empireNetCredits: 2,
     mods: NO_MODS,
   }
+
+  it('includes tithe levy in factor breakdown', () => {
+    const planet = makePlanet({ id: 'home', owner: 'player' })
+    const factors = getContentmentFactors(planet, { ...stableCtx, titheRate: 'heavy' })
+    expect(factors.find((f) => f.id === 'tithe')).toMatchObject({ delta: -8 })
+  })
 
   it('rises toward surplus and low crowding', () => {
     const planet = makePlanet({

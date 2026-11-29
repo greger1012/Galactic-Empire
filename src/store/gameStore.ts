@@ -65,6 +65,7 @@ import {
   getStarSystem,
 } from '../game/starSystems'
 import { canAdvanceMandateCycle } from '../game/mandateClock'
+import { type TitheRate } from '../game/tithe'
 import type { BuildingType, Fleet, GameState, ShipType, StellarMapView } from '../game/types'
 import { useBattleStore } from './battleStore'
 
@@ -83,6 +84,7 @@ interface GameActions {
   togglePause: () => void
   resetGame: () => void
   setEmpireName: (name: string) => void
+  setTitheRate: (rate: TitheRate) => void
   dismissMandateGuide: () => void
   reopenMandateGuide: () => void
   dismissVictoryBanner: () => void
@@ -623,7 +625,11 @@ export const useGameStore = create<GameStore>()(
         if (battleStore.battle?.active || battleStore.orbital?.active) return
 
         const mods = getTechModifiers(state.research.researched)
-        const { net: netProduction } = calculateResourceCycleDeltas(state.planets, mods)
+        const { net: netProduction } = calculateResourceCycleDeltas(
+          state.planets,
+          mods,
+          state.titheRate
+        )
 
         const resources = {
           minerals: Math.max(0, state.resources.minerals + netProduction.minerals),
@@ -638,6 +644,7 @@ export const useGameStore = create<GameStore>()(
           empireNetFood: netProduction.food,
           empireNetCredits: netProduction.credits,
           mods,
+          titheRate: state.titheRate,
         }
         const planets = state.planets.map((p) => {
           if (p.owner !== 'player') return p
@@ -748,6 +755,8 @@ export const useGameStore = create<GameStore>()(
       resetGame: () => set({ ...createInitialState(), lastSavedAtMs: null, paused: false }),
 
       setEmpireName: (name) => set({ empireName: name }),
+
+      setTitheRate: (rate) => set({ titheRate: rate }),
 
       dismissMandateGuide: () =>
         set((s) => ({ mandateGuide: { ...s.mandateGuide, dismissed: true } })),
@@ -869,10 +878,11 @@ export function useTechModifiers() {
 export function useProductionRates() {
   const planets = useGameStore((s) => s.planets)
   const researched = useGameStore((s) => s.research.researched)
+  const titheRate = useGameStore((s) => s.titheRate)
   return useMemo(() => {
     const mods = getTechModifiers(researched)
-    return calculateResourceCycleDeltas(planets, mods).net
-  }, [planets, researched])
+    return calculateResourceCycleDeltas(planets, mods, titheRate).net
+  }, [planets, researched, titheRate])
 }
 
 export function useFleetPower() {

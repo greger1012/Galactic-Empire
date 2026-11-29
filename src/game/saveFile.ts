@@ -4,6 +4,7 @@ import { DEFAULT_MANDATE_GUIDE } from './mandateGuide'
 import { DEFAULT_COMBAT_TUTORIAL } from './combatTutorial'
 import { DEFAULT_CHRONICLE_STATE } from './chronicleMandates'
 import { migratePlanetsContentment } from './contentment'
+import { isTitheRate, normalizeTitheRate } from './tithe'
 import {
   FOUNDING_SYSTEM_ID,
   migratePlanetsWithSystemId,
@@ -18,6 +19,7 @@ export const SAVE_STORAGE_KEY = 'galactic-empire-save-v2'
 export type PersistedGameState = Pick<
   GameState,
   | 'empireName'
+  | 'titheRate'
   | 'tickCount'
   | 'resources'
   | 'planets'
@@ -149,6 +151,9 @@ function validatePersistedState(value: unknown): { ok: true; state: PersistedGam
   if (!validateOptionalBoolean(value, 'victoryBannerDismissed')) {
     return { ok: false, error: 'Save file has invalid victory banner state.' }
   }
+  if ('titheRate' in value && value.titheRate !== undefined && !isTitheRate(value.titheRate)) {
+    return { ok: false, error: 'Save file has an invalid tithe rate.' }
+  }
 
   return { ok: true, state: value as PersistedGameState }
 }
@@ -223,6 +228,7 @@ export function validateSave(raw: unknown): SaveValidationResult {
 export function extractPersistedState(state: GameState) {
   return {
     empireName: state.empireName,
+    titheRate: state.titheRate,
     tickCount: state.tickCount,
     resources: state.resources,
     planets: state.planets,
@@ -295,6 +301,7 @@ export function mergePersistedSave(
     },
     victoryKind: saved.victoryKind ?? null,
     victoryBannerDismissed: saved.victoryBannerDismissed ?? false,
+    titheRate: normalizeTitheRate(saved.titheRate),
   }
 }
 
