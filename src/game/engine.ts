@@ -3,6 +3,7 @@ import {
   PLANET_TYPE_INFO,
   SHIP_INFO,
 } from './constants'
+import { BUILDING_LORE } from './names'
 import { buildEconomyLedger } from './economyLedger'
 import { greatWorkDefenseBonus } from './greatWorks'
 import { designationPopulationCapMult } from './worldDesignation'
@@ -66,6 +67,45 @@ export function getBuildingCost(
 
 export function getShipCost(type: ShipType, mods: TechModifiers = NO_TECH): Resources {
   return scaleCost(SHIP_INFO[type].cost, mods.shipCostMult)
+}
+
+export function getMaxPlayerShipyardLevel(planets: Planet[]): number {
+  return planets
+    .filter((p) => p.owner === 'player')
+    .reduce((max, planet) => Math.max(max, getBuildingLevel(planet, 'shipyard')), 0)
+}
+
+export function meetsShipyardRequirement(shipType: ShipType, planets: Planet[]): boolean {
+  const required = SHIP_INFO[shipType].minShipyardLevel
+  if (required <= 0) return true
+  return getMaxPlayerShipyardLevel(planets) >= required
+}
+
+export function formatShipyardRequirementHint(shipType: ShipType, planets: Planet[]): string {
+  const required = SHIP_INFO[shipType].minShipyardLevel
+  if (required <= 0) return ''
+  const have = getMaxPlayerShipyardLevel(planets)
+  if (have >= required) return ''
+  const yard = BUILDING_LORE.shipyard.name
+  return `Need ${yard} tier ${required} (highest tier ${have})`
+}
+
+export const EMPTY_FLEET: Fleet = {
+  scout: 0,
+  frigate: 0,
+  destroyer: 0,
+  carrier: 0,
+  battleship: 0,
+}
+
+export function normalizeFleet(fleet: Partial<Fleet> | undefined, fallback: Fleet = EMPTY_FLEET): Fleet {
+  return {
+    scout: fleet?.scout ?? fallback.scout,
+    frigate: fleet?.frigate ?? fallback.frigate,
+    destroyer: fleet?.destroyer ?? fallback.destroyer,
+    carrier: fleet?.carrier ?? fallback.carrier,
+    battleship: fleet?.battleship ?? 0,
+  }
 }
 
 export function canAfford(resources: Resources, cost: Resources): boolean {

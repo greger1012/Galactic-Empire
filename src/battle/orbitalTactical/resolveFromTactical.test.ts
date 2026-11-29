@@ -53,7 +53,7 @@ function makeTactical(overrides: Partial<OrbitalTacticalState>): OrbitalTactical
   }
 }
 
-const EMPTY_FLEET: Fleet = { scout: 2, frigate: 0, destroyer: 0, carrier: 0 }
+const EMPTY_FLEET: Fleet = { scout: 2, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 }
 
 describe('resolveOrbitalFromTactical', () => {
   const mods = getTechModifiers([])

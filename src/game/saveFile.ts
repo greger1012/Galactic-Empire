@@ -1,4 +1,4 @@
-import { createEvent } from './engine'
+import { createEvent, normalizeFleet } from './engine'
 import { mergeFrontierState, spawnNextFrontierWave } from './frontierGeneration'
 import { DEFAULT_MANDATE_GUIDE } from './mandateGuide'
 import { DEFAULT_COMBAT_TUTORIAL } from './combatTutorial'
@@ -358,6 +358,7 @@ export function mergePersistedSave(
   return {
     ...current,
     ...saved,
+    fleet: normalizeFleet(saved.fleet, current.fleet),
     resources: withAlloyStockpile(saved.resources ?? current.resources),
     planets: mergedPlanets,
     starSystems,

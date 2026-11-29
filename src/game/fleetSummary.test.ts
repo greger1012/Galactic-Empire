@@ -4,7 +4,7 @@ import { getFleetPower } from './engine'
 import { getTechModifiers } from './research'
 import type { Fleet } from './types'
 
-const EMPTY_FLEET: Fleet = { scout: 0, frigate: 0, destroyer: 0, carrier: 0 }
+const EMPTY_FLEET: Fleet = { scout: 0, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 }
 
 describe('getFleetSummary', () => {
   it('reports empty state when there are no ships', () => {
@@ -20,7 +20,7 @@ describe('getFleetSummary', () => {
   })
 
   it('aggregates a single ship type', () => {
-    const fleet: Fleet = { scout: 0, frigate: 3, destroyer: 0, carrier: 0 }
+    const fleet: Fleet = { scout: 0, frigate: 3, destroyer: 0, carrier: 0, battleship: 0 }
     const mods = getTechModifiers([])
     const summary = getFleetSummary(fleet, mods)
     expect(summary.isEmpty).toBe(false)
@@ -37,7 +37,7 @@ describe('getFleetSummary', () => {
   })
 
   it('aggregates multiple ship types and applies fleet power modifiers', () => {
-    const fleet: Fleet = { scout: 2, frigate: 1, destroyer: 0, carrier: 1 }
+    const fleet: Fleet = { scout: 2, frigate: 1, destroyer: 0, carrier: 1, battleship: 0 }
     const mods = getTechModifiers(['lanceCalibration'])
     const summary = getFleetSummary(fleet, mods)
     expect(summary.totalShips).toBe(4)

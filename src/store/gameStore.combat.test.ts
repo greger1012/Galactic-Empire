@@ -6,7 +6,7 @@ import type { Fleet } from '../game/types'
 import { useBattleStore } from './battleStore'
 import { useGameStore } from './gameStore'
 
-const TEST_FLEET: Fleet = { scout: 10, frigate: 4, destroyer: 2, carrier: 0 }
+const TEST_FLEET: Fleet = { scout: 10, frigate: 4, destroyer: 2, carrier: 0, battleship: 0 }
 
 describe('gameStore combat actions', () => {
   beforeEach(() => {

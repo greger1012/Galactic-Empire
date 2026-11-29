@@ -189,7 +189,7 @@ describe('mandate save export/import', () => {
     const legacy = {
       tickCount: 12,
       resources: { minerals: 5, energy: 5, food: 5, credits: 5 },
-      fleet: { scout: 1, frigate: 0, destroyer: 0, carrier: 0 },
+      fleet: { scout: 1, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 },
       planets: [legacyPlanet, makeEnemySibling('legacy-rival')],
     }
 
@@ -258,7 +258,7 @@ describe('alloy industry saves', () => {
     const legacy = {
       tickCount: 88,
       resources: legacyResources,
-      fleet: { scout: 3, frigate: 1, destroyer: 0, carrier: 0 },
+      fleet: { scout: 3, frigate: 1, destroyer: 0, carrier: 0, battleship: 0 },
       fleetBattleXp: 4,
       tradePriceIndices: { minerals: 1.3, energy: 0.8, food: 1.1 },
       planets: [home, makeEnemySibling('legacy-rival')],
@@ -274,7 +274,7 @@ describe('alloy industry saves', () => {
     expect(merged.fleetAlloyPlating).toBe(false)
     expect(merged.foundryInputShortage).toBe(false)
     expect(merged.tickCount).toBe(88)
-    expect(merged.fleet).toEqual(legacy.fleet)
+    expect(merged.fleet).toEqual({ ...legacy.fleet, battleship: 0 })
     expect(merged.fleetBattleXp).toBe(4)
     expect(merged.planets.find((p) => p.id === 'terra-prime')?.buildings).toEqual(home.buildings)
   })

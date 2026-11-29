@@ -24,7 +24,7 @@ function economyBaseState() {
         { id: 'home', name: 'Test Home' }
       ),
     ],
-    fleet: { scout: 0, frigate: 0, destroyer: 0, carrier: 0 },
+    fleet: { scout: 0, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 },
     events: [],
     tickCount: 0,
     research: { researched: [], current: null, progress: 0 },
@@ -214,7 +214,7 @@ describe('gameStore conquest colonization', () => {
     useGameStore.setState({
       ...base,
       planets: [base.planets[0], target],
-      fleet: { scout: 5, frigate: 0, destroyer: 0, carrier: 0 },
+      fleet: { scout: 5, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 },
     })
     useGameStore.getState().completeBattle('ash-colony', 1)
     const conquered = useGameStore.getState().planets.find((p) => p.id === 'ash-colony')
