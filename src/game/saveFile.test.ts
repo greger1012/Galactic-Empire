@@ -7,6 +7,7 @@ import {
   extractPersistedState,
   mergePersistedSave,
   parseMandateSaveJson,
+  validateSave,
 } from './saveFile'
 
 describe('mandate save export/import', () => {
@@ -46,5 +47,82 @@ describe('mandate save export/import', () => {
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.error).toMatch(/JSON/i)
+  })
+})
+
+describe('validateSave', () => {
+  it('accepts a valid exported save envelope', () => {
+    const file = buildMandateSaveFile(createInitialState())
+    const result = validateSave(file)
+    expect(result.ok).toBe(true)
+  })
+
+  it('rejects non-object roots', () => {
+    expect(validateSave(null).ok).toBe(false)
+    expect(validateSave('nope').ok).toBe(false)
+    expect(validateSave([]).ok).toBe(false)
+  })
+
+  it('rejects wrong resource types', () => {
+    const file = buildMandateSaveFile(createInitialState())
+    const broken = {
+      ...file,
+      state: {
+        ...file.state,
+        resources: { minerals: 'lots', energy: 1, food: 1, credits: 1 },
+      },
+    }
+    const result = validateSave(broken)
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toMatch(/resource/i)
+  })
+
+  it('rejects missing required state fields', () => {
+    const result = validateSave({
+      format: SAVE_FILE_FORMAT,
+      version: SAVE_FILE_VERSION,
+      exportedAt: new Date().toISOString(),
+      state: { tickCount: 1 },
+    })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toMatch(/world data|resource|fleet|missing mandate state/i)
+  })
+
+  it('accepts version 1 saves with valid state', () => {
+    const file = buildMandateSaveFile(createInitialState())
+    const result = validateSave({ ...file, version: 1 })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.file.version).toBe(1)
+  })
+
+  it('rejects unsupported save versions', () => {
+    const file = buildMandateSaveFile(createInitialState())
+    const result = validateSave({ ...file, version: 99 })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toMatch(/unsupported save version/i)
+  })
+
+  it('accepts older-style sparse mandate state', () => {
+    const result = validateSave({
+      format: SAVE_FILE_FORMAT,
+      version: 1,
+      exportedAt: '2025-01-01T00:00:00.000Z',
+      state: {
+        resources: { minerals: 10, energy: 5 },
+        fleet: { scout: 1, frigate: 0 },
+        planets: [
+          {
+            id: 'terra-prime',
+            name: 'Terra Prime',
+            owner: 'player',
+          },
+        ],
+      },
+    })
+    expect(result.ok).toBe(true)
   })
 })
