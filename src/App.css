@@ -1035,10 +1035,27 @@
 /* Fleet */
 .fleet-summary {
   display: flex;
-  gap: 1.5rem;
+  flex-direction: column;
+  gap: 0.35rem;
   margin-bottom: 1rem;
   font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+.fleet-summary-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+
+.fleet-summary-breakdown {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.fleet-summary-empty {
+  margin: 0;
 }
 
 .fleet-advisory {

@@ -3,10 +3,11 @@ import { SHIP_INFO } from '../game/constants'
 import { formatAffordabilityHint } from '../game/affordability'
 import { getShipCost } from '../game/engine'
 import { getFleetCommissionAdvisory } from '../game/fleetAdvisory'
+import { getFleetSummary } from '../game/fleetSummary'
 import { LORE } from '../game/lore'
 import type { ShipType } from '../game/types'
 import { getMandateFocus } from '../game/mandateGuide'
-import { useFleetPower, useGameStore, useProductionRates, useTechModifiers } from '../store/gameStore'
+import { useGameStore, useProductionRates, useTechModifiers } from '../store/gameStore'
 import { AffordabilityCostButton } from './AffordabilityCost'
 
 export function FleetPanel() {
@@ -16,8 +17,8 @@ export function FleetPanel() {
   const planets = useGameStore((s) => s.planets)
   const selectedPlanetId = useGameStore((s) => s.selectedPlanetId)
   const buildShip = useGameStore((s) => s.buildShip)
-  const fleetPower = useFleetPower()
   const mods = useTechModifiers()
+  const fleetSummary = useMemo(() => getFleetSummary(fleet, mods), [fleet, mods])
   const mandateFocus = useGameStore((s) => getMandateFocus(s))
   const advisory = useMemo(
     () =>
@@ -25,14 +26,24 @@ export function FleetPanel() {
     [fleet, resources, planets, selectedPlanetId, mods]
   )
 
-  const totalShips = (Object.values(fleet) as number[]).reduce((a, b) => a + b, 0)
-
   return (
     <section className={`panel fleet-panel${mandateFocus === 'fleet' ? ' mandate-focus' : ''}`}>
       <h2>{LORE.fleetTitle}</h2>
-      <div className="fleet-summary">
-        <span>Voidships Commissioned: {totalShips}</span>
-        <span>Armada Strength: {fleetPower}</span>
+      <div className="fleet-summary" data-testid="fleet-strength-summary">
+        {fleetSummary.isEmpty ? (
+          <p className="fleet-summary-empty">No fleets yet</p>
+        ) : (
+          <>
+            <div className="fleet-summary-stats">
+              <span>Armadas: {fleetSummary.fleetCount}</span>
+              <span>Voidships Commissioned: {fleetSummary.totalShips}</span>
+              <span>Armada Strength: {fleetSummary.totalPowerFormatted}</span>
+            </div>
+            {fleetSummary.breakdownText ? (
+              <p className="fleet-summary-breakdown">{fleetSummary.breakdownText}</p>
+            ) : null}
+          </>
+        )}
       </div>
 
       <div className="fleet-inventory">
