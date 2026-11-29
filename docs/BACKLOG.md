@@ -6,14 +6,7 @@ Priority top = next recommended slice. Agents: implement one **ready** item per 
 
 | Prio | Item | Why |
 |------|------|-----|
-| 1 | **GitHub Actions CI** | `build` + `test:e2e` on PR |
-
-## Later
-
-| Item | Notes |
-|------|--------|
-| GitHub Actions CI | (moved to Ready when save landed) |
-| Merge PR #6 → `main` | When owner approves |
+| 1 | **Merge PR #6 → `main`** | When owner approves integrated playtest line |
 
 ## Done (through checkpoint `playtest-2026-11-28`)
 
@@ -29,6 +22,7 @@ Priority top = next recommended slice. Agents: implement one **ready** item per 
 - Event log category filters (combat / cartography / rivals / empire)
 - Map keyboard shortcuts (F fit, G/S toggle views)
 - Mandate save export/import JSON
+- GitHub Actions CI (`build` + Playwright smoke on PR/push)
 
 ## Parked
 
