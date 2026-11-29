@@ -1,9 +1,12 @@
 import { useMemo } from 'react'
+import { scrollBehaviorForUser } from '../a11y/prefersReducedMotion'
 import { getChronicleTrackerSnapshot } from '../game/chronicleTracker'
 import { useGameStore } from '../store/gameStore'
 
 function scrollToChroniclePanel() {
-  document.getElementById('chronicle-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  document
+    .getElementById('chronicle-panel')
+    ?.scrollIntoView({ behavior: scrollBehaviorForUser(), block: 'start' })
 }
 
 export function ChronicleTrackerStrip() {

@@ -1,3 +1,5 @@
+import { scrollBehaviorForUser } from '../a11y/prefersReducedMotion'
+
 export const GAME_PANEL_SHORTCUTS = [
   { digit: '1', label: 'Mandate briefing', selector: '[data-tutorial-id="mandate-guide"]' },
   { digit: '2', label: 'Throne mandate', selector: '[data-tutorial-id="galactic-mandate"]' },
@@ -59,6 +61,6 @@ export function scrollToPanelShortcut(digit: string): boolean {
   if (!panel) return false
   const element = document.querySelector(panel.selector)
   if (!(element instanceof HTMLElement)) return false
-  element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  element.scrollIntoView({ behavior: scrollBehaviorForUser(), block: 'start' })
   return true
 }
