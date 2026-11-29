@@ -40,6 +40,7 @@ export const LORE = {
     energy: 'Lumin',
     food: 'Sustenance',
     credits: 'Sovereign Marks',
+    alloys: 'Alloys',
   } satisfies Record<ResourceType, string>,
 
   resourceDescriptions: {
@@ -47,6 +48,7 @@ export const LORE = {
     energy: 'Voltaic charge harvested from stellar collectors',
     food: 'Biomass and nutrient paste for void-populations',
     credits: 'Throne-minted marks of imperial commerce',
+    alloys: 'Refined hull alloy smelted from adamant and lumin in foundries',
   } satisfies Record<ResourceType, string>,
 
   ownership: {

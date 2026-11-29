@@ -293,6 +293,10 @@
   color: var(--text-muted);
 }
 
+.resource-bar-tooltip-note {
+  color: var(--warning);
+}
+
 .resource-bar-tooltip-desc {
   margin-top: 0.2rem;
   padding-top: 0.25rem;
@@ -345,6 +349,14 @@
 .resource-delta.neutral {
   color: var(--text-muted);
   font-weight: 500;
+}
+
+.resource-item[data-resource='alloys'] {
+  border-color: rgba(168, 182, 204, 0.35);
+}
+
+.resource-item[data-resource='alloys'] .resource-value {
+  color: #b8c6dc;
 }
 
 /* Buttons */
@@ -1030,6 +1042,18 @@
 .building-level {
   font-size: 0.7rem;
   color: var(--accent);
+}
+
+.building-recipe {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: #b8c6dc;
+}
+
+.building-recipe-shortage {
+  color: var(--warning);
 }
 
 /* Fleet */
@@ -2827,6 +2851,39 @@
   line-height: 1.35;
 }
 
+.fleet-plating-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  margin: -0.35rem 0 0.75rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid rgba(168, 182, 204, 0.3);
+  border-radius: 4px;
+  background: rgba(168, 182, 204, 0.06);
+}
+
+.fleet-plating-control-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.fleet-plating-control-status {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #b8c6dc;
+}
+
+.fleet-plating-control-effect {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  flex: 1 1 14rem;
+  line-height: 1.35;
+}
+
 .battle-doctrine-active {
   font-size: 0.72rem;
   color: var(--text-muted);
@@ -3311,6 +3368,12 @@
   font-size: 0.82rem;
   color: var(--text-muted);
   margin-bottom: 0.65rem;
+}
+
+.imperial-ledger-shortage {
+  font-size: 0.75rem;
+  color: var(--warning);
+  margin: -0.35rem 0 0.75rem;
 }
 
 .imperial-ledger-empire-mults,

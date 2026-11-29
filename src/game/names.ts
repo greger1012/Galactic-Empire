@@ -35,6 +35,12 @@ export const BUILDING_LORE: Record<
     description: 'Cogitator hub linking planetary governance to the imperial mandate.',
     icon: '🏛️',
   },
+  alloyFoundry: {
+    name: 'Alloy Foundry',
+    description:
+      'Arc-smelters refine 4 adamant and 3 lumin into 2 alloys per tier each cycle, drawn from the imperial stockpile.',
+    icon: '🔩',
+  },
 }
 
 /** Void warship classifications of the Ascendancy fleet. */

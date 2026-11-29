@@ -41,6 +41,7 @@ describe('calculateConsumption', () => {
       energy: 0,
       food: 0,
       credits: 0,
+      alloys: 0,
     })
   })
 
@@ -101,13 +102,14 @@ describe('getShipCost', () => {
 
 describe('subtractResources and canAfford', () => {
   it('subtracts each resource lane independently', () => {
-    const wallet = { minerals: 100, energy: 50, food: 20, credits: 10 }
-    const cost = { minerals: 30, energy: 10, food: 5, credits: 3 }
+    const wallet = { minerals: 100, energy: 50, food: 20, credits: 10, alloys: 12 }
+    const cost = { minerals: 30, energy: 10, food: 5, credits: 3, alloys: 4 }
     expect(subtractResources(wallet, cost)).toEqual({
       minerals: 70,
       energy: 40,
       food: 15,
       credits: 7,
+      alloys: 8,
     })
     expect(canAfford(wallet, cost)).toBe(true)
     expect(canAfford(wallet, { ...cost, minerals: 200 })).toBe(false)

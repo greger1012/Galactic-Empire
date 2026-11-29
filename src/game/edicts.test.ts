@@ -51,6 +51,7 @@ describe('imperial edict production multipliers', () => {
       energy: 1,
       food: 1,
       credits: 1,
+      alloys: 1,
     })
   })
 

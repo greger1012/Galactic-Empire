@@ -36,6 +36,7 @@ const RICH_STOCK: Resources = {
   energy: 10_000,
   food: 10_000,
   credits: 10_000,
+  alloys: 0,
 }
 
 describe('gameStore ship commissioning', () => {
@@ -71,7 +72,7 @@ describe('gameStore ship commissioning', () => {
 
   it('aborts when stockpiles cannot cover the hull cost', () => {
     useGameStore.setState({
-      resources: { minerals: 0, energy: 0, food: 0, credits: 0 },
+      resources: { minerals: 0, energy: 0, food: 0, credits: 0, alloys: 0 },
     })
     useGameStore.getState().buildShip('destroyer')
     expect(useGameStore.getState().fleet.destroyer).toBe(0)
@@ -109,7 +110,7 @@ describe('gameStore infrastructure upgrades', () => {
   it('skips upgrades when stockpiles are insufficient', () => {
     useGameStore.setState({
       planets: [playerPlanetWithBuildings([], { id: 'home' })],
-      resources: { minerals: 0, energy: 0, food: 0, credits: 0 },
+      resources: { minerals: 0, energy: 0, food: 0, credits: 0, alloys: 0 },
     })
     useGameStore.getState().upgradeBuilding('home', 'extractionHub')
     expect(useGameStore.getState().planets[0].buildings).toEqual([])

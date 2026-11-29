@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { RESOURCE_TYPES } from '../game/affordability'
 import { calculateResourceCycleDeltas } from '../game/engine'
 import {
   EDICT_CHANGE_CREDIT_COST,
@@ -23,7 +24,7 @@ import { ImperialLedgerModal } from './ImperialLedgerModal'
 import { LastSavedIndicator } from './LastSavedIndicator'
 import { MandateSaveControls } from './MandateSaveControls'
 import { ResourceBarItem } from './ResourceBarItem'
-import { useGameStore } from '../store/gameStore'
+import { useFoundryInputRatio, useGameStore } from '../store/gameStore'
 import { useKeyboardShortcuts } from './KeyboardShortcutsProvider'
 import { isModalShortcutContextActive } from '../keyboard/keyboardShortcuts'
 
@@ -32,6 +33,7 @@ const RESOURCE_ICONS: Record<ResourceType, string> = {
   energy: '⚡',
   food: '🌾',
   credits: '⚜️',
+  alloys: '🔩',
 }
 
 export function ResourceBar() {
@@ -55,10 +57,16 @@ export function ResourceBar() {
         planets,
         getTechModifiers(researched),
         titheRate,
-        imperialEdict
+        imperialEdict,
+        resources
       ),
-    [planets, researched, titheRate, imperialEdict]
+    [planets, researched, titheRate, imperialEdict, resources]
   )
+  const foundryInputRatio = useFoundryInputRatio()
+  const alloyNote =
+    foundryInputRatio < 1
+      ? `Foundry inputs short — running at ${Math.round(foundryInputRatio * 100)}%`
+      : undefined
   const activeSystem = useMemo(
     () => getActiveStarSystemLabel(useGameStore.getState()),
     [selectedSystemId, stellarMapView, starSystems]
@@ -138,7 +146,7 @@ export function ResourceBar() {
         </div>
       </div>
       <div className="resources">
-        {(Object.keys(resources) as ResourceType[]).map((key) => (
+        {RESOURCE_TYPES.map((key) => (
           <ResourceBarItem
             key={key}
             resourceKey={key}
@@ -150,6 +158,7 @@ export function ResourceBar() {
             netPerCycle={cycleDeltas.net[key]}
             production={cycleDeltas.production[key]}
             consumption={cycleDeltas.consumption[key]}
+            note={key === 'alloys' ? alloyNote : undefined}
           />
         ))}
       </div>

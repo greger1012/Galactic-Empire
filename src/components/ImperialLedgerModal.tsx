@@ -10,6 +10,7 @@ const RESOURCE_SHORT: Record<ResourceType, string> = {
   energy: 'En',
   food: 'Food',
   credits: 'Cr',
+  alloys: 'Alloy',
 }
 
 const RESOURCE_ICONS: Record<ResourceType, string> = {
@@ -17,6 +18,7 @@ const RESOURCE_ICONS: Record<ResourceType, string> = {
   energy: '⚡',
   food: '🌾',
   credits: '⚜️',
+  alloys: '🔩',
 }
 
 function formatMult(value: number): string {
@@ -92,11 +94,19 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
   const researched = useGameStore((s) => s.research.researched)
   const titheRate = useGameStore((s) => s.titheRate)
   const imperialEdict = useGameStore((s) => s.imperialEdict)
+  const resources = useGameStore((s) => s.resources)
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
   const ledger = useMemo(
-    () => buildEconomyLedger(planets, getTechModifiers(researched), titheRate, imperialEdict),
-    [planets, researched, titheRate, imperialEdict]
+    () =>
+      buildEconomyLedger(
+        planets,
+        getTechModifiers(researched),
+        titheRate,
+        imperialEdict,
+        resources
+      ),
+    [planets, researched, titheRate, imperialEdict, resources]
   )
 
   useEffect(() => {
@@ -170,7 +180,21 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
               <dt>Edict — credits</dt>
               <dd>{formatMult(ledger.empireMultipliers.edictCreditMult)}</dd>
             </div>
+            <div>
+              <dt>Edict — alloys</dt>
+              <dd>{formatMult(ledger.empireMultipliers.edictAlloyMult)}</dd>
+            </div>
           </dl>
+          {ledger.foundryInputRatio < 1 && (
+            <p
+              className="imperial-ledger-shortage"
+              role="status"
+              data-testid="imperial-ledger-foundry-shortage"
+            >
+              Alloy foundries are short of inputs and running at{' '}
+              {Math.round(ledger.foundryInputRatio * 100)}% this cycle.
+            </p>
+          )}
         </header>
 
         <div className="imperial-ledger-table-wrap">

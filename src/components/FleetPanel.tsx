@@ -2,6 +2,11 @@ import { useMemo } from 'react'
 import { SHIP_INFO } from '../game/constants'
 import { formatAffordabilityHint } from '../game/affordability'
 import { getShipCost } from '../game/engine'
+import {
+  ALLOY_PLATING_NAME,
+  ALLOY_PLATING_SUMMARY,
+  getAlloyPlatingCost,
+} from '../game/alloyPlating'
 import { getFleetCommissionAdvisory } from '../game/fleetAdvisory'
 import {
   FLEET_BATTLE_DOCTRINE_ORDER,
@@ -26,6 +31,9 @@ export function FleetPanel() {
   const fleetBattleDoctrine = useGameStore((s) => s.fleetBattleDoctrine)
   const fleetBattleXp = useGameStore((s) => s.fleetBattleXp)
   const setFleetBattleDoctrine = useGameStore((s) => s.setFleetBattleDoctrine)
+  const fleetAlloyPlating = useGameStore((s) => s.fleetAlloyPlating)
+  const refitAlloyPlating = useGameStore((s) => s.refitAlloyPlating)
+  const alloyPlatingCost = useMemo(() => getAlloyPlatingCost(), [])
   const resources = useGameStore((s) => s.resources)
   const productionRates = useProductionRates()
   const planets = useGameStore((s) => s.planets)
@@ -102,6 +110,35 @@ export function FleetPanel() {
         </select>
         <span className="fleet-doctrine-control-effect" data-testid="fleet-battle-doctrine-effect">
           {formatFleetBattleDoctrineEffect(fleetBattleDoctrine)}
+        </span>
+      </div>
+
+      <div
+        className="fleet-plating-control"
+        data-testid="fleet-alloy-plating"
+        role="group"
+        aria-labelledby="fleet-alloy-plating-label"
+      >
+        <span className="fleet-plating-control-label" id="fleet-alloy-plating-label">
+          {ALLOY_PLATING_NAME}
+        </span>
+        {fleetAlloyPlating ? (
+          <span className="fleet-plating-control-status" data-testid="fleet-alloy-plating-status">
+            Fitted
+          </span>
+        ) : (
+          <AffordabilityCostButton
+            className="btn btn-secondary btn-compact"
+            cost={alloyPlatingCost}
+            resources={resources}
+            ratesPerCycle={productionRates}
+            onClick={refitAlloyPlating}
+            label="Refit armada"
+          />
+        )}
+        <span className="fleet-plating-control-effect" data-testid="fleet-alloy-plating-effect">
+          {ALLOY_PLATING_SUMMARY}
+          {fleetAlloyPlating ? '' : ' One-time refit; covers future hulls too.'}
         </span>
       </div>
 

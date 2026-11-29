@@ -19,6 +19,7 @@ interface ResourceBarItemProps {
   netPerCycle: number
   production: number
   consumption: number
+  note?: string
 }
 
 export function ResourceBarItem({
@@ -31,6 +32,7 @@ export function ResourceBarItem({
   netPerCycle,
   production,
   consumption,
+  note,
 }: ResourceBarItemProps) {
   const tooltipId = useId()
   const [open, setOpen] = useState(false)
@@ -45,8 +47,9 @@ export function ResourceBarItem({
         production,
         consumption,
         storageCap,
+        note,
       }),
-    [fullName, amount, netPerCycle, production, consumption, storageCap]
+    [fullName, amount, netPerCycle, production, consumption, storageCap, note]
   )
 
   const show = useCallback(() => setOpen(true), [])
@@ -98,6 +101,9 @@ export function ResourceBarItem({
           <span className="resource-bar-tooltip-breakdown">{tooltipLines.breakdown}</span>
           {tooltipLines.cap && (
             <span className="resource-bar-tooltip-cap">{tooltipLines.cap}</span>
+          )}
+          {tooltipLines.note && (
+            <span className="resource-bar-tooltip-note">{tooltipLines.note}</span>
           )}
           <span className="resource-bar-tooltip-desc">{description}</span>
         </div>

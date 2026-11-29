@@ -1,7 +1,7 @@
 import { LORE } from './lore'
 import type { ProductionRates, ResourceType, Resources } from './types'
 
-export const RESOURCE_TYPES: ResourceType[] = ['minerals', 'energy', 'food', 'credits']
+export const RESOURCE_TYPES: ResourceType[] = ['minerals', 'energy', 'food', 'credits', 'alloys']
 
 export interface ResourceShortfall {
   resource: ResourceType

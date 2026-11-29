@@ -45,6 +45,7 @@ export interface OrbitalTacticalState {
   doctrine: OrbitalDoctrine
   fleetBattleDoctrine: FleetBattleDoctrine
   fleetBattleXp: number
+  fleetAlloyPlating: boolean
   aegisHp: number
   aegisMaxHp: number
   aegisX: number

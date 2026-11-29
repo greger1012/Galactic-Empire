@@ -33,6 +33,7 @@ const RICH_STOCK: Resources = {
   energy: 50_000,
   food: 50_000,
   credits: 50_000,
+  alloys: 0,
 }
 
 function stressPlanets() {
@@ -41,6 +42,7 @@ function stressPlanets() {
     { type: 'solarArray' as const, level: 1 },
     { type: 'hydroponics' as const, level: 1 },
     { type: 'commandCenter' as const, level: 1 },
+    { type: 'alloyFoundry' as const, level: 2 },
   ]
 
   return [
@@ -105,18 +107,30 @@ function assertEconomyInvariants(state: GameState) {
   const imperialEdict = state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT
 
   assertFiniteResourceRecord(state.resources, 'resources')
+  for (const resource of LEDGER_RESOURCES) {
+    expect(state.resources[resource], `stockpile ${resource}`).toBeGreaterThanOrEqual(0)
+  }
 
-  const cycle = calculateResourceCycleDeltas(state.planets, mods, titheRate, imperialEdict)
+  const cycle = calculateResourceCycleDeltas(
+    state.planets,
+    mods,
+    titheRate,
+    imperialEdict,
+    state.resources
+  )
   assertFiniteResourceRecord(cycle.production, 'production')
   assertFiniteResourceRecord(cycle.consumption, 'consumption')
   assertFiniteResourceRecord(cycle.net, 'net')
 
-  const ledger = buildEconomyLedger(state.planets, mods, titheRate, imperialEdict)
+  const ledger = buildEconomyLedger(state.planets, mods, titheRate, imperialEdict, state.resources)
   for (const resource of LEDGER_RESOURCES) {
-    expect(ledger.totals.finalOutput[resource]).toBeCloseTo(cycle.production[resource])
-    expect(ledger.totals.consumption[resource]).toBeCloseTo(cycle.consumption[resource])
-    expect(ledger.totals.net[resource]).toBeCloseTo(cycle.net[resource])
+    expect(ledger.totals.finalOutput[resource]).toBe(cycle.production[resource])
+    expect(ledger.totals.consumption[resource]).toBe(cycle.consumption[resource])
+    expect(ledger.totals.net[resource]).toBe(cycle.net[resource])
   }
+  expect(ledger.foundryInputRatio).toBeGreaterThanOrEqual(0)
+  expect(ledger.foundryInputRatio).toBeLessThanOrEqual(1)
+  expect(cycle.production.alloys).toBeGreaterThanOrEqual(0)
 
   for (const key of TRADABLE_RESOURCES) {
     const idx = state.tradePriceIndices[key]
@@ -183,6 +197,7 @@ function simulationBaseState(titheRate: TitheRate, imperialEdict: ImperialEdict)
       minerals: 1.35,
       energy: 0.72,
       food: 1.88,
+      alloys: 0.64,
     },
     research: { researched: ['deepStrata'], current: null, progress: 0 },
     events: [],
@@ -215,7 +230,108 @@ describe('economy long-run simulation', () => {
         }
 
         expect(useGameStore.getState().tickCount).toBe(SIM_CYCLES)
+        expect(useGameStore.getState().resources.alloys).toBeGreaterThan(0)
       })
     }
+  }
+})
+
+function foundryHeavyPlanets() {
+  return [
+    playerPlanetWithBuildings(
+      [
+        { type: 'alloyFoundry', level: 8 },
+        { type: 'extractionHub', level: 3 },
+        { type: 'solarArray', level: 3 },
+        { type: 'hydroponics', level: 2 },
+      ],
+      {
+        id: 'terra-prime',
+        name: 'Helios Prime',
+        worldDesignation: 'forge',
+        greatWorkId: 'orbital-foundry',
+      }
+    ),
+    playerPlanetWithBuildings(
+      [
+        { type: 'alloyFoundry', level: 5 },
+        { type: 'extractionHub', level: 1 },
+        { type: 'hydroponics', level: 2 },
+      ],
+      { id: 'anvil-reach', name: 'Anvil Reach', type: 'volcanic', contentment: 20 }
+    ),
+    makePlanet({
+      id: 'occupied-forge',
+      owner: 'player',
+      name: 'Occupied Forge',
+      occupationUnrest: 6,
+      buildings: [
+        { type: 'alloyFoundry', level: 3 },
+        { type: 'solarArray', level: 2 },
+      ],
+      type: 'desert',
+      systemId: FOUNDING_SYSTEM_ID,
+    }),
+    makeEnemySibling('rival-node', 'kryll', 22),
+  ]
+}
+
+describe('economy long-run simulation with a foundry-heavy empire', () => {
+  const shortageMessage = /Alloy foundries are short/
+
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: () => {},
+      removeItem: () => {},
+    })
+    useBattleStore.getState().endBattle()
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  for (const imperialEdict of EDICT_ORDER) {
+    it(`survives chronic input shortages for ${SIM_CYCLES} cycles (${imperialEdict})`, () => {
+      useGameStore.setState({
+        ...simulationBaseState('standard', imperialEdict),
+        planets: foundryHeavyPlanets(),
+        resources: { minerals: 120, energy: 90, food: 5_000, credits: 5_000, alloys: 0 },
+        paused: false,
+      })
+
+      let shortageCycles = 0
+      let shortageOnsets = 0
+      for (let cycle = 0; cycle < SIM_CYCLES; cycle++) {
+        const before = useGameStore.getState()
+        const ledger = buildEconomyLedger(
+          before.planets,
+          getTechModifiers(before.research.researched),
+          before.titheRate,
+          before.imperialEdict,
+          before.resources
+        )
+        if (ledger.foundryInputRatio < 1 && !before.foundryInputShortage) shortageOnsets++
+
+        useGameStore.getState().advanceTick()
+        const after = useGameStore.getState()
+        assertEconomyInvariants(after)
+
+        expect(after.resources.alloys).toBe(before.resources.alloys + ledger.totals.net.alloys)
+        expect(after.foundryInputShortage).toBe(ledger.foundryInputRatio < 1)
+        if (after.foundryInputShortage) shortageCycles++
+      }
+
+      const events = useGameStore.getState().events
+      expect(shortageCycles).toBeGreaterThan(SIM_CYCLES / 2)
+      expect(shortageOnsets).toBeGreaterThanOrEqual(1)
+      expect(events.filter((e) => shortageMessage.test(e.message)).length).toBeLessThanOrEqual(
+        shortageOnsets
+      )
+      expect(events.some((e) => shortageMessage.test(e.message))).toBe(true)
+      expect(useGameStore.getState().resources.alloys).toBeGreaterThan(0)
+    })
   }
 })

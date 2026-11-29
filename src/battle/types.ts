@@ -107,6 +107,7 @@ export interface BattleState {
   playerSuppressionMult: number
   fleetBattleDoctrine: FleetBattleDoctrine
   fleetBattleXp: number
+  fleetAlloyPlating: boolean
   status: BattleStatus
   paused: boolean
   units: BattleUnit[]
