@@ -8,7 +8,7 @@ import {
   meetsShipyardRequirement,
 } from './engine'
 import { isAffordable } from './affordability'
-import { playerPlanetWithBuildings } from './testFixtures'
+import { makeFleet, makeResources, playerPlanetWithBuildings } from './testFixtures'
 import { createInitialState } from './initialState'
 import { useGameStore } from '../store/gameStore'
 
@@ -45,15 +45,14 @@ describe('battleship affordability', () => {
   it('is unaffordable without alloys and minerals at posted cost', () => {
     const cost = getShipCost('battleship')
     expect(cost.alloys).toBe(120)
-    const poor = { minerals: 0, energy: 10_000, food: 0, credits: 10_000, alloys: 0 }
+    const poor = makeResources({ minerals: 0, energy: 10_000, food: 0, credits: 10_000 })
     expect(isAffordable(poor, cost)).toBe(false)
-    const stocked = {
+    const stocked = makeResources({
       minerals: cost.minerals,
       energy: cost.energy,
-      food: 0,
       credits: cost.credits,
       alloys: cost.alloys,
-    }
+    })
     expect(isAffordable(stocked, cost)).toBe(true)
   })
 })
@@ -68,14 +67,13 @@ describe('commissioning a battleship', () => {
     const home = playerPlanetWithBuildings([{ type: 'shipyard', level: 5 }], { id: 'terra-prime' })
     useGameStore.setState({
       planets: [home],
-      resources: {
+      resources: makeResources({
         minerals: cost.minerals + 100,
         energy: cost.energy + 100,
-        food: 0,
         credits: cost.credits + 100,
         alloys: cost.alloys + 10,
-      },
-      fleet: { scout: 0, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 },
+      }),
+      fleet: makeFleet(),
     })
 
     useGameStore.getState().buildShip('battleship')

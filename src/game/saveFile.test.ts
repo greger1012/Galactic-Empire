@@ -6,7 +6,8 @@ import { DEFAULT_TITHE_RATE } from './tithe'
 import { createDefaultTradePriceIndices } from './tradeExchange'
 import { FOUNDING_SYSTEM_ID } from './starSystems'
 import { DEFAULT_WORLD_DESIGNATION } from './worldDesignation'
-import { makeEnemySibling, playerPlanetWithBuildings } from './testFixtures'
+import { computeLoanOffer, createActiveLoan } from './treasuryLoans'
+import { makeEnemySibling, makeFleet, makeResources, playerPlanetWithBuildings } from './testFixtures'
 import type { PersistedGameState } from './saveFile'
 import { createInitialState } from './initialState'
 import {
@@ -286,6 +287,72 @@ describe('alloy industry saves', () => {
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.error).toMatch(/alloy/i)
+  })
+})
+
+describe('new systems mid-game save', () => {
+  it('round-trips loans, garrisons, insurrection, alloys, and battleships', () => {
+    const home = playerPlanetWithBuildings(
+      [
+        { type: 'alloyFoundry', level: 2 },
+        { type: 'shipyard', level: 5 },
+        { type: 'commandCenter', level: 1 },
+      ],
+      {
+        id: 'terra-prime',
+        name: 'Helios Prime',
+        contentment: 55,
+        insurrection: 12,
+        garrison: 1,
+        worldDesignation: 'forge',
+        systemId: FOUNDING_SYSTEM_ID,
+      }
+    )
+    const colony = playerPlanetWithBuildings(
+      [{ type: 'alloyFoundry', level: 1 }],
+      {
+        id: 'ash-bastion',
+        name: 'Ash Bastion',
+        contentment: 18,
+        insurrection: 71,
+        garrison: 2,
+        occupationUnrest: 3,
+        worldDesignation: 'agri',
+        systemId: FOUNDING_SYSTEM_ID,
+      }
+    )
+    const activeLoan = createActiveLoan(computeLoanOffer(500))
+
+    const state = {
+      ...createInitialState(),
+      empireName: 'Hardening Ascendancy',
+      tickCount: 188,
+      resources: makeResources({
+        minerals: 420,
+        energy: 310,
+        food: 220,
+        credits: 95,
+        alloys: 48.5,
+      }),
+      fleet: makeFleet({ scout: 1, frigate: 2, destroyer: 1, carrier: 1, battleship: 2 }),
+      fleetAlloyPlating: true,
+      foundryInputShortage: true,
+      treasuryLoan: activeLoan,
+      treasuryLoanLockoutCycles: 0,
+      treasuryDefaultContentmentCycles: 0,
+      planets: [home, colony, makeEnemySibling('void-rival')],
+      selectedPlanetId: 'terra-prime',
+    }
+
+    const before = extractPersistedState(state)
+    const parsed = parseMandateSaveJson(JSON.stringify(buildMandateSaveFile(state)))
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+
+    const merged = mergePersistedSave(parsed.file.state, createInitialState())
+    const after = extractPersistedState(merged)
+
+    expect(after).toEqual(before)
   })
 })
 

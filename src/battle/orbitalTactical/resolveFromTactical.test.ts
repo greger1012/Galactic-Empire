@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { resolveOrbitalFromTactical } from './resolveFromTactical'
 import type { OrbitalTacticalState, VoidShipUnit } from './types'
 import { getTechModifiers } from '../../game/research'
+import { makeFleet } from '../../game/testFixtures'
 import type { Fleet } from '../../game/types'
 
 function voidShip(
@@ -53,7 +54,7 @@ function makeTactical(overrides: Partial<OrbitalTacticalState>): OrbitalTactical
   }
 }
 
-const EMPTY_FLEET: Fleet = { scout: 2, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 }
+const EMPTY_FLEET: Fleet = makeFleet({ scout: 2 })
 
 describe('resolveOrbitalFromTactical', () => {
   const mods = getTechModifiers([])
