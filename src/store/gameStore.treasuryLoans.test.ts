@@ -17,7 +17,7 @@ function loanTestState() {
         name: 'Test Home',
       }),
     ],
-    fleet: { scout: 0, frigate: 0, destroyer: 0, carrier: 0 },
+    fleet: { scout: 0, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 },
     events: [],
     tickCount: 0,
     research: { researched: [], current: null, progress: 0 },
