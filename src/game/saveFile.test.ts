@@ -4,6 +4,10 @@ import { DEFAULT_FLEET_BATTLE_DOCTRINE } from './doctrine'
 import { DEFAULT_IMPERIAL_EDICT } from './edicts'
 import { DEFAULT_TITHE_RATE } from './tithe'
 import { createDefaultTradePriceIndices } from './tradeExchange'
+import { FOUNDING_SYSTEM_ID } from './starSystems'
+import { DEFAULT_WORLD_DESIGNATION } from './worldDesignation'
+import { makeEnemySibling, playerPlanetWithBuildings } from './testFixtures'
+import type { PersistedGameState } from './saveFile'
 import { createInitialState } from './initialState'
 import {
   SAVE_FILE_FORMAT,
@@ -88,6 +92,111 @@ describe('mandate save export/import', () => {
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.error).toMatch(/JSON/i)
+  })
+
+  it('round-trips full economy mandate fields through JSON', () => {
+    const home = playerPlanetWithBuildings(
+      [
+        { type: 'extractionHub', level: 2 },
+        { type: 'solarArray', level: 1 },
+      ],
+      {
+        id: 'terra-prime',
+        name: 'Helios Prime',
+        contentment: 41,
+        worldDesignation: 'forge',
+        designationRetooling: 1,
+        greatWorkId: 'hydroponic-arcology',
+        greatWorkCyclesRemaining: 3,
+        systemId: FOUNDING_SYSTEM_ID,
+      }
+    )
+    const colony = playerPlanetWithBuildings([], {
+      id: 'ash-bastion',
+      name: 'Ash Bastion',
+      contentment: 22,
+      worldDesignation: 'trade',
+      greatWorkId: 'orbital-foundry',
+      occupationUnrest: 2,
+      systemId: FOUNDING_SYSTEM_ID,
+    })
+
+    const state = {
+      ...createInitialState(),
+      empireName: 'Stress Ascendancy',
+      tickCount: 317,
+      titheRate: 'crushing' as const,
+      imperialEdict: 'martial-law' as const,
+      edictCooldownCycles: 4,
+      fleetBattleDoctrine: 'defensive' as const,
+      tradePriceIndices: { minerals: 1.42, energy: 0.61, food: 1.97 },
+      resources: { minerals: 880, energy: 420, food: 190, credits: 1330 },
+      planets: [home, colony, makeEnemySibling('void-rival')],
+      selectedPlanetId: 'terra-prime',
+    }
+
+    const before = extractPersistedState(state)
+    const file = buildMandateSaveFile(state)
+    const parsed = parseMandateSaveJson(JSON.stringify(file))
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+
+    const merged = mergePersistedSave(parsed.file.state, createInitialState())
+    const after = extractPersistedState(merged)
+
+    const fields: (keyof PersistedGameState)[] = [
+      'empireName',
+      'tickCount',
+      'titheRate',
+      'imperialEdict',
+      'edictCooldownCycles',
+      'fleetBattleDoctrine',
+      'tradePriceIndices',
+      'resources',
+      'selectedPlanetId',
+    ]
+    for (const field of fields) {
+      expect(after[field]).toEqual(before[field])
+    }
+
+    const sortedBefore = [...before.planets].sort((a, b) => a.id.localeCompare(b.id))
+    const sortedAfter = [...after.planets].sort((a, b) => a.id.localeCompare(b.id))
+    expect(sortedAfter).toEqual(sortedBefore)
+  })
+
+  it('loads legacy saves without economy fields using neutral defaults', () => {
+    const home = createInitialState().planets.find((p) => p.id === 'terra-prime')
+    if (!home) throw new Error('missing home')
+    const legacyPlanet = {
+      id: home.id,
+      name: home.name,
+      type: home.type,
+      owner: home.owner,
+      population: home.population,
+      maxPopulation: home.maxPopulation,
+      buildings: home.buildings,
+      defenseRating: home.defenseRating,
+    }
+    const legacy = {
+      tickCount: 12,
+      resources: { minerals: 5, energy: 5, food: 5, credits: 5 },
+      fleet: { scout: 1, frigate: 0, destroyer: 0, carrier: 0 },
+      planets: [legacyPlanet, makeEnemySibling('legacy-rival')],
+    }
+
+    const merged = mergePersistedSave(legacy as never, createInitialState())
+    expect(merged.titheRate).toBe(DEFAULT_TITHE_RATE)
+    expect(merged.imperialEdict).toBe(DEFAULT_IMPERIAL_EDICT)
+    expect(merged.edictCooldownCycles).toBe(0)
+    expect(merged.fleetBattleDoctrine).toBe(DEFAULT_FLEET_BATTLE_DOCTRINE)
+    expect(merged.tradePriceIndices).toEqual(createDefaultTradePriceIndices())
+
+    const restored = merged.planets.find((p) => p.id === 'terra-prime')
+    expect(restored?.contentment).toBe(DEFAULT_CONTENTMENT)
+    expect(restored?.worldDesignation).toBe(DEFAULT_WORLD_DESIGNATION)
+    expect(restored?.designationRetooling).toBeUndefined()
+    expect(restored?.greatWorkId).toBeUndefined()
+    expect(restored?.greatWorkCyclesRemaining).toBeUndefined()
   })
 })
 
