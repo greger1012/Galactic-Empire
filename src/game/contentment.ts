@@ -13,6 +13,7 @@ import {
   edictContentmentFactor,
   type ImperialEdict,
 } from './edicts'
+import { greatWorkContentmentFactor } from './greatWorks'
 import { designationContentmentFactor, designationPopulationCapMult } from './worldDesignation'
 
 export const DEFAULT_CONTENTMENT = 60
@@ -151,6 +152,11 @@ export function getContentmentFactors(
   const designationFactor = designationContentmentFactor(planet)
   if (designationFactor) {
     factors.push(designationFactor)
+  }
+
+  const greatWorkFactor = greatWorkContentmentFactor(planet)
+  if (greatWorkFactor) {
+    factors.push(greatWorkFactor)
   }
 
   const edictFactor = edictContentmentFactor(

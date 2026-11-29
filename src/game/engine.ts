@@ -8,6 +8,7 @@ import {
   computePlanetPreEmpireProduction,
   LEDGER_RESOURCES,
 } from './economyLedger'
+import { greatWorkDefenseBonus } from './greatWorks'
 import { designationPopulationCapMult } from './worldDesignation'
 import { getTechModifiers, type TechModifiers } from './research'
 import { isAffordable } from './affordability'
@@ -210,6 +211,7 @@ export function calculatePlanetDefense(
   }
 
   defense += Math.floor(planet.population / 500)
+  defense += greatWorkDefenseBonus(planet)
 
   if (planet.owner === 'enemy') {
     defense += 20

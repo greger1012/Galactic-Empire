@@ -2355,6 +2355,85 @@
   line-height: 1.4;
 }
 
+.planet-great-works {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 6px;
+  border-left: 3px solid var(--accent-teal, #3d9e8f);
+  background: rgba(61, 158, 143, 0.08);
+  font-size: 0.82rem;
+}
+
+.planet-great-works-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.planet-great-works-hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.planet-great-works-complete,
+.planet-great-works-active {
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.planet-great-works-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.planet-great-work-option {
+  padding: 0.4rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.planet-great-work-option:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.planet-great-work-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.planet-great-work-name {
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.planet-great-work-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.planet-great-work-effect {
+  margin: 0 0 0.35rem;
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.planet-great-work-block {
+  margin: 0.25rem 0 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
 .planet-pacification {
   margin: 0.5rem 0 0.75rem;
   padding: 0.55rem 0.65rem;

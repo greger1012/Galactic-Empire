@@ -89,6 +89,17 @@ import {
   type WorldDesignationId,
 } from '../game/worldDesignation'
 import {
+  GREAT_WORK_DEFINITIONS,
+  greatWorkCancelMessage,
+  greatWorkCancelRefund,
+  greatWorkCompleteMessage,
+  greatWorkStartMessage,
+  getGreatWorkCost,
+  getGreatWorkStartBlockReason,
+  isGreatWorkInProgress,
+  type GreatWorkId,
+} from '../game/greatWorks'
+import {
   driftTradePriceIndices,
   executeTradeBuy,
   executeTradeSell,
@@ -137,6 +148,8 @@ interface GameActions {
   cancelOrbitalApproachAfterAnnihilation: (planetName: string) => void
   stabilizeOccupation: (planetId: string) => void
   setPlanetDesignation: (planetId: string, designation: WorldDesignationId) => void
+  startGreatWork: (planetId: string, workId: GreatWorkId) => void
+  cancelGreatWork: (planetId: string) => void
   exportMandateSave: () => void
   importMandateSave: (rawJson: string) => boolean
 }
@@ -536,6 +549,75 @@ export const useGameStore = create<GameStore>()(
         set(chroniclePatch(state, { planets, resources, events }))
       },
 
+      startGreatWork: (planetId, workId) => {
+        const state = get()
+        const planet = state.planets.find((p) => p.id === planetId)
+        if (!planet) return
+
+        const block = getGreatWorkStartBlockReason(planet, state.resources, workId)
+        if (block) {
+          set({
+            events: [
+              createEvent('warning', block),
+              ...state.events.slice(0, 49),
+            ],
+          })
+          return
+        }
+
+        const def = GREAT_WORK_DEFINITIONS[workId]
+        const cost = getGreatWorkCost(workId)
+        const planets = state.planets.map((p) =>
+          p.id === planetId
+            ? {
+                ...p,
+                greatWorkId: workId,
+                greatWorkCyclesRemaining: def.cycles,
+              }
+            : p
+        )
+        const resources = subtractResources(state.resources, cost)
+        const events = [
+          createEvent(
+            'info',
+            greatWorkStartMessage(planet.name, def.name, def.cycles)
+          ),
+          ...state.events.slice(0, 49),
+        ]
+        set(chroniclePatch(state, { planets, resources, events }))
+      },
+
+      cancelGreatWork: (planetId) => {
+        const state = get()
+        const planet = state.planets.find((p) => p.id === planetId)
+        if (!planet || !isGreatWorkInProgress(planet)) return
+
+        const workId = planet.greatWorkId as GreatWorkId
+        const def = GREAT_WORK_DEFINITIONS[workId]
+        const refund = greatWorkCancelRefund(workId)
+        const planets = state.planets.map((p) =>
+          p.id === planetId
+            ? {
+                ...p,
+                greatWorkId: undefined,
+                greatWorkCyclesRemaining: undefined,
+              }
+            : p
+        )
+        const resources = {
+          ...state.resources,
+          minerals: state.resources.minerals + refund.minerals,
+          energy: state.resources.energy + refund.energy,
+          food: state.resources.food + refund.food,
+          credits: state.resources.credits + refund.credits,
+        }
+        const events = [
+          createEvent('warning', greatWorkCancelMessage(planet.name, def.name)),
+          ...state.events.slice(0, 49),
+        ]
+        set(chroniclePatch(state, { planets, resources, events }))
+      },
+
       completeBattle: (planetId, survivalRatio) => {
         const state = get()
         const target = state.planets.find((p) => p.id === planetId)
@@ -742,6 +824,7 @@ export const useGameStore = create<GameStore>()(
         }
 
         const pacifiedThisCycle: string[] = []
+        const greatWorksCompletedThisCycle: { name: string; workName: string }[] = []
         const contentmentCtx = {
           planets: state.planets,
           empireNetFood: netProduction.food,
@@ -760,6 +843,9 @@ export const useGameStore = create<GameStore>()(
           let population = p.population
           let occupationUnrest = p.occupationUnrest
           let designationRetooling = p.designationRetooling
+          let greatWorkCyclesRemaining = p.greatWorkCyclesRemaining
+          let greatWorkId = p.greatWorkId
+          let defenseRating = p.defenseRating
 
           if (occupationUnrest != null && occupationUnrest > 0) {
             const before = occupationUnrest
@@ -771,6 +857,27 @@ export const useGameStore = create<GameStore>()(
 
           if (designationRetooling != null && designationRetooling > 0) {
             designationRetooling = designationRetooling - 1
+          }
+
+          if (
+            greatWorkId != null &&
+            greatWorkCyclesRemaining != null &&
+            greatWorkCyclesRemaining > 0
+          ) {
+            greatWorkCyclesRemaining = greatWorkCyclesRemaining - 1
+            if (greatWorkCyclesRemaining === 0) {
+              greatWorkCyclesRemaining = undefined
+              const workName = GREAT_WORK_DEFINITIONS[greatWorkId as GreatWorkId]?.name ?? 'Great work'
+              greatWorksCompletedThisCycle.push({ name: p.name, workName })
+              defenseRating = calculatePlanetDefense(
+                {
+                  ...p,
+                  greatWorkId,
+                  greatWorkCyclesRemaining: undefined,
+                },
+                mods
+              )
+            }
           }
 
           if (growthMod > 0 && p.population < maxPop) {
@@ -794,6 +901,16 @@ export const useGameStore = create<GameStore>()(
                     designationRetooling > 0 ? designationRetooling : undefined,
                 }
               : {}),
+            ...(greatWorkId !== p.greatWorkId ? { greatWorkId } : {}),
+            ...(greatWorkCyclesRemaining !== p.greatWorkCyclesRemaining
+              ? {
+                  greatWorkCyclesRemaining:
+                    greatWorkCyclesRemaining != null && greatWorkCyclesRemaining > 0
+                      ? greatWorkCyclesRemaining
+                      : undefined,
+                }
+              : {}),
+            ...(defenseRating !== p.defenseRating ? { defenseRating } : {}),
           }
           const contentmentPatch = tickPlanetContentment(workingPlanet, {
             ...contentmentCtx,
@@ -816,6 +933,13 @@ export const useGameStore = create<GameStore>()(
             createEvent('success', pacificationCompleteMessage(name))
           )
           events = [...pacifiedEvents, ...events].slice(0, 50)
+        }
+
+        if (greatWorksCompletedThisCycle.length > 0) {
+          const workEvents = greatWorksCompletedThisCycle.map(({ name, workName }) =>
+            createEvent('success', greatWorkCompleteMessage(name, workName))
+          )
+          events = [...workEvents, ...events].slice(0, 50)
         }
 
         const pulse = runFactionPulse(

@@ -38,6 +38,17 @@ import {
   resolvePlanetDesignation,
   type WorldDesignationId,
 } from '../game/worldDesignation'
+import {
+  GREAT_WORK_DEFINITIONS,
+  GREAT_WORK_ORDER,
+  formatGreatWorkCost,
+  getGreatWorkProgressPercent,
+  getGreatWorkStartBlockReason,
+  isGreatWorkComplete,
+  isGreatWorkInProgress,
+  planetCanStartGreatWork,
+  type GreatWorkId,
+} from '../game/greatWorks'
 import type { BuildingType } from '../game/types'
 import { useGameStore, useProductionRates, useTechModifiers } from '../store/gameStore'
 import {
@@ -68,6 +79,8 @@ export function PlanetPanel() {
   const upgradeBuilding = useGameStore((s) => s.upgradeBuilding)
   const stabilizeOccupation = useGameStore((s) => s.stabilizeOccupation)
   const setPlanetDesignation = useGameStore((s) => s.setPlanetDesignation)
+  const startGreatWork = useGameStore((s) => s.startGreatWork)
+  const cancelGreatWork = useGameStore((s) => s.cancelGreatWork)
   const rates = useProductionRates()
   const mods = useTechModifiers()
   const empireNet = useMemo(
@@ -160,6 +173,106 @@ export function PlanetPanel() {
               {retoolingActive &&
                 ` Retooling: ${retooling}/${DESIGNATION_RETOOLING_CYCLES} cycles remaining.`}
             </p>
+          </div>
+        )
+      })()}
+
+      {isPlayer && (() => {
+        const inProgress = isGreatWorkInProgress(planet)
+        const complete = isGreatWorkComplete(planet)
+        const canCommission = planetCanStartGreatWork(planet)
+        const workId = planet.greatWorkId as GreatWorkId | undefined
+        const activeDef = workId ? GREAT_WORK_DEFINITIONS[workId] : undefined
+
+        if (complete && activeDef) {
+          return (
+            <div className="planet-great-works" data-testid="planet-great-works">
+              <h3 className="planet-great-works-title">Great Works</h3>
+              <p className="planet-great-works-complete" data-testid="planet-great-work-complete">
+                <strong>{activeDef.name}</strong> — dedicated. {activeDef.effectSummary}
+              </p>
+            </div>
+          )
+        }
+
+        if (inProgress && activeDef) {
+          const remaining = planet.greatWorkCyclesRemaining ?? 0
+          const progress = getGreatWorkProgressPercent(planet)
+          return (
+            <div className="planet-great-works" data-testid="planet-great-works">
+              <h3 className="planet-great-works-title">Great Works</h3>
+              <p className="planet-great-works-active">
+                <strong>{activeDef.name}</strong> under construction
+              </p>
+              <div className="pacification-bar track" data-testid="planet-great-work-progress">
+                <div
+                  className="pacification-bar fill"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="planet-great-works-hint">
+                {remaining} cycle{remaining === 1 ? '' : 's'} remaining · {activeDef.effectSummary}
+              </p>
+              <button
+                type="button"
+                className="btn btn-ghost btn-compact"
+                data-testid="great-work-cancel"
+                onClick={() => cancelGreatWork(planet.id)}
+              >
+                Halt construction (50% refund)
+              </button>
+            </div>
+          )
+        }
+
+        return (
+          <div className="planet-great-works" data-testid="planet-great-works">
+            <h3 className="planet-great-works-title">Great Works</h3>
+            <p className="planet-great-works-hint">
+              One megaproject per throne world. Full cost paid at groundbreaking; halve returned if
+              you halt construction.
+            </p>
+            <ul className="planet-great-works-list">
+              {GREAT_WORK_ORDER.map((id) => {
+                const def = GREAT_WORK_DEFINITIONS[id]
+                const blockReason = canCommission
+                  ? getGreatWorkStartBlockReason(planet, resources, id)
+                  : 'This world already hosts or is building a great work.'
+                const disabled = blockReason != null
+                const hintId = `great-work-${id}-hint`
+                return (
+                  <li key={id} className="planet-great-work-option">
+                    <div className="planet-great-work-head">
+                      <span className="planet-great-work-name">{def.name}</span>
+                      <span className="planet-great-work-meta">
+                        {formatGreatWorkCost(def)} · {def.cycles} cycles
+                      </span>
+                    </div>
+                    <p className="planet-great-work-effect">{def.effectSummary}</p>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-compact"
+                      data-testid={`great-work-start-${id}`}
+                      disabled={disabled}
+                      title={blockReason ?? undefined}
+                      aria-label={
+                        disabled
+                          ? `Commission ${def.name} on ${planet.name} — ${blockReason}`
+                          : `Commission ${def.name} on ${planet.name}`
+                      }
+                      onClick={() => startGreatWork(planet.id, id)}
+                    >
+                      Break ground
+                    </button>
+                    {disabled && blockReason && (
+                      <p className="planet-great-work-block" id={hintId}>
+                        {blockReason}
+                      </p>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
           </div>
         )
       })()}

@@ -7,6 +7,7 @@ import { migratePlanetsContentment } from './contentment'
 import { normalizeFleetBattleDoctrine } from './doctrine'
 import { isImperialEdict, normalizeEdictCooldown, normalizeImperialEdict } from './edicts'
 import { isTitheRate, normalizeTitheRate } from './tithe'
+import { isGreatWorkId, migratePlanetsGreatWorks } from './greatWorks'
 import { isWorldDesignationId, migratePlanetsWorldDesignation } from './worldDesignation'
 import { normalizeTradePriceIndices, validateTradePriceIndices } from './tradeExchange'
 import {
@@ -112,6 +113,16 @@ function validatePlanet(value: unknown): boolean {
     'designationRetooling' in value &&
     (typeof value.designationRetooling !== 'number' ||
       !Number.isFinite(value.designationRetooling))
+  ) {
+    return false
+  }
+  if ('greatWorkId' in value && value.greatWorkId !== undefined && !isGreatWorkId(value.greatWorkId)) {
+    return false
+  }
+  if (
+    'greatWorkCyclesRemaining' in value &&
+    (typeof value.greatWorkCyclesRemaining !== 'number' ||
+      !Number.isFinite(value.greatWorkCyclesRemaining))
   ) {
     return false
   }
@@ -300,8 +311,10 @@ export function mergePersistedSave(
 ): GameState {
   if (persisted == null) return current
   const saved = persisted
-  let planets = migratePlanetsWorldDesignation(
-    migratePlanetsContentment(migratePlanetsWithSystemId(saved.planets ?? current.planets))
+  let planets = migratePlanetsGreatWorks(
+    migratePlanetsWorldDesignation(
+      migratePlanetsContentment(migratePlanetsWithSystemId(saved.planets ?? current.planets))
+    )
   )
   const starSystems = migrateStarSystemsForSave(saved.starSystems)
   const frontier = mergeFrontierState(saved.frontier)
