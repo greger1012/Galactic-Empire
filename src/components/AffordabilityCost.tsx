@@ -1,10 +1,10 @@
 import { useId, useMemo, type ReactNode } from 'react'
 import {
-  formatShortfallHint,
+  formatAffordabilityHint,
   getResourceShortfalls,
   isAffordable,
 } from '../game/affordability'
-import type { ResourceType, Resources } from '../game/types'
+import type { ProductionRates, ResourceType, Resources } from '../game/types'
 
 const RESOURCE_ICONS: Record<ResourceType, string> = {
   minerals: '⛏️',
@@ -13,17 +13,21 @@ const RESOURCE_ICONS: Record<ResourceType, string> = {
   credits: '⚜️',
 }
 
-export function useResourceAffordability(current: Resources, cost: Resources) {
+export function useResourceAffordability(
+  current: Resources,
+  cost: Resources,
+  ratesPerCycle?: ProductionRates
+) {
   return useMemo(() => {
     const shortfalls = getResourceShortfalls(current, cost)
-    const hint = formatShortfallHint(shortfalls)
+    const hint = formatAffordabilityHint(current, cost, ratesPerCycle)
     const shortResources = new Set(shortfalls.map((s) => s.resource))
     return {
       affordable: isAffordable(current, cost),
       hint,
       shortResources,
     }
-  }, [current, cost])
+  }, [current, cost, ratesPerCycle])
 }
 
 export function ResourceCostLine({
@@ -70,6 +74,7 @@ export function affordButtonA11y(hint: string, hintId: string) {
 export function AffordabilityCostButton({
   cost,
   resources,
+  ratesPerCycle,
   className,
   disabled,
   onClick,
@@ -78,6 +83,7 @@ export function AffordabilityCostButton({
 }: {
   cost: Resources
   resources: Resources
+  ratesPerCycle?: ProductionRates
   className: string
   disabled?: boolean
   onClick: () => void
@@ -85,7 +91,11 @@ export function AffordabilityCostButton({
   children?: ReactNode
 }) {
   const hintId = useId()
-  const { affordable, hint, shortResources } = useResourceAffordability(resources, cost)
+  const { affordable, hint, shortResources } = useResourceAffordability(
+    resources,
+    cost,
+    ratesPerCycle
+  )
   const a11y = affordButtonA11y(hint, hintId)
 
   return (

@@ -132,6 +132,7 @@ test('unaffordable commission shows Need more resource hint', async ({ page }) =
   const hint = carrierButton.locator('[data-testid="cost-shortfall-hint"]')
   await expect(hint).toBeVisible()
   await expect(hint).toContainText(/Need \d+ more Adamant/i)
+  await expect(hint).toContainText(/\(~\d+ cycles?\)|(not increasing)/i)
 })
 
 test('shows warden tutorial on a fresh mandate', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react'
 import { BUILDING_INFO, ENEMY_FACTIONS, PLANET_SPECIALIZATION_LABELS, PLANET_TYPE_INFO } from '../game/constants'
-import { formatShortfallHint, getResourceShortfalls, isAffordable } from '../game/affordability'
+import { formatAffordabilityHint, getResourceShortfalls, isAffordable } from '../game/affordability'
 import { getBuildingCost, getBuildingLevel, getEffectiveMaxPopulation } from '../game/engine'
 import { LORE } from '../game/lore'
 import { getPlanetEpithet } from '../game/names'
@@ -98,9 +98,7 @@ export function PlanetPanel() {
           credits: stabilizeCost,
         }
         const canStabilize = isAffordable(resources, stabilizeResourceCost)
-        const stabilizeHint = formatShortfallHint(
-          getResourceShortfalls(resources, stabilizeResourceCost)
-        )
+        const stabilizeHint = formatAffordabilityHint(resources, stabilizeResourceCost, rates)
         const stabilizeA11y = affordButtonA11y(stabilizeHint, stabilizeHintId)
         const creditsShort = getResourceShortfalls(resources, stabilizeResourceCost).some(
           (s) => s.resource === 'credits'
@@ -242,6 +240,7 @@ export function PlanetPanel() {
                       className="btn btn-upgrade"
                       cost={cost}
                       resources={resources}
+                      ratesPerCycle={rates}
                       onClick={() => upgradeBuilding(planet.id, type)}
                       label="Upgrade"
                     />

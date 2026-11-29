@@ -1,17 +1,18 @@
 import { useMemo } from 'react'
 import { SHIP_INFO } from '../game/constants'
-import { formatShortfallHint, getResourceShortfalls } from '../game/affordability'
+import { formatAffordabilityHint } from '../game/affordability'
 import { getShipCost } from '../game/engine'
 import { getFleetCommissionAdvisory } from '../game/fleetAdvisory'
 import { LORE } from '../game/lore'
 import type { ShipType } from '../game/types'
 import { getMandateFocus } from '../game/mandateGuide'
-import { useFleetPower, useGameStore, useTechModifiers } from '../store/gameStore'
+import { useFleetPower, useGameStore, useProductionRates, useTechModifiers } from '../store/gameStore'
 import { AffordabilityCostButton } from './AffordabilityCost'
 
 export function FleetPanel() {
   const fleet = useGameStore((s) => s.fleet)
   const resources = useGameStore((s) => s.resources)
+  const productionRates = useProductionRates()
   const planets = useGameStore((s) => s.planets)
   const selectedPlanetId = useGameStore((s) => s.selectedPlanetId)
   const buildShip = useGameStore((s) => s.buildShip)
@@ -53,9 +54,7 @@ export function FleetPanel() {
           {advisory.hints.length > 0 && (
             <ul className="fleet-advisory-hints">
               {advisory.hints.map((hint) => {
-                const stockHint = formatShortfallHint(
-                  getResourceShortfalls(resources, hint.cost)
-                )
+                const stockHint = formatAffordabilityHint(resources, hint.cost, productionRates)
                 return (
                   <li
                     key={hint.shipType}
@@ -95,6 +94,7 @@ export function FleetPanel() {
                   className="btn btn-build"
                   cost={cost}
                   resources={resources}
+                  ratesPerCycle={productionRates}
                   onClick={() => buildShip(type)}
                   label="Commission"
                 />
