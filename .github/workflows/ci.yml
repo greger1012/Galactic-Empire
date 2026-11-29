@@ -27,5 +27,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm run test:unit
+
       - name: End-to-end tests
         run: npm run test:e2e
