@@ -3375,6 +3375,35 @@
 }
 
 /* Responsive */
+@media (max-width: 1280px) {
+  .resource-bar {
+    align-items: flex-start;
+  }
+
+  .empire-info {
+    flex: 1 1 22rem;
+    min-width: min(100%, 18rem);
+    max-width: 100%;
+  }
+
+  .tithe-control,
+  .edicts-control {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .resources {
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+
+  .resource-bar-actions {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
 @media (max-width: 900px) {
   .game-layout {
     grid-template-columns: 1fr;
