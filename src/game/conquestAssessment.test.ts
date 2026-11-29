@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   getEffectiveAegis,
   getSystemGarrisonBonus,
+  suggestOrbitalDoctrine,
 } from './conquestAssessment'
+import { getTechModifiers } from './research'
+import type { Fleet } from './types'
 import { FOUNDING_SYSTEM_ID } from './starSystems'
 import { makeEnemySibling, makePlanet } from './testFixtures'
 
@@ -51,5 +54,27 @@ describe('conquest aegis and garrison web', () => {
       target.id
     )
     expect(bonus).toBe(4)
+  })
+})
+
+describe('orbital doctrine recommendations', () => {
+  const mods = getTechModifiers([])
+
+  it('recommends screened approach when projection is weak but scouts are plentiful', () => {
+    const fleet: Fleet = { scout: 8, frigate: 0, destroyer: 0, carrier: 0 }
+    const { doctrine } = suggestOrbitalDoctrine(fleet, 200, mods)
+    expect(doctrine).toBe('voidScreens')
+  })
+
+  it('recommends lance barrage when destroyers can overpower local aegis', () => {
+    const fleet: Fleet = { scout: 0, frigate: 2, destroyer: 6, carrier: 0 }
+    const { doctrine } = suggestOrbitalDoctrine(fleet, 40, mods)
+    expect(doctrine).toBe('lanceBarrage')
+  })
+
+  it('favors balanced doctrine when carriers can deploy after a close win', () => {
+    const fleet: Fleet = { scout: 2, frigate: 2, destroyer: 1, carrier: 3 }
+    const { doctrine } = suggestOrbitalDoctrine(fleet, 90, mods)
+    expect(doctrine).toBe('balanced')
   })
 })
