@@ -1,8 +1,7 @@
-export type ConfirmDialogKeyAction = 'confirm' | 'cancel' | 'ignore'
+export type ConfirmDialogKeyAction = 'cancel' | 'ignore'
 
-/** Maps keyboard events for the in-game confirm dialog (Esc cancel, Enter confirm). */
+/** Escape cancels the in-game confirm dialog; Enter follows the focused button. */
 export function resolveConfirmDialogKey(key: string): ConfirmDialogKeyAction {
   if (key === 'Escape') return 'cancel'
-  if (key === 'Enter') return 'confirm'
   return 'ignore'
 }

@@ -21,27 +21,58 @@ export function ConfirmDialog({
   const titleId = useId()
   const descId = useId()
   const cancelRef = useRef<HTMLButtonElement>(null)
+  const confirmRef = useRef<HTMLButtonElement>(null)
+  const restoreFocusRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
+    restoreFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
     cancelRef.current?.focus()
+    return () => {
+      restoreFocusRef.current?.focus()
+    }
   }, [])
 
   useEffect(() => {
+    const dialogFocusables = () =>
+      [cancelRef.current, confirmRef.current].filter(
+        (el): el is HTMLButtonElement => el != null,
+      )
+
     const onKeyDown = (event: KeyboardEvent) => {
-      const action = resolveConfirmDialogKey(event.key)
-      if (action === 'cancel') {
+      const cancelAction = resolveConfirmDialogKey(event.key)
+      if (cancelAction === 'cancel') {
         event.preventDefault()
         event.stopPropagation()
         onCancel()
-      } else if (action === 'confirm') {
-        event.preventDefault()
-        event.stopPropagation()
-        onConfirm()
+        return
       }
+
+      if (event.key === 'Tab') {
+        const nodes = dialogFocusables()
+        if (nodes.length === 0) return
+        const first = nodes[0]
+        const last = nodes[nodes.length - 1]
+        const active = document.activeElement
+        if (event.shiftKey) {
+          if (active === first) {
+            event.preventDefault()
+            last.focus()
+          }
+        } else if (active === last) {
+          event.preventDefault()
+          first.focus()
+        }
+        event.stopPropagation()
+        return
+      }
+
+      event.stopPropagation()
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onCancel, onConfirm])
+
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [onCancel])
 
   return (
     <div
@@ -68,7 +99,12 @@ export function ConfirmDialog({
           >
             {cancelLabel}
           </button>
-          <button type="button" className="btn btn-primary" onClick={onConfirm}>
+          <button
+            ref={confirmRef}
+            type="button"
+            className="btn btn-primary"
+            onClick={onConfirm}
+          >
             {confirmLabel}
           </button>
         </div>

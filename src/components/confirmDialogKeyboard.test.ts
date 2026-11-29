@@ -6,8 +6,8 @@ describe('resolveConfirmDialogKey', () => {
     expect(resolveConfirmDialogKey('Escape')).toBe('cancel')
   })
 
-  it('confirms on Enter', () => {
-    expect(resolveConfirmDialogKey('Enter')).toBe('confirm')
+  it('does not treat Enter as global confirm', () => {
+    expect(resolveConfirmDialogKey('Enter')).toBe('ignore')
   })
 
   it('ignores other keys', () => {
