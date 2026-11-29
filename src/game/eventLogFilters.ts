@@ -56,3 +56,12 @@ export function filterGameEvents(events: GameEvent[], filter: EventLogFilter): G
   if (filter === 'all') return events
   return events.filter((e) => classifyGameEvent(e.message) === filter)
 }
+
+export function countGameEventsByFilter(events: GameEvent[]): Record<EventLogFilter, number> {
+  const counts = Object.fromEntries(EVENT_LOG_FILTERS.map((f) => [f, 0])) as Record<EventLogFilter, number>
+  counts.all = events.length
+  for (const event of events) {
+    counts[classifyGameEvent(event.message)] += 1
+  }
+  return counts
+}

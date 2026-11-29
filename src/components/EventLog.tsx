@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
   EVENT_LOG_FILTERS,
+  countGameEventsByFilter,
   filterGameEvents,
   getEventLogFilterLabel,
   type EventLogFilter,
@@ -14,22 +15,23 @@ export function EventLog() {
   const [filter, setFilter] = useState<EventLogFilter>('all')
 
   const visible = useMemo(() => filterGameEvents(events, filter), [events, filter])
+  const counts = useMemo(() => countGameEventsByFilter(events), [events])
 
   return (
     <section className="panel event-log" data-tutorial-id="event-log">
       <div className="event-log-header">
         <h2>{LORE.chronicleTitle}</h2>
-        <div className="event-log-filters" role="tablist" aria-label="Filter chronicle entries">
+        <div className="event-log-filters" role="group" aria-label="Filter chronicle entries">
           {EVENT_LOG_FILTERS.map((key) => (
             <button
               key={key}
               type="button"
-              role="tab"
-              aria-selected={filter === key}
+              aria-pressed={filter === key}
               className={`btn btn-ghost btn-compact event-log-filter${filter === key ? ' active' : ''}`}
-              onClick={() => setFilter(key)}
+              onClick={() => setFilter(key === filter && key !== 'all' ? 'all' : key)}
             >
-              {getEventLogFilterLabel(key)}
+              {getEventLogFilterLabel(key)}{' '}
+              <span className="event-log-filter-count">{counts[key]}</span>
             </button>
           ))}
         </div>
@@ -37,7 +39,7 @@ export function EventLog() {
 
       <div className="events">
         {visible.length === 0 ? (
-          <p className="event-log-empty">No entries in this category yet.</p>
+          <p className="event-log-empty">No entries of this kind yet.</p>
         ) : (
           visible.map((event: GameEvent) => (
             <div key={event.id} className={`event event-${event.type}`}>

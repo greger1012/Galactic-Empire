@@ -1063,7 +1063,19 @@
   gap: 0.3rem;
 }
 
-.event-log-filter.active {
+.event-log-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.event-log-filter-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.event-log-filter.active,
+.event-log-filter.active:hover {
   border-color: var(--accent-cyan);
   color: var(--accent-cyan);
   background: rgba(110, 196, 216, 0.1);
