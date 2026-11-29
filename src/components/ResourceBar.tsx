@@ -50,6 +50,7 @@ export function ResourceBar() {
   const setTitheRate = useGameStore((s) => s.setTitheRate)
   const imperialEdict = useGameStore((s) => s.imperialEdict) ?? DEFAULT_IMPERIAL_EDICT
   const edictCooldownCycles = useGameStore((s) => s.edictCooldownCycles) ?? 0
+  const treasuryLoan = useGameStore((s) => s.treasuryLoan)
   const setImperialEdict = useGameStore((s) => s.setImperialEdict)
   const cycleDeltas = useMemo(
     () =>
@@ -58,9 +59,10 @@ export function ResourceBar() {
         getTechModifiers(researched),
         titheRate,
         imperialEdict,
-        resources
+        resources,
+        treasuryLoan
       ),
-    [planets, researched, titheRate, imperialEdict, resources]
+    [planets, researched, titheRate, imperialEdict, resources, treasuryLoan]
   )
   const foundryInputRatio = useFoundryInputRatio()
   const alloyNote =

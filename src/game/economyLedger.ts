@@ -16,6 +16,11 @@ import {
   type ImperialEdict,
 } from './edicts'
 import { DEFAULT_TITHE_RATE, type TitheRate, titheCreditMultiplier } from './tithe'
+import {
+  LOAN_REPAYMENT_LEDGER_LABEL,
+  type TreasuryActiveLoan,
+  loanRepaymentLedgerCredits,
+} from './treasuryLoans'
 import { greatWorkProductionMults } from './greatWorks'
 import { garrisonUpkeepCredits } from './insurrection'
 import {
@@ -93,12 +98,18 @@ export interface EconomyLedgerCycle {
   net: ProductionRates
 }
 
+export interface EconomyLedgerEmpireOverhead {
+  label: string
+  consumption: ProductionRates
+}
+
 export interface EconomyLedger {
   rows: EconomyLedgerPlanetRow[]
   empireMultipliers: EconomyLedgerEmpireMultipliers
   totals: EconomyLedgerTotals
   highlights: EconomyLedgerHighlights
   cycle: EconomyLedgerCycle
+  empireOverheads: EconomyLedgerEmpireOverhead[]
   /** Share (0–1) of alloy foundry inputs the stockpile can cover this cycle. */
   foundryInputRatio: number
 }
@@ -276,7 +287,8 @@ export function buildEconomyLedger(
   mods: TechModifiers = getTechModifiers([]),
   titheRate: TitheRate = DEFAULT_TITHE_RATE,
   imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT,
-  stockpile?: Resources
+  stockpile?: Resources,
+  treasuryLoan?: TreasuryActiveLoan | null
 ): EconomyLedger {
   const foundryInputRatio = computeFoundryInputRatio(
     planets,
@@ -354,6 +366,21 @@ export function buildEconomyLedger(
     totals.net[resource] = totals.finalOutput[resource] - totals.consumption[resource]
   }
 
+  const empireOverheads: EconomyLedgerEmpireOverhead[] = []
+  const creditsBeforeLoan =
+    (stockpile?.credits ?? 0) + totals.net.credits
+  const loanRepayment = loanRepaymentLedgerCredits(treasuryLoan, creditsBeforeLoan)
+  if (loanRepayment > 0) {
+    const overheadConsumption = emptyProductionRates()
+    overheadConsumption.credits = loanRepayment
+    empireOverheads.push({
+      label: LOAN_REPAYMENT_LEDGER_LABEL,
+      consumption: overheadConsumption,
+    })
+    totals.consumption.credits += loanRepayment
+    totals.net.credits -= loanRepayment
+  }
+
   const cycle: EconomyLedgerCycle = {
     production: { ...totals.finalOutput },
     consumption: { ...totals.consumption },
@@ -392,6 +419,7 @@ export function buildEconomyLedger(
     totals,
     highlights,
     cycle,
+    empireOverheads,
     foundryInputRatio,
   }
 }

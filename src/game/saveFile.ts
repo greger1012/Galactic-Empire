@@ -9,6 +9,11 @@ import { normalizeFleetBattleXp } from './veterancy'
 import { normalizeFleetAlloyPlating } from './alloyPlating'
 import { isImperialEdict, normalizeEdictCooldown, normalizeImperialEdict } from './edicts'
 import { isTitheRate, normalizeTitheRate } from './tithe'
+import {
+  normalizeDefaultContentmentCycles,
+  normalizeLoanLockout,
+  normalizeTreasuryLoan,
+} from './treasuryLoans'
 import { isGreatWorkId, migratePlanetsGreatWorks } from './greatWorks'
 import { migratePlanetsInsurrection } from './insurrection'
 import { isWorldDesignationId, migratePlanetsWorldDesignation } from './worldDesignation'
@@ -21,7 +26,7 @@ import {
 import type { GameState, Resources } from './types'
 
 export const SAVE_FILE_FORMAT = 'galactic-empire-save'
-export const SAVE_FILE_VERSION = 2
+export const SAVE_FILE_VERSION = 3
 export const SAVE_STORAGE_KEY = 'galactic-empire-save-v2'
 
 export type PersistedGameState = Pick<
@@ -34,6 +39,9 @@ export type PersistedGameState = Pick<
   | 'titheRate'
   | 'imperialEdict'
   | 'edictCooldownCycles'
+  | 'treasuryLoan'
+  | 'treasuryLoanLockoutCycles'
+  | 'treasuryDefaultContentmentCycles'
   | 'tradePriceIndices'
   | 'tickCount'
   | 'resources'
@@ -297,6 +305,9 @@ export function extractPersistedState(state: GameState) {
     titheRate: state.titheRate,
     imperialEdict: state.imperialEdict,
     edictCooldownCycles: state.edictCooldownCycles,
+    treasuryLoan: state.treasuryLoan ?? null,
+    treasuryLoanLockoutCycles: state.treasuryLoanLockoutCycles ?? 0,
+    treasuryDefaultContentmentCycles: state.treasuryDefaultContentmentCycles ?? 0,
     tradePriceIndices: state.tradePriceIndices,
     tickCount: state.tickCount,
     resources: state.resources,
@@ -392,6 +403,11 @@ export function mergePersistedSave(
     imperialEdict: normalizeImperialEdict(saved.imperialEdict),
     edictCooldownCycles: normalizeEdictCooldown(saved.edictCooldownCycles),
     tradePriceIndices: normalizeTradePriceIndices(saved.tradePriceIndices),
+    treasuryLoan: normalizeTreasuryLoan(saved.treasuryLoan),
+    treasuryLoanLockoutCycles: normalizeLoanLockout(saved.treasuryLoanLockoutCycles),
+    treasuryDefaultContentmentCycles: normalizeDefaultContentmentCycles(
+      saved.treasuryDefaultContentmentCycles
+    ),
   }
 }
 

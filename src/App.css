@@ -3534,6 +3534,62 @@
   max-width: 36rem;
 }
 
+.imperial-ledger-overheads {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.treasury-loans-panel {
+  margin: 1rem 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.treasury-loans-title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.treasury-loans-intro,
+.treasury-loans-idle,
+.treasury-loans-lockout {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+
+.treasury-loans-lockout {
+  color: var(--color-warning, #e8b84a);
+}
+
+.treasury-loans-active {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.35rem 1rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+}
+
+.treasury-loans-active dt {
+  color: var(--text-muted);
+}
+
+.treasury-loans-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.treasury-loans-offer-meta {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: normal;
+  opacity: 0.85;
+}
+
 .imperial-ledger-expand {
   font-size: 0.72rem;
   padding: 0.2rem 0.45rem;

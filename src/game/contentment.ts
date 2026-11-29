@@ -14,6 +14,7 @@ import {
   type ImperialEdict,
 } from './edicts'
 import { greatWorkContentmentFactor } from './greatWorks'
+import { treasuryDefaultContentmentFactor } from './treasuryLoans'
 import { designationContentmentFactor, designationPopulationCapMult } from './worldDesignation'
 
 export const DEFAULT_CONTENTMENT = 60
@@ -57,6 +58,7 @@ export interface ContentmentTickContext {
   titheRate?: TitheRate
   imperialEdict?: ImperialEdict
   breadAndCircusesActive?: boolean
+  treasuryDefaultContentmentCycles?: number
 }
 
 export function clampContentment(value: number): number {
@@ -165,6 +167,13 @@ export function getContentmentFactors(
   )
   if (edictFactor) {
     factors.push(edictFactor)
+  }
+
+  const treasuryDefaultFactor = treasuryDefaultContentmentFactor(
+    ctx.treasuryDefaultContentmentCycles
+  )
+  if (treasuryDefaultFactor) {
+    factors.push(treasuryDefaultFactor)
   }
 
   return factors
