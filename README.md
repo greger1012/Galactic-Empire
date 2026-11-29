@@ -17,13 +17,11 @@ A browser-based space empire strategy game set during humanity's **Golden Age of
 
 ## Getting Started
 
-**Full playtest line (recommended):** checkout branch `cursor/integrated-playtest-8267` — full stack (#2–#5) plus **Imperial Cartography** (multi-star progression) and **conquest dossier / garrison depth**.
+**Default:** `main` is the full integrated playtest line (cartography, conquest depth, chronicle, save export, CI).
 
 ```bash
 git clone https://github.com/greger1012/Galactic-Empire.git
 cd Galactic-Empire
-git fetch origin
-git checkout cursor/integrated-playtest-8267
 npm install
 npm run dev
 npm run test:e2e   # Playwright smoke test (builds + preview)

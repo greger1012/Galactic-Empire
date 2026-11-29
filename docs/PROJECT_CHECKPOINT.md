@@ -2,15 +2,22 @@
 
 Use this file if you want the game **exactly as it was** before later autonomous work (or any branch you do not like).
 
-## Canonical playtest line (Nov 28, 2026)
+## Current production line (Nov 28, 2026)
+
+| Item | Value |
+|------|--------|
+| **Branch** | `main` |
+| **Merge commit** | `9bd4130` (PR #6 integrated playtest) |
+| **Git tag** | `playtest-main-2026-11-28` (post-merge `main`) |
+| **Older baseline** | tag `playtest-2026-11-28` → `f89da12` |
+
+## Historical integrated branch (pre-merge)
 
 | Item | Value |
 |------|--------|
 | **Branch** | `cursor/integrated-playtest-8267` |
-| **Commit (HEAD)** | `f89da121616f502322fd463ce24479f0486a7170` |
+| **Checkpoint commit** | `f89da121616f502322fd463ce24479f0486a7170` |
 | **Git tag** | `playtest-2026-11-28` (same commit) |
-| **Playtest PR** | [#6](https://github.com/greger1012/Galactic-Empire/pull/6) → `main` (open; not merged) |
-| **`main` (unchanged baseline)** | `43b695e93fc4fc2a34b537fdbe9093a3c55de37e` (initial commit only) |
 
 ### Restore commands
 
@@ -51,10 +58,9 @@ Stack merged into `cursor/integrated-playtest-8267` at this commit:
 - **#8** combat conquest depth — merged into integrated branch
 - **#2–#5** — older feature PRs; superseded by #6 line for playtest
 
-### Not in this checkpoint
+### Superseded by `main` (post PR #6)
 
-- Nothing merged to **`main`** yet (unless you merged #6 after this doc was written).
-- Step 4+ wishlist (chronicle tracker, fleet advisory, etc.) — not started.
+Chronicle tracker, fleet advisory, save export, rival board, and related slices shipped on `main`; see `docs/BACKLOG.md` done list.
 
 ---
 

@@ -6,7 +6,7 @@ This doc is for **you** and for **Cloud Agents** continuing Galactic Empire with
 
 **In practice:** Cursor agents work in **sessions** (each chat/agent run), not as a 24/7 daemon on your machine. You can get close to “minimal input” by:
 
-1. **Periodic agent runs** — e.g. weekly Cloud Agent on `cursor/integrated-playtest-8267` with: “Pull backlog item 1 from `docs/BACKLOG.md`, implement, test, PR.”
+1. **Periodic agent runs** — e.g. weekly Cloud Agent on `main` with: “Pull backlog item 1 from `docs/BACKLOG.md`, implement, test, PR.”
 2. **Cursor Automations** (if enabled on your team) — trigger an agent when you want a batch of work.
 3. **This file + `BACKLOG.md`** — so each new run does not re-debate priorities.
 
@@ -14,9 +14,9 @@ You stay out of the loop unless you want to; the agent only **pings you for big 
 
 ## Default branch for work
 
-- **Implement on:** `cursor/integrated-playtest-8267` or feature branches `cursor/<name>-8267` off that line.
-- **Do not assume `main` is current** until PR #6 (or successor) is merged.
-- **Restore baseline:** `docs/PROJECT_CHECKPOINT.md` and tag `playtest-2026-11-28`.
+- **Implement on:** `main` or feature branches `cursor/<name>-8267` off `main`.
+- **Older snapshot:** tag `playtest-2026-11-28` or see `docs/PROJECT_CHECKPOINT.md`.
+- **Post-merge default:** tag `playtest-main-2026-11-28` on `main` after PR #6.
 
 ## When the agent should message you (big changes)
 
@@ -34,9 +34,9 @@ Flag the owner **before or in the same PR** when planning:
 
 1. Read `docs/PROJECT_CHECKPOINT.md` (know restore point).
 2. Read `docs/BACKLOG.md` — take top **ready** item unless user message overrides.
-3. Branch `cursor/<short-name>-8267` from integrated playtest.
+3. Branch `cursor/<short-name>-8267` from `main`.
 4. `npm run build` && `npm run test:e2e` before push.
-5. PR base: `cursor/integrated-playtest-8267` (merge into playtest line; update #6 description if useful).
+5. PR base: `main`.
 6. Short user-facing summary: what changed, how to try, link to PR.
 
 ## Owner override
