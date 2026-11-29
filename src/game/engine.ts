@@ -11,6 +11,7 @@ import { getTechModifiers, type TechModifiers } from './research'
 import { isAffordable } from './affordability'
 import { DEFAULT_IMPERIAL_EDICT, type ImperialEdict } from './edicts'
 import { DEFAULT_TITHE_RATE, type TitheRate } from './tithe'
+import type { TreasuryActiveLoan } from './treasuryLoans'
 import { formatReadableResourceDelta } from './readableResourceNumber'
 import type {
   BuildingType,
@@ -130,9 +131,17 @@ export function calculateProduction(
   mods: TechModifiers = NO_TECH,
   titheRate: TitheRate = DEFAULT_TITHE_RATE,
   imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT,
-  stockpile?: Resources
+  stockpile?: Resources,
+  treasuryLoan?: TreasuryActiveLoan | null
 ): ProductionRates {
-  return buildEconomyLedger(planets, mods, titheRate, imperialEdict, stockpile).cycle.production
+  return buildEconomyLedger(
+    planets,
+    mods,
+    titheRate,
+    imperialEdict,
+    stockpile,
+    treasuryLoan
+  ).cycle.production
 }
 
 /** Total Noospheric Throne Node tiers across the empire; the source of research output. */
@@ -147,9 +156,17 @@ export function calculateConsumption(
   mods: TechModifiers = NO_TECH,
   titheRate: TitheRate = DEFAULT_TITHE_RATE,
   imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT,
-  stockpile?: Resources
+  stockpile?: Resources,
+  treasuryLoan?: TreasuryActiveLoan | null
 ): ProductionRates {
-  return buildEconomyLedger(planets, mods, titheRate, imperialEdict, stockpile).cycle.consumption
+  return buildEconomyLedger(
+    planets,
+    mods,
+    titheRate,
+    imperialEdict,
+    stockpile,
+    treasuryLoan
+  ).cycle.consumption
 }
 
 export interface ResourceCycleBreakdown {
@@ -167,14 +184,16 @@ export function calculateResourceCycleDeltas(
   mods: TechModifiers = NO_TECH,
   titheRate: TitheRate = DEFAULT_TITHE_RATE,
   imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT,
-  stockpile?: Resources
+  stockpile?: Resources,
+  treasuryLoan?: TreasuryActiveLoan | null
 ): ResourceCycleBreakdown {
   const { production, consumption, net } = buildEconomyLedger(
     planets,
     mods,
     titheRate,
     imperialEdict,
-    stockpile
+    stockpile,
+    treasuryLoan
   ).cycle
   return { production, consumption, net }
 }

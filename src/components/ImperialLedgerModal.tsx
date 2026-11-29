@@ -4,6 +4,7 @@ import { formatReadableResourceDelta } from '../game/readableResourceNumber'
 import { getTechModifiers } from '../game/research'
 import type { ProductionRates, ResourceType } from '../game/types'
 import { useGameStore } from '../store/gameStore'
+import { TreasuryLoansPanel } from './TreasuryLoansPanel'
 
 const RESOURCE_SHORT: Record<ResourceType, string> = {
   minerals: 'Min',
@@ -95,6 +96,7 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
   const titheRate = useGameStore((s) => s.titheRate)
   const imperialEdict = useGameStore((s) => s.imperialEdict)
   const resources = useGameStore((s) => s.resources)
+  const treasuryLoan = useGameStore((s) => s.treasuryLoan)
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
   const ledger = useMemo(
@@ -104,9 +106,10 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
         getTechModifiers(researched),
         titheRate,
         imperialEdict,
-        resources
+        resources,
+        treasuryLoan
       ),
-    [planets, researched, titheRate, imperialEdict, resources]
+    [planets, researched, titheRate, imperialEdict, resources, treasuryLoan]
   )
 
   useEffect(() => {
@@ -195,7 +198,18 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
               {Math.round(ledger.foundryInputRatio * 100)}% this cycle.
             </p>
           )}
+          {ledger.empireOverheads.length > 0 && (
+            <ul className="imperial-ledger-overheads" data-testid="imperial-ledger-overheads">
+              {ledger.empireOverheads.map((line) => (
+                <li key={line.label}>
+                  {line.label}: −{line.consumption.credits} sovereign-marks (credits)
+                </li>
+              ))}
+            </ul>
+          )}
         </header>
+
+        <TreasuryLoansPanel />
 
         <div className="imperial-ledger-table-wrap">
           <table className="imperial-ledger-table">

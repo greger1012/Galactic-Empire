@@ -46,6 +46,9 @@ export function createInitialState(): GameState {
     titheRate: DEFAULT_TITHE_RATE,
     imperialEdict: DEFAULT_IMPERIAL_EDICT,
     edictCooldownCycles: 0,
+    treasuryLoan: null,
+    treasuryLoanLockoutCycles: 0,
+    treasuryDefaultContentmentCycles: 0,
     tradePriceIndices: createDefaultTradePriceIndices(),
     tickCount: 0,
     resources: {

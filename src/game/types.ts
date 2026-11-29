@@ -1,6 +1,7 @@
 import type { FleetBattleDoctrine } from './doctrine'
 import type { ImperialEdict } from './edicts'
 import type { TitheRate } from './tithe'
+import type { TreasuryActiveLoan } from './treasuryLoans'
 import type { TradePriceIndices } from './tradeExchange'
 
 export type ResourceType = 'minerals' | 'energy' | 'food' | 'credits' | 'alloys'
@@ -204,6 +205,9 @@ export interface GameState {
   titheRate: TitheRate
   imperialEdict: ImperialEdict
   edictCooldownCycles: number
+  treasuryLoan?: TreasuryActiveLoan | null
+  treasuryLoanLockoutCycles?: number
+  treasuryDefaultContentmentCycles?: number
   tradePriceIndices: TradePriceIndices
   tickCount: number
   resources: Resources

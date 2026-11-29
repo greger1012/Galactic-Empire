@@ -96,6 +96,19 @@ import {
 } from '../game/edicts'
 import { type TitheRate } from '../game/tithe'
 import {
+  LOAN_DEFAULT_CONTENTMENT_CYCLES,
+  LOAN_LOCKOUT_CYCLES,
+  computeLoanOffer,
+  createActiveLoan,
+  canTakeTreasuryLoan,
+  earlyRepayBlockedMessage,
+  earlyRepaySuccessMessage,
+  isTreasuryLoanPrincipal,
+  processLoanCyclePayment,
+  takeLoanSuccessMessage,
+  type TreasuryLoanPrincipal,
+} from '../game/treasuryLoans'
+import {
   DESIGNATION_CHANGE_CREDIT_COST,
   DESIGNATION_RETOOLING_CYCLES,
   WORLD_DESIGNATION_LABELS,
@@ -195,6 +208,8 @@ interface GameActions {
   cancelGreatWork: (planetId: string) => void
   exportMandateSave: () => void
   importMandateSave: (rawJson: string) => boolean
+  takeTreasuryLoan: (principal: TreasuryLoanPrincipal) => void
+  repayTreasuryLoanEarly: () => void
 }
 
 interface SessionUIState {
@@ -916,39 +931,60 @@ export const useGameStore = create<GameStore>()(
         if (battleStore.battle?.active || battleStore.orbital?.active) return
 
         const mods = getTechModifiers(state.research.researched)
+        const imperialEdict = state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT
         const { net: netProduction } = calculateResourceCycleDeltas(
           state.planets,
           mods,
           state.titheRate,
-          state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
-          state.resources
+          imperialEdict,
+          state.resources,
+          null
         )
         const foundryInputRatio = computeFoundryInputRatio(
           state.planets,
           mods,
           state.titheRate,
-          state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
+          imperialEdict,
           state.resources
         )
         const foundryInputShortage = foundryInputRatio < 1
+        let tickEvents = [...state.events]
+
+        let creditsAfterPlanetCycle = state.resources.credits + netProduction.credits
+        let treasuryLoan = state.treasuryLoan ?? null
+        let treasuryLoanLockoutCycles = state.treasuryLoanLockoutCycles ?? 0
+        let treasuryDefaultContentmentCycles = state.treasuryDefaultContentmentCycles ?? 0
+        let loanLedgerCreditDrain = 0
+
+        if (treasuryLoan) {
+          const loanResult = processLoanCyclePayment(treasuryLoan, creditsAfterPlanetCycle)
+          creditsAfterPlanetCycle = loanResult.creditsAfter
+          loanLedgerCreditDrain = loanResult.ledgerCreditConsumption
+          treasuryLoan = loanResult.loan
+          if (loanResult.events.length > 0) {
+            tickEvents = [
+              ...loanResult.events.map((e) => createEvent(e.type, e.message)),
+              ...tickEvents,
+            ].slice(0, 50)
+          }
+          if (loanResult.defaulted) {
+            treasuryLoanLockoutCycles = LOAN_LOCKOUT_CYCLES
+            treasuryDefaultContentmentCycles = LOAN_DEFAULT_CONTENTMENT_CYCLES
+          }
+        }
 
         let resources = {
           minerals: Math.max(0, state.resources.minerals + netProduction.minerals),
           energy: Math.max(0, state.resources.energy + netProduction.energy),
           food: Math.max(0, state.resources.food + netProduction.food),
-          credits: Math.max(0, state.resources.credits + netProduction.credits),
+          credits: Math.max(0, creditsAfterPlanetCycle),
           alloys: Math.max(0, state.resources.alloys + netProduction.alloys),
         }
 
         const breadAndCircusesActive =
-          (state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT) === 'bread-and-circuses' &&
-          breadAndCircusesAffordable(resources.credits)
+          imperialEdict === 'bread-and-circuses' && breadAndCircusesAffordable(resources.credits)
 
-        let tickEvents = [...state.events]
-        if (
-          (state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT) === 'bread-and-circuses' &&
-          !breadAndCircusesActive
-        ) {
+        if (imperialEdict === 'bread-and-circuses' && !breadAndCircusesActive) {
           tickEvents = [
             createEvent('warning', breadAndCircusesSkippedMessage()),
             ...tickEvents,
@@ -978,11 +1014,12 @@ export const useGameStore = create<GameStore>()(
         const contentmentCtx = {
           planets: state.planets,
           empireNetFood: netProduction.food,
-          empireNetCredits: netProduction.credits,
+          empireNetCredits: netProduction.credits - loanLedgerCreditDrain,
           mods,
           titheRate: state.titheRate,
-          imperialEdict: state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
+          imperialEdict,
           breadAndCircusesActive,
+          treasuryDefaultContentmentCycles,
         }
         const planets = state.planets.map((p) => {
           if (p.owner !== 'player') return p
@@ -1168,6 +1205,8 @@ export const useGameStore = create<GameStore>()(
 
         const tradePriceIndices = driftTradePriceIndices(state.tradePriceIndices)
         const edictCooldownCycles = Math.max(0, (state.edictCooldownCycles ?? 0) - 1)
+        treasuryLoanLockoutCycles = Math.max(0, treasuryLoanLockoutCycles - 1)
+        treasuryDefaultContentmentCycles = Math.max(0, treasuryDefaultContentmentCycles - 1)
 
         set(
           chroniclePatch(state, {
@@ -1179,6 +1218,9 @@ export const useGameStore = create<GameStore>()(
             tradePriceIndices,
             edictCooldownCycles,
             foundryInputShortage,
+            treasuryLoan,
+            treasuryLoanLockoutCycles,
+            treasuryDefaultContentmentCycles,
           })
         )
       },
@@ -1234,6 +1276,55 @@ export const useGameStore = create<GameStore>()(
           resources,
           events: [
             createEvent('success', edictEnactedMessage(EDICT_LABELS[edict], cost)),
+            ...state.events.slice(0, 49),
+          ],
+        })
+      },
+
+      takeTreasuryLoan: (principal) => {
+        const state = get()
+        if (!isTreasuryLoanPrincipal(principal)) return
+        if (!canTakeTreasuryLoan(state.treasuryLoan, state.treasuryLoanLockoutCycles)) return
+        const offer = computeLoanOffer(principal)
+        const loan = createActiveLoan(offer)
+        set({
+          treasuryLoan: loan,
+          resources: {
+            ...state.resources,
+            credits: state.resources.credits + principal,
+          },
+          events: [
+            createEvent('success', takeLoanSuccessMessage(principal)),
+            ...state.events.slice(0, 49),
+          ],
+        })
+      },
+
+      repayTreasuryLoanEarly: () => {
+        const state = get()
+        const loan = state.treasuryLoan
+        if (!loan) return
+        const balance = loan.remainingBalance
+        if (state.resources.credits < balance) {
+          set({
+            events: [
+              createEvent('warning', earlyRepayBlockedMessage(balance)),
+              ...state.events.slice(0, 49),
+            ],
+          })
+          return
+        }
+        set({
+          treasuryLoan: null,
+          resources: subtractResources(state.resources, {
+            minerals: 0,
+            energy: 0,
+            food: 0,
+            credits: balance,
+            alloys: 0,
+          }),
+          events: [
+            createEvent('success', earlyRepaySuccessMessage(balance)),
             ...state.events.slice(0, 49),
           ],
         })
@@ -1397,6 +1488,7 @@ export function useProductionRates() {
   const titheRate = useGameStore((s) => s.titheRate)
   const imperialEdict = useGameStore((s) => s.imperialEdict)
   const resources = useGameStore((s) => s.resources)
+  const treasuryLoan = useGameStore((s) => s.treasuryLoan)
   return useMemo(() => {
     const mods = getTechModifiers(researched)
     return calculateResourceCycleDeltas(
@@ -1404,9 +1496,10 @@ export function useProductionRates() {
       mods,
       titheRate,
       imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
-      resources
+      resources,
+      treasuryLoan
     ).net
-  }, [planets, researched, titheRate, imperialEdict, resources])
+  }, [planets, researched, titheRate, imperialEdict, resources, treasuryLoan])
 }
 
 export function useFoundryInputRatio() {
