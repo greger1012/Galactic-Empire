@@ -39,6 +39,13 @@ describe('fleet veterancy ranks', () => {
     expect(applyFleetVeterancyDamage(100, 'taken', 10)).toBe(90)
   })
 
+  it('never floors positive chip damage to zero for Veteran and Elite taken mults', () => {
+    expect(applyFleetVeterancyDamage(1, 'taken', 6)).toBe(1)
+    expect(applyFleetVeterancyDamage(1, 'taken', 10)).toBe(1)
+    expect(applyFleetVeterancyDamage(1, 'dealt', 6)).toBe(1)
+    expect(applyFleetVeterancyDamage(1, 'dealt', 10)).toBe(1)
+  })
+
   it('keeps Green + Balanced damage identical to legacy combat math', () => {
     const samples = [0, 0.25, 3.7, 14, 100]
     for (const sample of samples) {

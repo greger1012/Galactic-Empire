@@ -155,7 +155,7 @@ export function applyFleetVeterancyDamage(
   const mult = role === 'dealt' ? info.damageDealtMult : info.damageTakenMult
   if (mult === 1) return baseDamage
   if (baseDamage <= 0) return baseDamage
-  return Math.floor(baseDamage * mult + 1e-9)
+  return Math.max(1, Math.floor(baseDamage * mult + 1e-9))
 }
 
 export interface FleetVeterancyPatch {
