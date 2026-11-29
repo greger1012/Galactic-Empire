@@ -113,6 +113,8 @@ describe('mandate save export/import', () => {
         designationRetooling: 1,
         greatWorkId: 'hydroponic-arcology',
         greatWorkCyclesRemaining: 3,
+        insurrection: 0,
+        garrison: 0,
         systemId: FOUNDING_SYSTEM_ID,
       }
     )
@@ -123,6 +125,8 @@ describe('mandate save export/import', () => {
       worldDesignation: 'trade',
       greatWorkId: 'orbital-foundry',
       occupationUnrest: 2,
+      insurrection: 64,
+      garrison: 2,
       systemId: FOUNDING_SYSTEM_ID,
     })
 
@@ -202,6 +206,10 @@ describe('mandate save export/import', () => {
     expect(restored?.designationRetooling).toBeUndefined()
     expect(restored?.greatWorkId).toBeUndefined()
     expect(restored?.greatWorkCyclesRemaining).toBeUndefined()
+    expect(restored?.insurrection).toBe(0)
+    expect(restored?.garrison).toBe(0)
+    const rival = merged.planets.find((p) => p.id === 'legacy-rival')
+    expect(rival?.insurrection).toBeUndefined()
   })
 })
 
