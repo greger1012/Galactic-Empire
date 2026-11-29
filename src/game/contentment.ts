@@ -7,6 +7,7 @@ import {
   type TitheRate,
   titheContentmentFactor,
 } from './tithe'
+import { designationContentmentFactor, designationPopulationCapMult } from './worldDesignation'
 
 export const DEFAULT_CONTENTMENT = 60
 export const INITIAL_HOME_CONTENTMENT = 68
@@ -101,7 +102,10 @@ export function getContentmentFactors(
     factors.push({ id: 'credits-surplus', label: 'Trade surplus', delta: CREDIT_SURPLUS_BONUS })
   }
 
-  const maxPop = Math.max(1, Math.floor(planet.maxPopulation * ctx.mods.populationCapMult))
+  const maxPop = Math.max(
+    1,
+    Math.floor(planet.maxPopulation * ctx.mods.populationCapMult * designationPopulationCapMult(planet))
+  )
   const popRatio = planet.population / maxPop
   if (popRatio > OVERCROWD_START_RATIO) {
     const overcrowd =
@@ -134,6 +138,11 @@ export function getContentmentFactors(
   const titheFactor = titheContentmentFactor(ctx.titheRate ?? DEFAULT_TITHE_RATE)
   if (titheFactor) {
     factors.push(titheFactor)
+  }
+
+  const designationFactor = designationContentmentFactor(planet)
+  if (designationFactor) {
+    factors.push(designationFactor)
   }
 
   return factors

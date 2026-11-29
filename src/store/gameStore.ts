@@ -68,6 +68,14 @@ import { canAdvanceMandateCycle } from '../game/mandateClock'
 import { type FleetBattleDoctrine } from '../game/doctrine'
 import { type TitheRate } from '../game/tithe'
 import {
+  DESIGNATION_CHANGE_CREDIT_COST,
+  DESIGNATION_RETOOLING_CYCLES,
+  WORLD_DESIGNATION_LABELS,
+  designationChangeMessage,
+  resolvePlanetDesignation,
+  type WorldDesignationId,
+} from '../game/worldDesignation'
+import {
   driftTradePriceIndices,
   executeTradeBuy,
   executeTradeSell,
@@ -114,6 +122,7 @@ interface GameActions {
   cancelOrbitalApproach: () => void
   cancelOrbitalApproachAfterAnnihilation: (planetName: string) => void
   stabilizeOccupation: (planetId: string) => void
+  setPlanetDesignation: (planetId: string, designation: WorldDesignationId) => void
   exportMandateSave: () => void
   importMandateSave: (rawJson: string) => boolean
 }
@@ -465,6 +474,54 @@ export const useGameStore = create<GameStore>()(
         set(chroniclePatch(state, { planets, resources, events }))
       },
 
+      setPlanetDesignation: (planetId, designation) => {
+        const state = get()
+        const planet = state.planets.find((p) => p.id === planetId)
+        if (!planet || planet.owner !== 'player') return
+
+        const current = resolvePlanetDesignation(planet)
+        if (current === designation) return
+
+        if (state.resources.credits < DESIGNATION_CHANGE_CREDIT_COST) {
+          set({
+            events: [
+              createEvent(
+                'warning',
+                `Insufficient sovereign marks to retool ${planet.name} as ${WORLD_DESIGNATION_LABELS[designation]} (need ⚜️${DESIGNATION_CHANGE_CREDIT_COST}).`
+              ),
+              ...state.events.slice(0, 49),
+            ],
+          })
+          return
+        }
+
+        const planets = state.planets.map((p) =>
+          p.id === planetId
+            ? {
+                ...p,
+                worldDesignation: designation,
+                designationRetooling: DESIGNATION_RETOOLING_CYCLES,
+              }
+            : p
+        )
+        const resources = {
+          ...state.resources,
+          credits: state.resources.credits - DESIGNATION_CHANGE_CREDIT_COST,
+        }
+        const events = [
+          createEvent(
+            'info',
+            designationChangeMessage(
+              planet.name,
+              WORLD_DESIGNATION_LABELS[designation],
+              DESIGNATION_RETOOLING_CYCLES
+            )
+          ),
+          ...state.events.slice(0, 49),
+        ]
+        set(chroniclePatch(state, { planets, resources, events }))
+      },
+
       completeBattle: (planetId, survivalRatio) => {
         const state = get()
         const target = state.planets.find((p) => p.id === planetId)
@@ -665,6 +722,7 @@ export const useGameStore = create<GameStore>()(
           const growthMod = getPopulationGrowthModifier(p, netProduction.food >= 0)
           let population = p.population
           let occupationUnrest = p.occupationUnrest
+          let designationRetooling = p.designationRetooling
 
           if (occupationUnrest != null && occupationUnrest > 0) {
             const before = occupationUnrest
@@ -672,6 +730,10 @@ export const useGameStore = create<GameStore>()(
             if (before > 0 && occupationUnrest === 0) {
               pacifiedThisCycle.push(p.name)
             }
+          }
+
+          if (designationRetooling != null && designationRetooling > 0) {
+            designationRetooling = designationRetooling - 1
           }
 
           if (growthMod > 0 && p.population < maxPop) {
@@ -688,6 +750,12 @@ export const useGameStore = create<GameStore>()(
             population,
             ...(occupationUnrest != null && occupationUnrest !== p.occupationUnrest
               ? { occupationUnrest: Math.max(0, occupationUnrest) }
+              : {}),
+            ...(designationRetooling != null && designationRetooling !== p.designationRetooling
+              ? {
+                  designationRetooling:
+                    designationRetooling > 0 ? designationRetooling : undefined,
+                }
               : {}),
           }
           const contentmentPatch = tickPlanetContentment(workingPlanet, {

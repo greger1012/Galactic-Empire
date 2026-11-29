@@ -5,6 +5,11 @@ import {
 } from './constants'
 import { contentmentProductionMult } from './contentment'
 import { occupationProductionMult } from './conquestReprisal'
+import {
+  designationPopulationCapMult,
+  designationResourceMult,
+  designationRetoolingMult,
+} from './worldDesignation'
 import { getTechModifiers, type TechModifiers } from './research'
 import { isAffordable } from './affordability'
 import { DEFAULT_TITHE_RATE, type TitheRate, titheCreditMultiplier } from './tithe'
@@ -96,7 +101,10 @@ export function calculateProduction(
   for (const planet of planets) {
     if (planet.owner !== 'player') continue
     const typeInfo = PLANET_TYPE_INFO[planet.type]
-    const outputMult = occupationProductionMult(planet) * contentmentProductionMult(planet)
+    const outputMult =
+      occupationProductionMult(planet) *
+      contentmentProductionMult(planet) *
+      designationRetoolingMult(planet)
 
     for (const building of planet.buildings) {
       const info = BUILDING_INFO[building.type]
@@ -108,13 +116,15 @@ export function calculateProduction(
           if (resource === 'energy') amount *= typeInfo.energyBonus
           if (resource === 'food') amount *= typeInfo.foodBonus
           if (resource === 'credits') amount *= typeInfo.creditBonus
+          amount *= designationResourceMult(planet, resource)
           rates[resource] += amount * outputMult
         }
       }
     }
 
     if (typeInfo.strategicBonus > 0) {
-      rates.credits += (typeInfo.strategicBonus / 5) * outputMult
+      const creditBonus = designationResourceMult(planet, 'credits')
+      rates.credits += (typeInfo.strategicBonus / 5) * outputMult * creditBonus
     }
   }
 
@@ -246,7 +256,9 @@ export function getEffectiveMaxPopulation(
   planet: Planet,
   mods: TechModifiers = NO_TECH
 ): number {
-  return Math.floor(planet.maxPopulation * mods.populationCapMult)
+  return Math.floor(
+    planet.maxPopulation * mods.populationCapMult * designationPopulationCapMult(planet)
+  )
 }
 
 export function getMinimumPopulation(planet: Planet): number {
