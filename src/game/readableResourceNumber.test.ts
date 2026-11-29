@@ -36,10 +36,11 @@ describe('formatReadableResourceNumber', () => {
 })
 
 describe('formatReadableResourceDelta', () => {
-  it('keeps sign and compact magnitude', () => {
+  it('rounds like the legacy HUD and applies readable formatting', () => {
     expect(formatReadableResourceDelta(0)).toBe('0')
     expect(formatReadableResourceDelta(12.4)).toBe('+12')
-    expect(formatReadableResourceDelta(-3.2)).toBe('-4')
+    expect(formatReadableResourceDelta(-3.2)).toBe('-3')
+    expect(formatReadableResourceDelta(-0.4)).toBe('0')
     expect(formatReadableResourceDelta(12_500)).toBe('+12.5k')
     expect(formatReadableResourceDelta(-1_000_000)).toBe('-1M')
   })

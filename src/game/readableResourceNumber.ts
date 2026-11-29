@@ -49,15 +49,15 @@ export function formatReadableResourceNumber(value: number): string {
   return sign + formatReadableMagnitude(Math.abs(floored))
 }
 
-/** Signed per-cycle delta for the resource bar; keeps +/- prefix. */
+/** Signed per-cycle delta for the resource bar; keeps +/- prefix (rounded like legacy HUD). */
 export function formatReadableResourceDelta(net: number): string {
   if (!Number.isFinite(net)) {
     return '0'
   }
-  const floored = Math.floor(net)
-  if (floored === 0) {
+  const rounded = Math.round(net)
+  if (rounded === 0) {
     return '0'
   }
-  const magnitude = formatReadableMagnitude(Math.abs(floored))
-  return floored > 0 ? `+${magnitude}` : `-${magnitude}`
+  const magnitude = formatReadableMagnitude(Math.abs(rounded))
+  return rounded > 0 ? `+${magnitude}` : `-${magnitude}`
 }
