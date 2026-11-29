@@ -158,6 +158,23 @@ test('resource bar tooltip shows detail on hover and focus', async ({ page }) =>
   await expect(tooltip).toHaveCount(0)
 })
 
+test('export save updates last-saved indicator', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => localStorage.removeItem('galactic-empire-save-v2'))
+  await page.reload()
+  const bar = page.locator('.resource-bar')
+  await expect(bar).toBeVisible({ timeout: 15_000 })
+  const tutorial = page.locator('.tutorial-overlay')
+  if (await tutorial.isVisible()) {
+    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await expect(tutorial).toBeHidden()
+  }
+  const indicator = page.getByTestId('last-saved-indicator')
+  await expect(indicator).toContainText(/Saved just now/i)
+  await bar.getByRole('button', { name: 'Export save' }).click()
+  await expect(indicator).toContainText(/Saved just now/i)
+})
+
 test('shows warden tutorial on a fresh mandate', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.removeItem('galactic-empire-save-v2'))

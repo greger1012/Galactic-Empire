@@ -31,6 +31,7 @@ import {
   importSuccessEvent,
   mergePersistedSave,
   parseMandateSaveJson,
+  type PersistedGameState,
 } from '../game/saveFile'
 import {
   PACIFICATION_STABILIZE_CYCLES,
@@ -101,7 +102,12 @@ interface GameActions {
   importMandateSave: (rawJson: string) => boolean
 }
 
-type GameStore = GameState & GameActions
+interface SessionUIState {
+  /** Updated on autosave (localStorage) and manual export this session; not persisted. */
+  lastSavedAtMs: number | null
+}
+
+type GameStore = GameState & GameActions & SessionUIState
 
 function chroniclePatch(state: GameState, partial: Partial<GameState>): Partial<GameState> {
   const merged = { ...state, ...partial } as GameState
@@ -155,9 +161,10 @@ function conquerPlanet(
 }
 
 export const useGameStore = create<GameStore>()(
-  persist(
+  persist<GameStore, [], [], PersistedGameState>(
     (set, get) => ({
       ...createInitialState(),
+      lastSavedAtMs: null,
 
       selectPlanet: (planetId) => {
         const planet = get().planets.find((p) => p.id === planetId)
@@ -713,7 +720,7 @@ export const useGameStore = create<GameStore>()(
         )
       },
 
-      resetGame: () => set(createInitialState()),
+      resetGame: () => set({ ...createInitialState(), lastSavedAtMs: null }),
 
       setEmpireName: (name) => set({ empireName: name }),
 
@@ -772,6 +779,7 @@ export const useGameStore = create<GameStore>()(
 
       exportMandateSave: () => {
         downloadMandateSave(buildMandateSaveFile(get()))
+        set({ lastSavedAtMs: Date.now() })
       },
 
       importMandateSave: (rawJson) => {
@@ -816,6 +824,17 @@ export const useGameStore = create<GameStore>()(
     }
   )
 )
+
+let previousPersistedSnapshot = extractPersistedState(useGameStore.getState())
+
+useGameStore.subscribe((state) => {
+  const nextSnapshot = extractPersistedState(state)
+  if (JSON.stringify(nextSnapshot) === JSON.stringify(previousPersistedSnapshot)) {
+    return
+  }
+  previousPersistedSnapshot = nextSnapshot
+  useGameStore.setState({ lastSavedAtMs: Date.now() })
+})
 
 export function useTechModifiers() {
   const researched = useGameStore((s) => s.research.researched)
