@@ -3,9 +3,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { BUILDING_INFO, ENEMY_FACTIONS, PLANET_TYPE_INFO, SHIP_INFO, getPlanetMaxPopulation } from '../game/constants'
 import {
-  calculateConsumption,
   calculatePlanetDefense,
-  calculateProduction,
+  calculateResourceCycleDeltas,
   canAfford,
   createEvent,
   getBuildingCost,
@@ -607,15 +606,7 @@ export const useGameStore = create<GameStore>()(
         if (battleStore.battle?.active || battleStore.orbital?.active) return
 
         const mods = getTechModifiers(state.research.researched)
-        const production = calculateProduction(state.planets, mods)
-        const consumption = calculateConsumption(state.planets)
-
-        const netProduction = {
-          minerals: production.minerals - consumption.minerals,
-          energy: production.energy - consumption.energy,
-          food: production.food - consumption.food,
-          credits: production.credits - consumption.credits,
-        }
+        const { net: netProduction } = calculateResourceCycleDeltas(state.planets, mods)
 
         const resources = {
           minerals: Math.max(0, state.resources.minerals + netProduction.minerals),
@@ -826,14 +817,7 @@ export function useProductionRates() {
   const researched = useGameStore((s) => s.research.researched)
   return useMemo(() => {
     const mods = getTechModifiers(researched)
-    const production = calculateProduction(planets, mods)
-    const consumption = calculateConsumption(planets)
-    return {
-      minerals: production.minerals - consumption.minerals,
-      energy: production.energy - consumption.energy,
-      food: production.food - consumption.food,
-      credits: production.credits - consumption.credits,
-    }
+    return calculateResourceCycleDeltas(planets, mods).net
   }, [planets, researched])
 }
 
