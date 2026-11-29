@@ -7,6 +7,7 @@ import {
   extractPersistedState,
   mergePersistedSave,
   parseMandateSaveJson,
+  validateSave,
 } from './saveFile'
 
 describe('mandate save export/import', () => {
@@ -46,5 +47,54 @@ describe('mandate save export/import', () => {
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.error).toMatch(/JSON/i)
+  })
+})
+
+describe('validateSave', () => {
+  it('accepts a valid exported save envelope', () => {
+    const file = buildMandateSaveFile(createInitialState())
+    const result = validateSave(file)
+    expect(result.ok).toBe(true)
+  })
+
+  it('rejects non-object roots', () => {
+    expect(validateSave(null).ok).toBe(false)
+    expect(validateSave('nope').ok).toBe(false)
+    expect(validateSave([]).ok).toBe(false)
+  })
+
+  it('rejects wrong resource types', () => {
+    const file = buildMandateSaveFile(createInitialState())
+    const broken = {
+      ...file,
+      state: {
+        ...file.state,
+        resources: { minerals: 'lots', energy: 1, food: 1, credits: 1 },
+      },
+    }
+    const result = validateSave(broken)
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toMatch(/resource/i)
+  })
+
+  it('rejects missing required state fields', () => {
+    const result = validateSave({
+      format: SAVE_FILE_FORMAT,
+      version: SAVE_FILE_VERSION,
+      exportedAt: new Date().toISOString(),
+      state: { tickCount: 1 },
+    })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toMatch(/empire name|missing|invalid/i)
+  })
+
+  it('rejects unsupported save versions', () => {
+    const file = buildMandateSaveFile(createInitialState())
+    const result = validateSave({ ...file, version: 99 })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toMatch(/unsupported save version/i)
   })
 })

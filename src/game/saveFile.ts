@@ -8,7 +8,7 @@ import {
   migratePlanetsWithSystemId,
   migrateStarSystemsForSave,
 } from './starSystems'
-import type { GameState } from './types'
+import type { Fleet, GameState, Resources } from './types'
 
 export const SAVE_FILE_FORMAT = 'galactic-empire-save'
 export const SAVE_FILE_VERSION = 2
@@ -45,9 +45,158 @@ export interface MandateSaveFile {
   state: PersistedGameState
 }
 
+export type SaveValidationResult =
+  | { ok: true; file: MandateSaveFile }
+  | { ok: false; error: string }
+
 const DEFAULT_RESEARCH: GameState['research'] = { researched: [], current: null, progress: 0 }
 const DEFAULT_MANDATE = DEFAULT_MANDATE_GUIDE
 const DEFAULT_CHRONICLE = DEFAULT_CHRONICLE_STATE
+
+const RESOURCE_KEYS = ['minerals', 'energy', 'food', 'credits'] as const satisfies readonly (keyof Resources)[]
+const FLEET_KEYS = ['scout', 'frigate', 'destroyer', 'carrier'] as const satisfies readonly (keyof Fleet)[]
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value != null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function validateResources(value: unknown): value is Resources {
+  if (!isPlainObject(value)) return false
+  return RESOURCE_KEYS.every((key) => typeof value[key] === 'number' && Number.isFinite(value[key] as number))
+}
+
+function validateFleet(value: unknown): value is Fleet {
+  if (!isPlainObject(value)) return false
+  return FLEET_KEYS.every((key) => typeof value[key] === 'number' && Number.isFinite(value[key] as number))
+}
+
+function validateBuilding(value: unknown): boolean {
+  if (!isPlainObject(value)) return false
+  return typeof value.type === 'string' && typeof value.level === 'number' && Number.isFinite(value.level)
+}
+
+function validatePlanet(value: unknown): boolean {
+  if (!isPlainObject(value)) return false
+  if (typeof value.id !== 'string' || typeof value.name !== 'string') return false
+  if (typeof value.type !== 'string' || typeof value.owner !== 'string') return false
+  if (
+    typeof value.population !== 'number' ||
+    !Number.isFinite(value.population) ||
+    typeof value.maxPopulation !== 'number' ||
+    !Number.isFinite(value.maxPopulation)
+  ) {
+    return false
+  }
+  if (typeof value.defenseRating !== 'number' || !Number.isFinite(value.defenseRating)) return false
+  if (!Array.isArray(value.buildings) || !value.buildings.every(validateBuilding)) return false
+  return true
+}
+
+function validateOptionalBoolean(record: Record<string, unknown>, key: string): boolean {
+  return !(key in record) || typeof record[key] === 'boolean'
+}
+
+function validatePersistedState(value: unknown): { ok: true; state: PersistedGameState } | { ok: false; error: string } {
+  if (!isPlainObject(value)) {
+    return { ok: false, error: 'Save file is missing mandate state data.' }
+  }
+
+  if (typeof value.empireName !== 'string' || value.empireName.length === 0) {
+    return { ok: false, error: 'Save file is missing an empire name.' }
+  }
+  if (typeof value.tickCount !== 'number' || !Number.isFinite(value.tickCount)) {
+    return { ok: false, error: 'Save file has an invalid tick count.' }
+  }
+  if (typeof value.selectedPlanetId !== 'string') {
+    return { ok: false, error: 'Save file is missing a selected throne world.' }
+  }
+  if (!validateResources(value.resources)) {
+    return { ok: false, error: 'Save file has invalid resource totals.' }
+  }
+  if (!validateFleet(value.fleet)) {
+    return { ok: false, error: 'Save file has invalid fleet counts.' }
+  }
+  if (!Array.isArray(value.planets) || value.planets.length === 0 || !value.planets.every(validatePlanet)) {
+    return { ok: false, error: 'Save file has invalid world data.' }
+  }
+  if (value.events !== undefined && !Array.isArray(value.events)) {
+    return { ok: false, error: 'Save file has invalid chronicle entries.' }
+  }
+  if (value.research !== undefined && !isPlainObject(value.research)) {
+    return { ok: false, error: 'Save file has invalid research data.' }
+  }
+  if (!validateOptionalBoolean(value, 'gameWon') || !validateOptionalBoolean(value, 'gameOver')) {
+    return { ok: false, error: 'Save file has invalid mandate status flags.' }
+  }
+  if (!validateOptionalBoolean(value, 'victoryBannerDismissed')) {
+    return { ok: false, error: 'Save file has invalid victory banner state.' }
+  }
+
+  return { ok: true, state: value as PersistedGameState }
+}
+
+export function validateSave(raw: unknown): SaveValidationResult {
+  if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: 'Save file is empty or malformed.' }
+  }
+
+  const record = raw as Record<string, unknown>
+
+  if ('format' in record) {
+    if (record.format !== SAVE_FILE_FORMAT) {
+      return { ok: false, error: 'This file is not a Galactic Empire mandate save.' }
+    }
+    if (typeof record.version !== 'number' || record.version !== SAVE_FILE_VERSION) {
+      return {
+        ok: false,
+        error: `Unsupported save version (expected ${SAVE_FILE_VERSION}).`,
+      }
+    }
+
+    const stateResult = validatePersistedState(record.state)
+    if (!stateResult.ok) return stateResult
+
+    return {
+      ok: true,
+      file: {
+        format: SAVE_FILE_FORMAT,
+        version: SAVE_FILE_VERSION,
+        exportedAt: typeof record.exportedAt === 'string' ? record.exportedAt : '',
+        state: stateResult.state,
+      },
+    }
+  }
+
+  const bareState = validatePersistedState(raw)
+  if (bareState.ok) {
+    return {
+      ok: true,
+      file: {
+        format: SAVE_FILE_FORMAT,
+        version: SAVE_FILE_VERSION,
+        exportedAt: '',
+        state: bareState.state,
+      },
+    }
+  }
+
+  if ('state' in record) {
+    const wrapped = validatePersistedState(record.state)
+    if (wrapped.ok) {
+      return {
+        ok: true,
+        file: {
+          format: SAVE_FILE_FORMAT,
+          version: SAVE_FILE_VERSION,
+          exportedAt: typeof record.exportedAt === 'string' ? record.exportedAt : '',
+          state: wrapped.state,
+        },
+      }
+    }
+  }
+
+  return { ok: false, error: 'Unrecognized save file layout.' }
+}
 
 export function extractPersistedState(state: GameState) {
   return {
@@ -125,12 +274,6 @@ export function mergePersistedSave(
   }
 }
 
-function isStateShape(data: unknown): data is Partial<GameState> {
-  if (!data || typeof data !== 'object') return false
-  const record = data as Record<string, unknown>
-  return Array.isArray(record.planets) && record.resources != null && record.fleet != null
-}
-
 export function buildMandateSaveFile(state: GameState): MandateSaveFile {
   return {
     format: SAVE_FILE_FORMAT,
@@ -150,52 +293,7 @@ export function parseMandateSaveJson(
     return { ok: false, error: 'File is not valid JSON.' }
   }
 
-  if (!parsed || typeof parsed !== 'object') {
-    return { ok: false, error: 'Save file is empty or malformed.' }
-  }
-
-  const record = parsed as Record<string, unknown>
-
-  if (record.format === SAVE_FILE_FORMAT && record.version === SAVE_FILE_VERSION) {
-    if (!isStateShape(record.state)) {
-      return { ok: false, error: 'Save file is missing mandate state data.' }
-    }
-    return {
-      ok: true,
-      file: {
-        format: SAVE_FILE_FORMAT,
-        version: SAVE_FILE_VERSION,
-        exportedAt: typeof record.exportedAt === 'string' ? record.exportedAt : '',
-        state: record.state as PersistedGameState,
-      },
-    }
-  }
-
-  if (isStateShape(parsed)) {
-    return {
-      ok: true,
-      file: {
-        format: SAVE_FILE_FORMAT,
-        version: SAVE_FILE_VERSION,
-        exportedAt: '',
-        state: parsed as PersistedGameState,
-      },
-    }
-  }
-
-  if (isStateShape(record.state)) {
-    return {
-      ok: true,
-      file: {
-        format: SAVE_FILE_FORMAT,
-        version: SAVE_FILE_VERSION,
-        exportedAt: '',
-        state: record.state as PersistedGameState,
-      },
-    }
-  }
-
-  return { ok: false, error: 'Unrecognized save file layout.' }
+  return validateSave(parsed)
 }
 
 export function mandateSaveFilename(empireName: string): string {

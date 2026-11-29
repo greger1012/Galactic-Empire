@@ -786,13 +786,23 @@ export const useGameStore = create<GameStore>()(
           return false
         }
 
-        useBattleStore.setState({ battle: null, orbital: null, isDragging: false })
-        const merged = mergePersistedSave(parsed.file.state, get())
-        set({
-          ...merged,
-          events: [importSuccessEvent(merged.empireName), ...merged.events].slice(0, 50),
-        })
-        return true
+        try {
+          useBattleStore.setState({ battle: null, orbital: null, isDragging: false })
+          const merged = mergePersistedSave(parsed.file.state, get())
+          set({
+            ...merged,
+            events: [importSuccessEvent(merged.empireName), ...merged.events].slice(0, 50),
+          })
+          return true
+        } catch {
+          set({
+            events: [
+              createEvent('warning', 'Import failed: Save file could not be applied.'),
+              ...get().events.slice(0, 49),
+            ],
+          })
+          return false
+        }
       },
     }),
     {

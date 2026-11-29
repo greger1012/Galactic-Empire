@@ -46,6 +46,30 @@ test('new mandate enter with cancel focused does not reset', async ({ page }) =>
   await expect(bar.locator('.empire-name')).toHaveText(empireName)
 })
 
+test('rejects garbage import and leaves mandate unchanged', async ({ page }) => {
+  await page.goto('/')
+  const bar = page.locator('.resource-bar')
+  await expect(bar).toBeVisible({ timeout: 15_000 })
+  const tutorial = page.locator('.tutorial-overlay')
+  if (await tutorial.isVisible()) {
+    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await expect(tutorial).toBeHidden()
+  }
+  const empireName = await bar.locator('.empire-name').innerText()
+  const saveInput = page.locator('.mandate-save-input')
+  await saveInput.setInputFiles({
+    name: 'garbage-mandate.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{ "format": "galactic-empire-save", "version": 99, "state": {} }'),
+  })
+  const dialog = page.locator('.confirm-dialog-layer')
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Import save' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(bar.locator('.empire-name')).toHaveText(empireName)
+  await expect(page.locator('.event-warning .event-message')).toContainText(/Import failed/i)
+})
+
 test('shows warden tutorial on a fresh mandate', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.removeItem('galactic-empire-save-v2'))
