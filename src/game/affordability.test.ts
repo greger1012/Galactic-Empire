@@ -45,6 +45,23 @@ describe('getResourceShortfalls', () => {
     )
   })
 
+  it('rounds missing up for fractional stockpiles (resource bar floors display)', () => {
+    const fractional: Resources = {
+      ...stock,
+      minerals: 960.4,
+    }
+    const shortfalls = getResourceShortfalls(fractional, {
+      minerals: 1000,
+      energy: 0,
+      food: 0,
+      credits: 0,
+    })
+    expect(shortfalls).toEqual([{ resource: 'minerals', missing: 40 }])
+    expect(formatShortfallHint(shortfalls)).toBe('Need 40 more Adamant')
+    expect(Math.floor(fractional.minerals)).toBe(960)
+    expect(1000 - Math.floor(fractional.minerals)).toBe(40)
+  })
+
   it('ignores zero or absent need on cost keys', () => {
     expect(
       getResourceShortfalls(stock, { minerals: 0, energy: 0, food: 0, credits: 0 })

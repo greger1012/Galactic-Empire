@@ -19,7 +19,7 @@ export function getResourceShortfalls(
     if (need <= 0) continue
     const have = current[resource] ?? 0
     if (have < need) {
-      shortfalls.push({ resource, missing: need - have })
+      shortfalls.push({ resource, missing: Math.ceil(need - have) })
     }
   }
   return shortfalls
