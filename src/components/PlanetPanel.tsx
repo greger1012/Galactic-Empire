@@ -5,6 +5,12 @@ import { LORE } from '../game/lore'
 import { getPlanetEpithet } from '../game/names'
 import { getMandateFocus } from '../game/mandateGuide'
 import { getSystemSummaryForPlanet } from '../game/galacticMandate'
+import {
+  OCCUPATION_PRODUCTION_MULT,
+  OCCUPATION_UNREST_CYCLES,
+  getPacificationProgressPercent,
+  getPacificationStabilizeCost,
+} from '../game/conquestReprisal'
 import type { BuildingType } from '../game/types'
 import { useGameStore, useProductionRates, useTechModifiers } from '../store/gameStore'
 import { EmpireNoosphereStrip } from './EmpireNoosphereStrip'
@@ -26,6 +32,7 @@ export function PlanetPanel() {
   )
   const resources = useGameStore((s) => s.resources)
   const upgradeBuilding = useGameStore((s) => s.upgradeBuilding)
+  const stabilizeOccupation = useGameStore((s) => s.stabilizeOccupation)
   const rates = useProductionRates()
   const mods = useTechModifiers()
   const mandateFocus = useGameStore((s) => getMandateFocus(s))
@@ -73,12 +80,38 @@ export function PlanetPanel() {
         </p>
       )}
 
-      {isPlayer && (planet.occupationUnrest ?? 0) > 0 && (
-        <p className="planet-occupation-unrest">
-          Mandate pacification: {planet.occupationUnrest} cycle
-          {planet.occupationUnrest === 1 ? '' : 's'} until full imperial output.
-        </p>
-      )}
+      {isPlayer && (planet.occupationUnrest ?? 0) > 0 && (() => {
+        const unrest = planet.occupationUnrest ?? 0
+        const progress = getPacificationProgressPercent(planet)
+        const stabilizeCost = getPacificationStabilizeCost(unrest)
+        const canStabilize = resources.credits >= stabilizeCost
+        return (
+          <div className="planet-pacification" data-tutorial-id="planet-pacification">
+            <div className="pacification-header">
+              <span>Mandate pacification</span>
+              <span className="pacification-cycles">
+                {unrest}/{OCCUPATION_UNREST_CYCLES} cycles · output at{' '}
+                {Math.round(OCCUPATION_PRODUCTION_MULT * 100)}%
+              </span>
+            </div>
+            <div className="pacification-bar track">
+              <div className="pacification-bar fill" style={{ width: `${progress}%` }} />
+            </div>
+            <p className="pacification-hint">
+              Full imperial yield returns when the bar completes. Stabilization edicts skip{' '}
+              {Math.min(2, unrest)} cycle{unrest === 1 ? '' : 's'}.
+            </p>
+            <button
+              type="button"
+              className="btn btn-ghost btn-compact pacification-stabilize"
+              disabled={!canStabilize}
+              onClick={() => stabilizeOccupation(planet.id)}
+            >
+              Rush stabilizers (⚜️{stabilizeCost})
+            </button>
+          </div>
+        )
+      })()}
 
       <p className="planet-description">{typeInfo.description}</p>
 

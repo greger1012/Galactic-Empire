@@ -25,7 +25,14 @@ import { DEFAULT_CHRONICLE_STATE, syncChronicleMandates } from '../game/chronicl
 import { syncFrontierChronicles } from '../game/frontierChronicles'
 import { mergeFrontierState, spawnNextFrontierWave } from '../game/frontierGeneration'
 import { DEFAULT_MANDATE_GUIDE } from '../game/mandateGuide'
-import { applyConquestReprisal, OCCUPATION_UNREST_CYCLES } from '../game/conquestReprisal'
+import {
+  PACIFICATION_STABILIZE_CYCLES,
+  applyConquestReprisal,
+  getPacificationStabilizeCost,
+  OCCUPATION_UNREST_CYCLES,
+  pacificationCompleteMessage,
+  pacificationStabilizeMessage,
+} from '../game/conquestReprisal'
 import {
   getEffectiveAegis,
   getSystemGarrisonBonus,
@@ -84,6 +91,7 @@ interface GameActions {
   ) => void
   cancelOrbitalApproach: () => void
   cancelOrbitalApproachAfterAnnihilation: (planetName: string) => void
+  stabilizeOccupation: (planetId: string) => void
 }
 
 type GameStore = GameState & GameActions
@@ -376,6 +384,57 @@ export const useGameStore = create<GameStore>()(
         })
       },
 
+      stabilizeOccupation: (planetId) => {
+        const state = get()
+        const planet = state.planets.find((p) => p.id === planetId)
+        if (!planet || planet.owner !== 'player') return
+
+        const unrest = planet.occupationUnrest ?? 0
+        if (unrest <= 0) return
+
+        const cost = getPacificationStabilizeCost(unrest)
+        if (state.resources.credits < cost) {
+          set({
+            events: [
+              createEvent(
+                'warning',
+                `Insufficient sovereign marks to rush stabilizers on ${planet.name} (need ⚜️${cost}).`
+              ),
+              ...state.events.slice(0, 49),
+            ],
+          })
+          return
+        }
+
+        const nextUnrest = Math.max(0, unrest - PACIFICATION_STABILIZE_CYCLES)
+        const planets = state.planets.map((p) =>
+          p.id === planetId
+            ? {
+                ...p,
+                occupationUnrest: nextUnrest > 0 ? nextUnrest : undefined,
+              }
+            : p
+        )
+
+        const resources = {
+          ...state.resources,
+          credits: state.resources.credits - cost,
+        }
+
+        const events = [
+          createEvent(
+            nextUnrest === 0 ? 'success' : 'info',
+            pacificationStabilizeMessage(planet.name, nextUnrest)
+          ),
+          ...(nextUnrest === 0
+            ? [createEvent('success', pacificationCompleteMessage(planet.name))]
+            : []),
+          ...state.events.slice(0, 49),
+        ]
+
+        set(chroniclePatch(state, { planets, resources, events }))
+      },
+
       completeBattle: (planetId, survivalRatio) => {
         const state = get()
         const target = state.planets.find((p) => p.id === planetId)
@@ -458,6 +517,10 @@ export const useGameStore = create<GameStore>()(
             bossDefeated
               ? `Apex shattered. ${target.name} falls — the void frontier staggers.`
               : `Mandate secured. ${target.name} now acknowledges Throne law.`
+          ),
+          createEvent(
+            'info',
+            `Pacification edicts on ${target.name}: ${OCCUPATION_UNREST_CYCLES} mandate cycles at ${Math.round(0.68 * 100)}% output unless stabilizers are rushed.`
           ),
           ...spawnEvents,
           ...state.events.slice(0, 49),
@@ -557,6 +620,7 @@ export const useGameStore = create<GameStore>()(
           credits: Math.max(0, state.resources.credits + netProduction.credits),
         }
 
+        const pacifiedThisCycle: string[] = []
         const planets = state.planets.map((p) => {
           if (p.owner !== 'player') return p
 
@@ -567,7 +631,11 @@ export const useGameStore = create<GameStore>()(
           let occupationUnrest = p.occupationUnrest
 
           if (occupationUnrest != null && occupationUnrest > 0) {
+            const before = occupationUnrest
             occupationUnrest = occupationUnrest - 1
+            if (before > 0 && occupationUnrest === 0) {
+              pacifiedThisCycle.push(p.name)
+            }
           }
 
           if (growthMod > 0 && p.population < maxPop) {
@@ -592,6 +660,13 @@ export const useGameStore = create<GameStore>()(
         let tickResources = resources
         let research = state.research
         let events = state.events
+
+        if (pacifiedThisCycle.length > 0) {
+          const pacifiedEvents = pacifiedThisCycle.map((name) =>
+            createEvent('success', pacificationCompleteMessage(name))
+          )
+          events = [...pacifiedEvents, ...events].slice(0, 50)
+        }
 
         const pulse = runFactionPulse(
           state.tickCount + 1,

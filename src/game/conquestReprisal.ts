@@ -80,3 +80,32 @@ export function occupationProductionMult(planet: Planet): number {
   const unrest = planet.occupationUnrest ?? 0
   return unrest > 0 ? OCCUPATION_PRODUCTION_MULT : 1
 }
+
+/** Credits spent on a stabilization edict; trims unrest by PACIFICATION_STABILIZE_CYCLES. */
+export const PACIFICATION_STABILIZE_CYCLES = 2
+const STABILIZE_CREDITS_BASE = 18
+const STABILIZE_CREDITS_PER_CYCLE = 10
+
+export function getPacificationStabilizeCost(remainingCycles: number): number {
+  return STABILIZE_CREDITS_BASE + remainingCycles * STABILIZE_CREDITS_PER_CYCLE
+}
+
+export function getPacificationProgressPercent(planet: Planet): number {
+  const unrest = planet.occupationUnrest ?? 0
+  if (unrest <= 0) return 100
+  const elapsed = OCCUPATION_UNREST_CYCLES - unrest
+  return Math.min(100, Math.max(0, Math.round((elapsed / OCCUPATION_UNREST_CYCLES) * 100)))
+}
+
+export function pacificationCompleteMessage(planetName: string): string {
+  return `${planetName} acknowledges Throne law in full — imperial production restored.`
+}
+
+export function pacificationStabilizeMessage(planetName: string, cyclesRemaining: number): string {
+  if (cyclesRemaining <= 0) {
+    return `Stabilization edicts complete pacification on ${planetName}.`
+  }
+  return `Sovereign marks rush stabilizers on ${planetName} — ${cyclesRemaining} mandate cycle${
+    cyclesRemaining === 1 ? '' : 's'
+  } of unrest remain.`
+}

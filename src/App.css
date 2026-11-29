@@ -1836,13 +1836,53 @@
   text-align: center;
 }
 
-.planet-occupation-unrest {
-  font-size: 0.82rem;
-  color: var(--accent-gold);
-  background: rgba(201, 162, 39, 0.08);
+.planet-pacification {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 6px;
   border-left: 3px solid var(--accent-gold);
-  padding: 0.45rem 0.65rem;
-  margin: 0.5rem 0;
+  background: rgba(201, 162, 39, 0.08);
+  font-size: 0.82rem;
+}
+
+.pacification-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+  color: var(--accent-gold);
+}
+
+.pacification-cycles {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.pacification-bar.track {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 0.45rem;
+}
+
+.pacification-bar.fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-gold), #e8d48a);
+  transition: width 0.25s ease;
+}
+
+.pacification-hint {
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.pacification-stabilize {
+  width: 100%;
 }
 
 .conquest-dossier {
