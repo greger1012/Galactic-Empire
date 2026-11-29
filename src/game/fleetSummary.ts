@@ -1,0 +1,59 @@
+import { SHIP_INFO } from './constants'
+import { getFleetPower, getTotalShips } from './engine'
+import { formatReadableResourceNumber } from './readableResourceNumber'
+import type { TechModifiers } from './research'
+import type { Fleet, ShipType } from './types'
+
+export interface FleetShipTypeCount {
+  shipType: ShipType
+  name: string
+  count: number
+  label: string
+}
+
+export interface FleetSummary {
+  isEmpty: boolean
+  totalShips: number
+  totalPower: number
+  totalPowerFormatted: string
+  shipTypeCounts: FleetShipTypeCount[]
+  breakdownText: string
+}
+
+export function formatShipTypeCountLabel(name: string, count: number): string {
+  if (count === 1) {
+    return `1 ${name}`
+  }
+  const plural = name.endsWith('s') ? `${name}es` : `${name}s`
+  return `${count} ${plural}`
+}
+
+export function getFleetSummary(fleet: Fleet, mods: TechModifiers): FleetSummary {
+  const totalShips = getTotalShips(fleet)
+  const totalPower = getFleetPower(fleet, mods)
+  const isEmpty = totalShips === 0
+
+  const shipTypeCounts: FleetShipTypeCount[] = []
+  for (const shipType of Object.keys(SHIP_INFO) as ShipType[]) {
+    const count = fleet[shipType]
+    if (count <= 0) continue
+    const name = SHIP_INFO[shipType].name
+    shipTypeCounts.push({
+      shipType,
+      name,
+      count,
+      label: formatShipTypeCountLabel(name, count),
+    })
+  }
+
+  const breakdownText = shipTypeCounts.map((entry) => entry.label).join(', ')
+
+  return {
+    isEmpty,
+    totalShips,
+    totalPower,
+    totalPowerFormatted: formatReadableResourceNumber(totalPower),
+    shipTypeCounts,
+    breakdownText,
+  }
+}
