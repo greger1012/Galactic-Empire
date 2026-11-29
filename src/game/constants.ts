@@ -114,6 +114,7 @@ export const SHIP_INFO: Record<
     cost: Resources
     attackPower: number
     buildTime: number
+    minShipyardLevel: number
   }
 > = {
   scout: {
@@ -123,6 +124,7 @@ export const SHIP_INFO: Record<
     cost: { minerals: 25, energy: 10, food: 0, credits: 5, alloys: 0 },
     attackPower: 5,
     buildTime: 1,
+    minShipyardLevel: 0,
   },
   frigate: {
     name: SHIP_LORE.frigate.name,
@@ -131,6 +133,7 @@ export const SHIP_INFO: Record<
     cost: { minerals: 60, energy: 30, food: 0, credits: 15, alloys: 0 },
     attackPower: 15,
     buildTime: 2,
+    minShipyardLevel: 0,
   },
   destroyer: {
     name: SHIP_LORE.destroyer.name,
@@ -139,6 +142,7 @@ export const SHIP_INFO: Record<
     cost: { minerals: 150, energy: 80, food: 0, credits: 40, alloys: 0 },
     attackPower: 40,
     buildTime: 4,
+    minShipyardLevel: 0,
   },
   carrier: {
     name: SHIP_LORE.carrier.name,
@@ -147,6 +151,16 @@ export const SHIP_INFO: Record<
     cost: { minerals: 400, energy: 200, food: 0, credits: 100, alloys: 0 },
     attackPower: 80,
     buildTime: 8,
+    minShipyardLevel: 0,
+  },
+  battleship: {
+    name: SHIP_LORE.battleship.name,
+    description: SHIP_LORE.battleship.description,
+    icon: SHIP_LORE.battleship.icon,
+    cost: { minerals: 650, energy: 320, food: 0, credits: 150, alloys: 120 },
+    attackPower: 130,
+    buildTime: 12,
+    minShipyardLevel: 5,
   },
 }
 

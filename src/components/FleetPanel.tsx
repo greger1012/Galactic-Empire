@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { SHIP_INFO } from '../game/constants'
 import { formatAffordabilityHint } from '../game/affordability'
-import { getShipCost } from '../game/engine'
+import { formatShipyardRequirementHint, getShipCost } from '../game/engine'
 import {
   ALLOY_PLATING_NAME,
   ALLOY_PLATING_SUMMARY,
@@ -188,9 +188,10 @@ export function FleetPanel() {
           {(Object.keys(SHIP_INFO) as ShipType[]).map((type) => {
             const info = SHIP_INFO[type]
             const cost = getShipCost(type, mods)
+            const shipyardHint = formatShipyardRequirementHint(type, planets)
 
             return (
-              <div key={type} className="ship-card">
+              <div key={type} className="ship-card" data-ship-type={type}>
                 <span className="ship-icon">{info.icon}</span>
                 <div className="ship-info">
                   <h4>{info.name}</h4>
@@ -202,6 +203,7 @@ export function FleetPanel() {
                   cost={cost}
                   resources={resources}
                   ratesPerCycle={productionRates}
+                  blockHint={shipyardHint || undefined}
                   onClick={() => buildShip(type)}
                   label="Commission"
                 />

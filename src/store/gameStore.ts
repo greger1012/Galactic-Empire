@@ -13,9 +13,11 @@ import {
   getFleetPower,
   getMinimumPopulation,
   getPopulationGrowthModifier,
+  formatShipyardRequirementHint,
   getShipCost,
   getThroneNodeLevels,
   getTotalShips,
+  meetsShipyardRequirement,
   subtractResources,
 } from '../game/engine'
 import { computeFoundryInputRatio, foundryInputShortageMessage } from '../game/economyLedger'
@@ -351,6 +353,20 @@ export const useGameStore = create<GameStore>()(
           return
         }
 
+        if (!meetsShipyardRequirement(shipType, state.planets)) {
+          const hint = formatShipyardRequirementHint(shipType, state.planets)
+          set({
+            events: [
+              createEvent(
+                'warning',
+                `${SHIP_INFO[shipType].name} requires a higher Void Forge tier. ${hint}`
+              ),
+              ...state.events.slice(0, 49),
+            ],
+          })
+          return
+        }
+
         const cost = getShipCost(shipType, getTechModifiers(state.research.researched))
         if (!canAfford(state.resources, cost)) return
 
@@ -492,7 +508,7 @@ export const useGameStore = create<GameStore>()(
         const veterancyPatch = fleetAnnihilationVeterancyPatch(state.fleetBattleXp)
         const veterancyEvents = fleetVeterancyEvents(veterancyPatch)
         set({
-          fleet: { scout: 0, frigate: 0, destroyer: 0, carrier: 0 },
+          fleet: { scout: 0, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 },
           fleetBattleXp: veterancyPatch.fleetBattleXp,
           events: [
             createEvent(

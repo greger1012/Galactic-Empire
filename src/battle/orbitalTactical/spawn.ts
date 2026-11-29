@@ -20,7 +20,10 @@ function spawnPlayerGroup(
   if (count <= 0) return []
   const info = SHIP_INFO[type]
   const units: VoidShipUnit[] = []
-  const groups = Math.min(count, type === 'carrier' ? 2 : type === 'destroyer' ? 4 : 6)
+  const groups = Math.min(
+    count,
+    type === 'battleship' ? 1 : type === 'carrier' ? 2 : type === 'destroyer' ? 4 : 6
+  )
   const hullsPerGroup = Math.ceil(count / groups)
 
   for (let g = 0; g < groups; g++) {
@@ -44,8 +47,22 @@ function spawnPlayerGroup(
       health: Math.floor(80 * scale + info.attackPower * 0.8),
       maxHealth: Math.floor(80 * scale + info.attackPower * 0.8),
       damage: Math.floor(info.attackPower * 0.55 + 6),
-      range: type === 'scout' ? 200 : type === 'carrier' ? 240 : 215,
-      moveSpeed: type === 'scout' ? 95 : type === 'carrier' ? 58 : 72,
+      range:
+        type === 'scout'
+          ? 200
+          : type === 'battleship'
+            ? 260
+            : type === 'carrier'
+              ? 240
+              : 215,
+      moveSpeed:
+        type === 'scout'
+          ? 95
+          : type === 'battleship'
+            ? 48
+            : type === 'carrier'
+              ? 58
+              : 72,
       fireCooldown: Math.random() * 0.4,
       fireInterval: type === 'destroyer' ? 0.85 : 0.65,
       shootTargetId: null,
@@ -98,8 +115,10 @@ export function createOrbitalTacticalBattle(
 ): OrbitalTacticalState {
   let playerShips: VoidShipUnit[] = []
   let idx = 0
-  const types: (keyof Fleet)[] = ['scout', 'frigate', 'destroyer', 'carrier']
-  const totalGroups = types.reduce((sum, t) => sum + Math.min(fleet[t], t === 'carrier' ? 2 : 6), 0)
+  const types: (keyof Fleet)[] = ['scout', 'frigate', 'destroyer', 'carrier', 'battleship']
+  const maxGroupsForType = (t: keyof Fleet) =>
+    t === 'battleship' ? 1 : t === 'carrier' ? 2 : 6
+  const totalGroups = types.reduce((sum, t) => sum + Math.min(fleet[t], maxGroupsForType(t)), 0)
 
   for (const type of types) {
     const spawned = spawnPlayerGroup(type, fleet[type], idx, totalGroups)

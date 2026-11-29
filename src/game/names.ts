@@ -68,6 +68,12 @@ export const SHIP_LORE: Record<
     description: 'Capital void-cathedral commanding legion drops and fleet actions.',
     icon: '🛸',
   },
+  battleship: {
+    name: 'Dominion Battleship',
+    description:
+      'Apex iron-hulled dreadnought — alloy-plated keels and cathedral-sized lance arrays.',
+    icon: '🔱',
+  },
 }
 
 /** Renamed contested worlds with golden-age flavor. */

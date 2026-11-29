@@ -16,7 +16,7 @@ export type BuildingType =
   | 'commandCenter'
   | 'alloyFoundry'
 
-export type ShipType = 'scout' | 'frigate' | 'destroyer' | 'carrier'
+export type ShipType = 'scout' | 'frigate' | 'destroyer' | 'carrier' | 'battleship'
 
 export type PlanetType =
   | 'terran'
@@ -122,6 +122,7 @@ export interface Fleet {
   frigate: number
   destroyer: number
   carrier: number
+  battleship: number
 }
 
 export interface EnemyFaction {

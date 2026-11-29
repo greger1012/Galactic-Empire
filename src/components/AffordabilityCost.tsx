@@ -78,6 +78,7 @@ export function AffordabilityCostButton({
   ratesPerCycle,
   className,
   disabled,
+  blockHint,
   onClick,
   label,
   children,
@@ -87,6 +88,8 @@ export function AffordabilityCostButton({
   ratesPerCycle?: ProductionRates
   className: string
   disabled?: boolean
+  /** When set, the button is disabled and this hint is shown instead of resource shortfalls. */
+  blockHint?: string
   onClick: () => void
   label: string
   children?: ReactNode
@@ -97,18 +100,21 @@ export function AffordabilityCostButton({
     cost,
     ratesPerCycle
   )
-  const a11y = affordButtonA11y(hint, hintId)
+  const displayHint = blockHint || hint
+  const a11y = affordButtonA11y(displayHint, hintId)
+  const blocked = Boolean(blockHint)
+  const isDisabled = disabled ?? (blocked || !affordable)
 
   return (
     <button
       type="button"
       className={className}
-      disabled={disabled ?? !affordable}
+      disabled={isDisabled}
       onClick={onClick}
       {...a11y}
     >
       {children ?? <ResourceCostLine cost={cost} shortResources={shortResources} />}
-      <AffordabilityHint hint={hint} id={hintId} />
+      <AffordabilityHint hint={displayHint} id={hintId} />
       {label}
     </button>
   )

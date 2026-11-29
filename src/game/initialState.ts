@@ -61,6 +61,7 @@ export function createInitialState(): GameState {
       frigate: 0,
       destroyer: 0,
       carrier: 0,
+      battleship: 0,
     },
     selectedPlanetId: 'terra-prime',
     events: [

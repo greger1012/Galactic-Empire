@@ -72,8 +72,8 @@ describe('fleet veterancy ranks', () => {
 })
 
 describe('fleet battle XP changes', () => {
-  const fleetAlive = { scout: 2, frigate: 1, destroyer: 0, carrier: 0 }
-  const fleetWiped = { scout: 0, frigate: 0, destroyer: 0, carrier: 0 }
+  const fleetAlive = { scout: 2, frigate: 1, destroyer: 0, carrier: 0, battleship: 0 }
+  const fleetWiped = { scout: 0, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 }
 
   it('grants and clamps XP for victories and defeats', () => {
     expect(battleXpDeltaForOutcome('victory', false)).toBe(1)
