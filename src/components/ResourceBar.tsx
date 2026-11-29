@@ -17,6 +17,10 @@ import {
 } from '../game/tithe'
 import { LORE } from '../game/lore'
 import { getActiveStarSystemLabel } from '../game/galacticMandate'
+import {
+  countPlanetsWithAlerts,
+  getMostUrgentPlanetId,
+} from '../game/planetAlerts'
 import { getTechModifiers } from '../game/research'
 import type { ResourceType } from '../game/types'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -77,6 +81,8 @@ export function ResourceBar() {
   const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
   const clockPaused = useGameStore((s) => s.paused)
   const togglePause = useGameStore((s) => s.togglePause)
+  const selectPlanet = useGameStore((s) => s.selectPlanet)
+  const troubleSpotCount = useMemo(() => countPlanetsWithAlerts(planets), [planets])
 
   return (
     <header className="resource-bar" data-tutorial-id="resource-bar">
@@ -163,6 +169,21 @@ export function ResourceBar() {
         ))}
       </div>
       <div className="resource-bar-actions">
+        {troubleSpotCount > 0 && (
+          <button
+            type="button"
+            className="btn btn-ghost trouble-spots-control"
+            data-testid="trouble-spots-control"
+            title="Jump to the most urgent world in revolt or unrest"
+            aria-label={`Trouble spots: ${troubleSpotCount} world${troubleSpotCount === 1 ? '' : 's'} need attention`}
+            onClick={() => {
+              const id = getMostUrgentPlanetId(planets)
+              if (id) selectPlanet(id)
+            }}
+          >
+            Trouble spots: {troubleSpotCount}
+          </button>
+        )}
         {clockPaused && (
           <span className="mandate-clock-paused" data-testid="mandate-clock-paused">
             Paused

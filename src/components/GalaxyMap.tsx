@@ -17,6 +17,7 @@ import {
 import type { Planet, StarSystem } from '../game/types'
 import { getGalacticMapCallout, getGalacticMandateFocus } from '../game/galacticMandate'
 import { getMandateFocus } from '../game/mandateGuide'
+import { getPlanetAlertSeverity, getPlanetAlerts } from '../game/planetAlerts'
 import { useBattleStore } from '../store/battleStore'
 import { useFleetPower, useGameStore } from '../store/gameStore'
 
@@ -295,12 +296,17 @@ function SystemChart({
             const faction = ENEMY_FACTIONS.find((f) => f.id === planet.enemyFaction)
             const isSelected = planet.id === selectedPlanetId
             const { x, y } = getPlanetMapPosition(planet)
+            const alerts = getPlanetAlerts(planet)
+            const alertSeverity = getPlanetAlertSeverity(alerts)
+            const alertSummary =
+              alerts.length > 0 ? alerts.map((a) => a.ariaLabel).join(' · ') : undefined
+            const baseTitle = `${planet.name}${planet.isFrontierBoss ? ' (Apex Bastion)' : ''} — ${getPlanetTypeSummary(planet.type)}${planet.frontierWave ? ` · ${getDeepVoidTierLabel(planet.frontierWave)}` : ''}`
 
             return (
               <button
                 key={planet.id}
                 type="button"
-                className={`planet-node ${planet.owner}${planet.isFrontierBoss ? ' frontier-boss' : ''} ${isSelected ? 'selected' : ''}`}
+                className={`planet-node ${planet.owner}${planet.isFrontierBoss ? ' frontier-boss' : ''} ${isSelected ? 'selected' : ''}${alertSeverity ? ` planet-alert-${alertSeverity}` : ''}`}
                 style={{
                   left: bounds.toLocalX(x),
                   top: bounds.toLocalY(y),
@@ -308,12 +314,20 @@ function SystemChart({
                     faction?.color ?? (planet.owner === 'player' ? '#c9a227' : '#c44b4b'),
                 }}
                 onClick={() => handlePlanetClick(planet.id)}
-                title={`${planet.name}${planet.isFrontierBoss ? ' (Apex Bastion)' : ''} — ${getPlanetTypeSummary(planet.type)}${planet.frontierWave ? ` · ${getDeepVoidTierLabel(planet.frontierWave)}` : ''}`}
+                title={alertSummary ? `${baseTitle} · ${alertSummary}` : baseTitle}
+                aria-label={alertSummary ? `${planet.name}. ${alertSummary}` : planet.name}
               >
                 <span className="node-icon">
                   {planet.isFrontierBoss ? '👑' : typeInfo.icon}
                 </span>
                 <span className="node-name">{planet.name}</span>
+                {alertSeverity && (
+                  <span
+                    className={`planet-alert-badge planet-alert-badge-${alertSeverity}`}
+                    aria-hidden="true"
+                    title={alertSummary}
+                  />
+                )}
               </button>
             )
           })}

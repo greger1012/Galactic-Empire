@@ -1,0 +1,74 @@
+import {
+  CONTENTMENT_RIOTS_THRESHOLD,
+  getContentmentLabel,
+  resolvePlanetContentment,
+} from './contentment'
+import {
+  INSURRECTION_DANGER_THRESHOLD,
+  INSURRECTION_MAX,
+  INSURRECTION_WARNING_THRESHOLD,
+  resolvePlanetInsurrection,
+} from './insurrection'
+import type { Planet } from './types'
+
+export type PlanetAlertKind = 'insurrection' | 'riots'
+export type PlanetAlertSeverity = 'warning' | 'danger'
+
+export interface PlanetAlert {
+  kind: PlanetAlertKind
+  severity: PlanetAlertSeverity
+  ariaLabel: string
+}
+
+export function getPlanetAlerts(planet: Planet): PlanetAlert[] {
+  if (planet.owner !== 'player') return []
+
+  const alerts: PlanetAlert[] = []
+  const insurrection = resolvePlanetInsurrection(planet)
+
+  if (insurrection >= INSURRECTION_WARNING_THRESHOLD) {
+    const severity: PlanetAlertSeverity =
+      insurrection >= INSURRECTION_DANGER_THRESHOLD ? 'danger' : 'warning'
+    alerts.push({
+      kind: 'insurrection',
+      severity,
+      ariaLabel: `Insurrection ${insurrection}/${INSURRECTION_MAX}`,
+    })
+  }
+
+  const contentment = resolvePlanetContentment(planet)
+  if (getContentmentLabel(contentment) === 'Riots') {
+    alerts.push({
+      kind: 'riots',
+      severity: 'warning',
+      ariaLabel: `Riots — contentment ${contentment} (below ${CONTENTMENT_RIOTS_THRESHOLD})`,
+    })
+  }
+
+  return alerts
+}
+
+export function getPlanetAlertSeverity(alerts: PlanetAlert[]): PlanetAlertSeverity | null {
+  if (alerts.length === 0) return null
+  return alerts.some((a) => a.severity === 'danger') ? 'danger' : 'warning'
+}
+
+export function countPlanetsWithAlerts(planets: Planet[]): number {
+  return planets.filter((p) => getPlanetAlerts(p).length > 0).length
+}
+
+/** Player worlds with alerts, highest insurrection first (then contentment ascending for riots pressure). */
+export function sortPlanetsByUrgency(planets: Planet[]): Planet[] {
+  return planets
+    .filter((p) => getPlanetAlerts(p).length > 0)
+    .sort((a, b) => {
+      const insDiff = resolvePlanetInsurrection(b) - resolvePlanetInsurrection(a)
+      if (insDiff !== 0) return insDiff
+      return resolvePlanetContentment(a) - resolvePlanetContentment(b)
+    })
+}
+
+export function getMostUrgentPlanetId(planets: Planet[]): string | null {
+  const sorted = sortPlanetsByUrgency(planets)
+  return sorted[0]?.id ?? null
+}
