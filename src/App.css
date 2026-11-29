@@ -2735,6 +2735,55 @@
   flex: 1 1 100%;
 }
 
+.fleet-veterancy-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  margin: 0.5rem 0 0.35rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(196, 164, 110, 0.08);
+}
+
+.fleet-veterancy-control-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.fleet-veterancy-control-rank {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text);
+}
+
+.fleet-veterancy-control-progress {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.fleet-veterancy-control-effect {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  flex: 1 1 14rem;
+  line-height: 1.35;
+}
+
+.battle-veterancy-active {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0;
+}
+
+.orbital-tactical-veterancy {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
 .fleet-doctrine-control {
   display: flex;
   flex-wrap: wrap;

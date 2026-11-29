@@ -43,6 +43,7 @@ import {
   pacificationStabilizeMessage,
 } from '../game/conquestReprisal'
 import {
+  buildConquestDossier,
   getEffectiveAegis,
   getSystemGarrisonBonus,
   suggestOrbitalDoctrine,
@@ -66,6 +67,12 @@ import {
 } from '../game/starSystems'
 import { canAdvanceMandateCycle } from '../game/mandateClock'
 import { type FleetBattleDoctrine } from '../game/doctrine'
+import {
+  type FleetVeterancyPatch,
+  computeFleetVeterancyPatch,
+  fleetAnnihilationVeterancyPatch,
+  isHighDefenseConquestThreat,
+} from '../game/veterancy'
 import {
   BREAD_AND_CIRCUSES_CYCLE_COST,
   DEFAULT_IMPERIAL_EDICT,
@@ -109,6 +116,19 @@ import {
 import type { BuildingType, Fleet, GameState, ShipType, StellarMapView } from '../game/types'
 import { useBattleStore } from './battleStore'
 
+function isHighDefenseConquestTarget(state: GameState, planetId: string): boolean {
+  const mods = getTechModifiers(state.research.researched)
+  const dossier = buildConquestDossier(state, planetId, state.fleet, mods)
+  return dossier ? isHighDefenseConquestThreat(dossier.threatTier) : false
+}
+
+function fleetVeterancyEvents(
+  patch: FleetVeterancyPatch
+): GameState['events'] {
+  if (!patch.rankChangeMessage) return []
+  return [createEvent('info', patch.rankChangeMessage)]
+}
+
 interface GameActions {
   selectPlanet: (planetId: string) => void
   selectStarSystem: (systemId: string) => void
@@ -142,7 +162,8 @@ interface GameActions {
   applyOrbitalEngagementResult: (
     losses: Partial<Fleet>,
     result: OrbitalEngagementResult,
-    planetName: string
+    planetName: string,
+    planetId: string
   ) => void
   cancelOrbitalApproach: () => void
   cancelOrbitalApproachAfterAnnihilation: (planetName: string) => void
@@ -399,7 +420,7 @@ export const useGameStore = create<GameStore>()(
         )
       },
 
-      applyOrbitalEngagementResult: (losses, result, planetName) => {
+      applyOrbitalEngagementResult: (losses, result, planetName, planetId) => {
         const state = get()
         const newFleet = applyFleetCasualtiesFromPartial(state.fleet, losses)
         const outcomeLabel =
@@ -408,14 +429,24 @@ export const useGameStore = create<GameStore>()(
             : result.outcome === 'repulsed'
               ? 'Orbital repulse'
               : 'Contested orbital lanes'
+        const highDefense = isHighDefenseConquestTarget(state, planetId)
+        const veterancyPatch = computeFleetVeterancyPatch(
+          state.fleetBattleXp,
+          result.outcome === 'repulsed' ? 'defeat' : 'victory',
+          highDefense,
+          newFleet
+        )
+        const veterancyEvents = fleetVeterancyEvents(veterancyPatch)
 
         set({
           fleet: newFleet,
+          fleetBattleXp: veterancyPatch.fleetBattleXp,
           events: [
             createEvent(
               'info',
               `${outcomeLabel} at ${planetName}. ${result.chronicle} Aegis erosion ${Math.round(result.defenseSuppression * 100)}%.`
             ),
+            ...veterancyEvents,
             ...state.events.slice(0, 49),
           ],
         })
@@ -438,13 +469,17 @@ export const useGameStore = create<GameStore>()(
 
       cancelOrbitalApproachAfterAnnihilation: (planetName) => {
         const state = get()
+        const veterancyPatch = fleetAnnihilationVeterancyPatch(state.fleetBattleXp)
+        const veterancyEvents = fleetVeterancyEvents(veterancyPatch)
         set({
           fleet: { scout: 0, frigate: 0, destroyer: 0, carrier: 0 },
+          fleetBattleXp: veterancyPatch.fleetBattleXp,
           events: [
             createEvent(
               'danger',
               `The void armada was annihilated in orbit above ${planetName}. Mandate assault aborted.`
             ),
+            ...veterancyEvents,
             ...state.events.slice(0, 49),
           ],
         })
@@ -627,6 +662,14 @@ export const useGameStore = create<GameStore>()(
         const conqueredFaction = target.enemyFaction
         const casualtyRate = Math.min(0.7, Math.max(0.1, 1 - survivalRatio * 0.85))
         const newFleet = applyFleetCasualties(state.fleet, casualtyRate)
+        const highDefense = isHighDefenseConquestTarget(state, planetId)
+        const veterancyPatch = computeFleetVeterancyPatch(
+          state.fleetBattleXp,
+          'victory',
+          highDefense,
+          newFleet
+        )
+        const veterancyEvents = fleetVeterancyEvents(veterancyPatch)
         let planets = conquerPlanet(
           state.planets,
           planetId,
@@ -705,6 +748,7 @@ export const useGameStore = create<GameStore>()(
             'info',
             `Pacification edicts on ${target.name}: ${OCCUPATION_UNREST_CYCLES} mandate cycles at ${Math.round(0.68 * 100)}% output unless stabilizers are rushed.`
           ),
+          ...veterancyEvents,
           ...spawnEvents,
           ...state.events.slice(0, 49),
         ]
@@ -725,6 +769,7 @@ export const useGameStore = create<GameStore>()(
             { ...state, chronicle },
             {
               fleet: newFleet,
+              fleetBattleXp: veterancyPatch.fleetBattleXp,
               planets,
               starSystems,
               frontier,
@@ -766,14 +811,23 @@ export const useGameStore = create<GameStore>()(
         const planetName = target?.name ?? 'the planet'
 
         const newFleet = applyFleetCasualties(state.fleet, 0.75)
+        const veterancyPatch = computeFleetVeterancyPatch(
+          state.fleetBattleXp,
+          'defeat',
+          false,
+          newFleet
+        )
+        const veterancyEvents = fleetVeterancyEvents(veterancyPatch)
 
         set({
           fleet: newFleet,
+          fleetBattleXp: veterancyPatch.fleetBattleXp,
           events: [
             createEvent(
               'danger',
               `Mandate broken at ${planetName}. The assault cadre has been annihilated.`
             ),
+            ...veterancyEvents,
             ...state.events.slice(0, 49),
           ],
         })

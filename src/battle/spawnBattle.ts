@@ -150,6 +150,7 @@ export interface BattleSetup {
   /** Aegis from sibling contested worlds (included in defenseRating). */
   garrisonBonus?: number
   fleetBattleDoctrine?: FleetBattleDoctrine
+  fleetBattleXp?: number
 }
 
 export function createBattle(setup: BattleSetup): BattleState {
@@ -168,6 +169,7 @@ export function createBattle(setup: BattleSetup): BattleState {
     frontierWave = 0,
     isFrontierBoss = false,
     fleetBattleDoctrine = DEFAULT_FLEET_BATTLE_DOCTRINE,
+    fleetBattleXp = 0,
   } = setup
   const biome = BIOMES[planetType]
   const playerCount = getPlayerUnitCount(fleetPower, deploymentMult)
@@ -220,6 +222,7 @@ export function createBattle(setup: BattleSetup): BattleState {
     enemyColor,
     playerSuppressionMult: mods.suppressionMult,
     fleetBattleDoctrine,
+    fleetBattleXp,
     status: 'active',
     paused: false,
     units: [...playerUnits, ...enemyUnits],

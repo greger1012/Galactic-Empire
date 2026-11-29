@@ -9,6 +9,11 @@ import {
   formatFleetBattleDoctrineEffect,
   type FleetBattleDoctrine,
 } from '../game/doctrine'
+import {
+  formatFleetVeterancyEffect,
+  formatFleetVeterancyProgress,
+  getFleetVeterancyRankInfo,
+} from '../game/veterancy'
 import { getFleetSummary } from '../game/fleetSummary'
 import { LORE } from '../game/lore'
 import type { ShipType } from '../game/types'
@@ -19,6 +24,7 @@ import { AffordabilityCostButton } from './AffordabilityCost'
 export function FleetPanel() {
   const fleet = useGameStore((s) => s.fleet)
   const fleetBattleDoctrine = useGameStore((s) => s.fleetBattleDoctrine)
+  const fleetBattleXp = useGameStore((s) => s.fleetBattleXp)
   const setFleetBattleDoctrine = useGameStore((s) => s.setFleetBattleDoctrine)
   const resources = useGameStore((s) => s.resources)
   const productionRates = useProductionRates()
@@ -29,6 +35,7 @@ export function FleetPanel() {
   const mods = useTechModifiers()
   const fleetSummary = useMemo(() => getFleetSummary(fleet, mods), [fleet, mods])
   const mandateFocus = useGameStore((s) => getMandateFocus(s))
+  const veterancyRank = useMemo(() => getFleetVeterancyRankInfo(fleetBattleXp), [fleetBattleXp])
   const advisory = useMemo(
     () =>
       getFleetCommissionAdvisory(useGameStore.getState(), fleet, resources, mods),
@@ -48,6 +55,25 @@ export function FleetPanel() {
         ) : fleetSummary.breakdownText ? (
           <p className="fleet-summary-breakdown">{fleetSummary.breakdownText}</p>
         ) : null}
+      </div>
+
+      <div className="fleet-veterancy-control" data-testid="fleet-veterancy-control">
+        <span className="fleet-veterancy-control-label" id="fleet-veterancy-label">
+          Fleet veterancy
+        </span>
+        <span className="fleet-veterancy-control-rank" data-testid="fleet-veterancy-rank">
+          {veterancyRank.name}
+        </span>
+        <span className="fleet-veterancy-control-progress" data-testid="fleet-veterancy-progress">
+          {formatFleetVeterancyProgress(fleetBattleXp)}
+        </span>
+        <span
+          className="fleet-veterancy-control-effect"
+          data-testid="fleet-veterancy-effect"
+          aria-labelledby="fleet-veterancy-label"
+        >
+          {formatFleetVeterancyEffect(fleetBattleXp)}
+        </span>
       </div>
 
       <div className="fleet-doctrine-control" data-testid="fleet-battle-doctrine-control">

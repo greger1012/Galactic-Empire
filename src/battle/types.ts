@@ -106,6 +106,7 @@ export interface BattleState {
   /** Multiplier on suppression duration applied to player legionnaires (tech-driven). */
   playerSuppressionMult: number
   fleetBattleDoctrine: FleetBattleDoctrine
+  fleetBattleXp: number
   status: BattleStatus
   paused: boolean
   units: BattleUnit[]

@@ -92,7 +92,8 @@ export function createOrbitalTacticalBattle(
   doctrine: OrbitalDoctrine,
   mods: TechModifiers,
   enemyColor: string,
-  fleetBattleDoctrine: FleetBattleDoctrine = DEFAULT_FLEET_BATTLE_DOCTRINE
+  fleetBattleDoctrine: FleetBattleDoctrine = DEFAULT_FLEET_BATTLE_DOCTRINE,
+  fleetBattleXp = 0
 ): OrbitalTacticalState {
   let playerShips: VoidShipUnit[] = []
   let idx = 0
@@ -124,6 +125,7 @@ export function createOrbitalTacticalBattle(
     enemyColor,
     doctrine,
     fleetBattleDoctrine,
+    fleetBattleXp,
     aegisHp: aegisMaxHp,
     aegisMaxHp,
     aegisX: WIDTH - 48,

@@ -5,6 +5,7 @@ import { DEFAULT_COMBAT_TUTORIAL } from './combatTutorial'
 import { DEFAULT_CHRONICLE_STATE } from './chronicleMandates'
 import { migratePlanetsContentment } from './contentment'
 import { normalizeFleetBattleDoctrine } from './doctrine'
+import { normalizeFleetBattleXp } from './veterancy'
 import { isImperialEdict, normalizeEdictCooldown, normalizeImperialEdict } from './edicts'
 import { isTitheRate, normalizeTitheRate } from './tithe'
 import { isGreatWorkId, migratePlanetsGreatWorks } from './greatWorks'
@@ -25,6 +26,7 @@ export type PersistedGameState = Pick<
   GameState,
   | 'empireName'
   | 'fleetBattleDoctrine'
+  | 'fleetBattleXp'
   | 'titheRate'
   | 'imperialEdict'
   | 'edictCooldownCycles'
@@ -279,6 +281,7 @@ export function extractPersistedState(state: GameState) {
   return {
     empireName: state.empireName,
     fleetBattleDoctrine: state.fleetBattleDoctrine,
+    fleetBattleXp: state.fleetBattleXp,
     titheRate: state.titheRate,
     imperialEdict: state.imperialEdict,
     edictCooldownCycles: state.edictCooldownCycles,
@@ -358,6 +361,7 @@ export function mergePersistedSave(
     victoryKind: saved.victoryKind ?? null,
     victoryBannerDismissed: saved.victoryBannerDismissed ?? false,
     fleetBattleDoctrine: normalizeFleetBattleDoctrine(saved.fleetBattleDoctrine),
+    fleetBattleXp: normalizeFleetBattleXp(saved.fleetBattleXp),
     titheRate: normalizeTitheRate(saved.titheRate),
     imperialEdict: normalizeImperialEdict(saved.imperialEdict),
     edictCooldownCycles: normalizeEdictCooldown(saved.edictCooldownCycles),

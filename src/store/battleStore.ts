@@ -109,7 +109,8 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
       orbital.doctrine,
       mods,
       setup.enemyColor,
-      game.fleetBattleDoctrine
+      game.fleetBattleDoctrine,
+      game.fleetBattleXp
     )
 
     set({
@@ -140,7 +141,12 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
       mods
     )
     const losses = getOrbitalFleetLosses(game.fleet, result.fleetLossRate)
-    game.applyOrbitalEngagementResult(losses, result, orbital.pendingSetup.planetName)
+    game.applyOrbitalEngagementResult(
+      losses,
+      result,
+      orbital.pendingSetup.planetName,
+      orbital.pendingSetup.planetId
+    )
 
     const fleetAfter = useGameStore.getState().fleet
     if (getTotalShips(fleetAfter) === 0) {
@@ -186,6 +192,7 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
         legionDamageMult: result.legionDamageMult,
         orbitalChronicle: result.chronicle,
         fleetBattleDoctrine: game.fleetBattleDoctrine,
+        fleetBattleXp: game.fleetBattleXp,
       }),
       orbital: null,
       isDragging: false,
