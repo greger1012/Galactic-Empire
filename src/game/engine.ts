@@ -7,6 +7,7 @@ import { contentmentProductionMult } from './contentment'
 import { occupationProductionMult } from './conquestReprisal'
 import { getTechModifiers, type TechModifiers } from './research'
 import { isAffordable } from './affordability'
+import { DEFAULT_TITHE_RATE, type TitheRate, titheCreditMultiplier } from './tithe'
 import { formatReadableResourceDelta } from './readableResourceNumber'
 import type {
   BuildingType,
@@ -82,7 +83,8 @@ export function subtractResources(
 
 export function calculateProduction(
   planets: Planet[],
-  mods: TechModifiers = NO_TECH
+  mods: TechModifiers = NO_TECH,
+  titheRate: TitheRate = DEFAULT_TITHE_RATE
 ): ProductionRates {
   const rates: ProductionRates = {
     minerals: 0,
@@ -119,7 +121,7 @@ export function calculateProduction(
   rates.minerals *= mods.mineralMult
   rates.energy *= mods.energyMult
   rates.food *= mods.foodMult
-  rates.credits *= mods.creditMult
+  rates.credits *= mods.creditMult * titheCreditMultiplier(titheRate)
 
   return rates
 }
@@ -167,9 +169,10 @@ export interface ResourceCycleBreakdown {
 
 export function calculateResourceCycleDeltas(
   planets: Planet[],
-  mods: TechModifiers = NO_TECH
+  mods: TechModifiers = NO_TECH,
+  titheRate: TitheRate = DEFAULT_TITHE_RATE
 ): ResourceCycleBreakdown {
-  const production = calculateProduction(planets, mods)
+  const production = calculateProduction(planets, mods, titheRate)
   const consumption = calculateConsumption(planets)
   return {
     production,

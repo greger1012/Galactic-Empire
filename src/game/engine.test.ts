@@ -9,6 +9,7 @@ import {
   resolveCombat,
 } from './engine'
 import { getTechModifiers } from './research'
+import { DEFAULT_TITHE_RATE } from './tithe'
 import { makePlanet, playerPlanetWithBuildings } from './testFixtures'
 import type { Planet } from './types'
 
@@ -42,6 +43,13 @@ describe('calculateProduction', () => {
     const mods = getTechModifiers(['deepStrata'])
     const rates = calculateProduction([planet], mods)
     expect(rates.minerals).toBeCloseTo(3 * 1.2)
+  })
+
+  it('leaves credits unchanged under standard tithe and scales under heavy levy', () => {
+    const planet = playerPlanetWithBuildings([{ type: 'commandCenter', level: 1 }])
+    const standard = calculateProduction([planet], getTechModifiers([]), DEFAULT_TITHE_RATE)
+    const heavy = calculateProduction([planet], getTechModifiers([]), 'heavy')
+    expect(heavy.credits).toBeCloseTo(standard.credits * 1.2)
   })
 })
 
