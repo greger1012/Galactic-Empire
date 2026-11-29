@@ -3,6 +3,7 @@ import {
   PLANET_TYPE_INFO,
   SHIP_INFO,
 } from './constants'
+import { contentmentProductionMult } from './contentment'
 import { occupationProductionMult } from './conquestReprisal'
 import { getTechModifiers, type TechModifiers } from './research'
 import { isAffordable } from './affordability'
@@ -93,7 +94,7 @@ export function calculateProduction(
   for (const planet of planets) {
     if (planet.owner !== 'player') continue
     const typeInfo = PLANET_TYPE_INFO[planet.type]
-    const outputMult = occupationProductionMult(planet)
+    const outputMult = occupationProductionMult(planet) * contentmentProductionMult(planet)
 
     for (const building of planet.buildings) {
       const info = BUILDING_INFO[building.type]

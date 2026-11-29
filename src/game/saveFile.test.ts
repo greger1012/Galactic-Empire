@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_CONTENTMENT } from './contentment'
 import { createInitialState } from './initialState'
 import {
   SAVE_FILE_FORMAT,
@@ -31,6 +32,17 @@ describe('mandate save export/import', () => {
     expect(merged.empireName).toBe('Test Ascendancy')
     expect(merged.planets.length).toBeGreaterThan(0)
     expect(merged.selectedSystemId).toBe(initial.selectedSystemId)
+  })
+
+  it('fills missing planet contentment when loading older saves', () => {
+    const home = createInitialState().planets.find((p) => p.id === 'terra-prime')
+    if (!home) throw new Error('missing home')
+    const legacy = {
+      planets: [{ ...home, contentment: undefined }],
+    }
+    const merged = mergePersistedSave(legacy as never, createInitialState())
+    const restored = merged.planets.find((p) => p.id === 'terra-prime')
+    expect(restored?.contentment).toBe(DEFAULT_CONTENTMENT)
   })
 
   it('extractPersistedState captures the fields needed to restore a mandate', () => {

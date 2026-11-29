@@ -18,6 +18,7 @@ import {
   getTotalShips,
   subtractResources,
 } from '../game/engine'
+import { conquestContentmentStart, tickPlanetContentment } from '../game/contentment'
 import { runFactionPulse } from '../game/factionPulse'
 import { createInitialState } from '../game/initialState'
 import { syncChronicleMandates } from '../game/chronicleMandates'
@@ -160,6 +161,7 @@ function conquerPlanet(
       ...conquered,
       defenseRating: calculatePlanetDefense(conquered, mods),
       occupationUnrest: OCCUPATION_UNREST_CYCLES,
+      contentment: conquestContentmentStart(),
     }
   })
 }
@@ -631,6 +633,12 @@ export const useGameStore = create<GameStore>()(
         }
 
         const pacifiedThisCycle: string[] = []
+        const contentmentCtx = {
+          planets: state.planets,
+          empireNetFood: netProduction.food,
+          empireNetCredits: netProduction.credits,
+          mods,
+        }
         const planets = state.planets.map((p) => {
           if (p.owner !== 'player') return p
 
@@ -657,12 +665,21 @@ export const useGameStore = create<GameStore>()(
             population = Math.max(minPop, p.population - 1)
           }
 
-          return {
+          const workingPlanet = {
             ...p,
             population,
             ...(occupationUnrest != null && occupationUnrest !== p.occupationUnrest
               ? { occupationUnrest: Math.max(0, occupationUnrest) }
               : {}),
+          }
+          const contentmentPatch = tickPlanetContentment(workingPlanet, {
+            ...contentmentCtx,
+            planets: state.planets,
+          })
+
+          return {
+            ...workingPlanet,
+            ...contentmentPatch,
           }
         })
 

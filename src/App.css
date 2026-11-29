@@ -2357,6 +2357,62 @@
   width: 100%;
 }
 
+.planet-contentment {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 6px;
+  border-left: 3px solid var(--accent-cyan, #5eb8c9);
+  background: rgba(94, 184, 201, 0.08);
+  font-size: 0.82rem;
+}
+
+.planet-contentment--unrest,
+.planet-contentment--riots {
+  border-left-color: var(--accent-danger, #c94a4a);
+  background: rgba(201, 74, 74, 0.1);
+}
+
+.planet-contentment--content {
+  border-left-color: var(--accent-gold);
+  background: rgba(201, 162, 39, 0.1);
+}
+
+.contentment-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.contentment-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.contentment-bar-fill {
+  background: linear-gradient(90deg, #5eb8c9, #9ad4df);
+}
+
+.planet-contentment--unrest .contentment-bar-fill,
+.planet-contentment--riots .contentment-bar-fill {
+  background: linear-gradient(90deg, #c94a4a, #e88a8a);
+}
+
+.planet-contentment--content .contentment-bar-fill {
+  background: linear-gradient(90deg, var(--accent-gold), #e8d48a);
+}
+
+.contentment-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
 .conquest-dossier {
   margin: 0.75rem 0;
   padding: 0.75rem 0.85rem;
