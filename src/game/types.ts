@@ -82,6 +82,10 @@ export interface Planet {
   occupationUnrest?: number
   /** Populace morale 0–100; drifts with supply, levies, overcrowding, and war. */
   contentment?: number
+  /** Player industrial specialization for this throne world. */
+  worldDesignation?: string
+  /** Mandate cycles remaining before designation retooling finishes. */
+  designationRetooling?: number
 }
 
 export interface StarSystem {

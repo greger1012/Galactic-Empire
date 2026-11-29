@@ -24,6 +24,16 @@ import {
   getPacificationProgressPercent,
   getPacificationStabilizeCost,
 } from '../game/conquestReprisal'
+import {
+  DESIGNATION_CHANGE_CREDIT_COST,
+  DESIGNATION_RETOOLING_CYCLES,
+  DESIGNATION_RETOOLING_OUTPUT_MULT,
+  WORLD_DESIGNATION_LABELS,
+  WORLD_DESIGNATION_ORDER,
+  formatDesignationEffectSummary,
+  resolvePlanetDesignation,
+  type WorldDesignationId,
+} from '../game/worldDesignation'
 import type { BuildingType } from '../game/types'
 import { useGameStore, useProductionRates, useTechModifiers } from '../store/gameStore'
 import {
@@ -42,6 +52,7 @@ function formatBonus(value: number): string {
 
 export function PlanetPanel() {
   const stabilizeHintId = useId()
+  const designationSelectId = useId()
   const selectedPlanetId = useGameStore((s) => s.selectedPlanetId)
   const planets = useGameStore((s) => s.planets)
   const starSystems = useGameStore((s) => s.starSystems)
@@ -52,6 +63,7 @@ export function PlanetPanel() {
   const resources = useGameStore((s) => s.resources)
   const upgradeBuilding = useGameStore((s) => s.upgradeBuilding)
   const stabilizeOccupation = useGameStore((s) => s.stabilizeOccupation)
+  const setPlanetDesignation = useGameStore((s) => s.setPlanetDesignation)
   const rates = useProductionRates()
   const mods = useTechModifiers()
   const empireNet = useMemo(
@@ -106,6 +118,46 @@ export function PlanetPanel() {
           {systemSummary.throne} throne · {systemSummary.contested} contested
         </p>
       )}
+
+      {isPlayer && (() => {
+        const designation = resolvePlanetDesignation(planet)
+        const retooling = planet.designationRetooling ?? 0
+        const retoolingActive = retooling > 0
+        const selectId = `planet-designation-${designationSelectId}`
+        return (
+          <div className="planet-designation" data-testid="planet-designation">
+            <label className="planet-designation-label" htmlFor={selectId}>
+              Industrial designation
+            </label>
+            <select
+              id={selectId}
+              className="planet-designation-select"
+              value={designation}
+              data-testid="planet-designation-select"
+              aria-label={`Industrial designation for ${planet.name}`}
+              onChange={(event) =>
+                setPlanetDesignation(planet.id, event.target.value as WorldDesignationId)
+              }
+            >
+              {WORLD_DESIGNATION_ORDER.map((id) => (
+                <option key={id} value={id}>
+                  {WORLD_DESIGNATION_LABELS[id]}
+                </option>
+              ))}
+            </select>
+            <p className="planet-designation-effect" data-testid="planet-designation-effect">
+              {formatDesignationEffectSummary(designation)}
+            </p>
+            <p className="planet-designation-hint">
+              Change costs ⚜️{DESIGNATION_CHANGE_CREDIT_COST} sovereign marks and begins{' '}
+              {DESIGNATION_RETOOLING_CYCLES} cycles of
+              retooling ({Math.round(DESIGNATION_RETOOLING_OUTPUT_MULT * 100)}% output).
+              {retoolingActive &&
+                ` Retooling: ${retooling}/${DESIGNATION_RETOOLING_CYCLES} cycles remaining.`}
+            </p>
+          </div>
+        )
+      })()}
 
       {isPlayer && (() => {
         const contentment = resolvePlanetContentment(planet)

@@ -6,6 +6,7 @@ import { DEFAULT_CHRONICLE_STATE } from './chronicleMandates'
 import { migratePlanetsContentment } from './contentment'
 import { normalizeFleetBattleDoctrine } from './doctrine'
 import { isTitheRate, normalizeTitheRate } from './tithe'
+import { isWorldDesignationId, migratePlanetsWorldDesignation } from './worldDesignation'
 import { normalizeTradePriceIndices, validateTradePriceIndices } from './tradeExchange'
 import {
   FOUNDING_SYSTEM_ID,
@@ -98,6 +99,16 @@ function validatePlanet(value: unknown): boolean {
   if (
     'contentment' in value &&
     (typeof value.contentment !== 'number' || !Number.isFinite(value.contentment))
+  ) {
+    return false
+  }
+  if ('worldDesignation' in value && !isWorldDesignationId(value.worldDesignation)) {
+    return false
+  }
+  if (
+    'designationRetooling' in value &&
+    (typeof value.designationRetooling !== 'number' ||
+      !Number.isFinite(value.designationRetooling))
   ) {
     return false
   }
@@ -270,8 +281,8 @@ export function mergePersistedSave(
 ): GameState {
   if (persisted == null) return current
   const saved = persisted
-  let planets = migratePlanetsContentment(
-    migratePlanetsWithSystemId(saved.planets ?? current.planets)
+  let planets = migratePlanetsWorldDesignation(
+    migratePlanetsContentment(migratePlanetsWithSystemId(saved.planets ?? current.planets))
   )
   const starSystems = migrateStarSystemsForSave(saved.starSystems)
   const frontier = mergeFrontierState(saved.frontier)
