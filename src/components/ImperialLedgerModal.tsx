@@ -85,11 +85,12 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
   const planets = useGameStore((s) => s.planets)
   const researched = useGameStore((s) => s.research.researched)
   const titheRate = useGameStore((s) => s.titheRate)
+  const imperialEdict = useGameStore((s) => s.imperialEdict)
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
   const ledger = useMemo(
-    () => buildEconomyLedger(planets, getTechModifiers(researched), titheRate),
-    [planets, researched, titheRate]
+    () => buildEconomyLedger(planets, getTechModifiers(researched), titheRate, imperialEdict),
+    [planets, researched, titheRate, imperialEdict]
   )
 
   useEffect(() => {
@@ -146,6 +147,22 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
             <div>
               <dt>Imperial tithe (credits)</dt>
               <dd>{formatMult(ledger.empireMultipliers.titheCreditMult)}</dd>
+            </div>
+            <div>
+              <dt>Edict — minerals</dt>
+              <dd>{formatMult(ledger.empireMultipliers.edictMineralMult)}</dd>
+            </div>
+            <div>
+              <dt>Edict — energy</dt>
+              <dd>{formatMult(ledger.empireMultipliers.edictEnergyMult)}</dd>
+            </div>
+            <div>
+              <dt>Edict — food</dt>
+              <dd>{formatMult(ledger.empireMultipliers.edictFoodMult)}</dd>
+            </div>
+            <div>
+              <dt>Edict — credits</dt>
+              <dd>{formatMult(ledger.empireMultipliers.edictCreditMult)}</dd>
             </div>
           </dl>
         </header>

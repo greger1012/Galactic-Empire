@@ -7,6 +7,12 @@ import {
   type TitheRate,
   titheContentmentFactor,
 } from './tithe'
+import {
+  DEFAULT_IMPERIAL_EDICT,
+  applyEdictContentmentFloor,
+  edictContentmentFactor,
+  type ImperialEdict,
+} from './edicts'
 import { designationContentmentFactor, designationPopulationCapMult } from './worldDesignation'
 
 export const DEFAULT_CONTENTMENT = 60
@@ -48,6 +54,8 @@ export interface ContentmentTickContext {
   empireNetCredits: number
   mods: TechModifiers
   titheRate?: TitheRate
+  imperialEdict?: ImperialEdict
+  breadAndCircusesActive?: boolean
 }
 
 export function clampContentment(value: number): number {
@@ -145,13 +153,26 @@ export function getContentmentFactors(
     factors.push(designationFactor)
   }
 
+  const edictFactor = edictContentmentFactor(
+    ctx.imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
+    ctx.breadAndCircusesActive ?? true
+  )
+  if (edictFactor) {
+    factors.push(edictFactor)
+  }
+
   return factors
 }
 
 export function getContentmentTarget(planet: Planet, ctx: ContentmentTickContext): number {
   const factors = getContentmentFactors(planet, ctx)
   const raw = DEFAULT_CONTENTMENT + factors.reduce((sum, f) => sum + f.delta, 0)
-  return clampContentment(raw)
+  const clamped = clampContentment(raw)
+  return applyEdictContentmentFloor(
+    clamped,
+    ctx.imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
+    planet.owner
+  )
 }
 
 export function driftContentmentToward(current: number, target: number): number {
