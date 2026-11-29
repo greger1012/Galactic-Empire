@@ -1069,32 +1069,6 @@
   gap: 0.35rem;
 }
 
-.event-log-filter-info::before,
-.event-log-filter-success::before,
-.event-log-filter-warning::before,
-.event-log-filter-danger::before {
-  content: '';
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-}
-
-.event-log-filter-info::before {
-  background: var(--text-muted);
-}
-
-.event-log-filter-success::before {
-  background: var(--success);
-}
-
-.event-log-filter-warning::before {
-  background: var(--warning);
-}
-
-.event-log-filter-danger::before {
-  background: var(--danger);
-}
-
 .event-log-filter-count {
   font-variant-numeric: tabular-nums;
   opacity: 0.75;

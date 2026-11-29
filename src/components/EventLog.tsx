@@ -21,13 +21,13 @@ export function EventLog() {
     <section className="panel event-log" data-tutorial-id="event-log">
       <div className="event-log-header">
         <h2>{LORE.chronicleTitle}</h2>
-        <div className="event-log-filters" role="group" aria-label="Filter chronicle entries by type">
+        <div className="event-log-filters" role="group" aria-label="Filter chronicle entries">
           {EVENT_LOG_FILTERS.map((key) => (
             <button
               key={key}
               type="button"
               aria-pressed={filter === key}
-              className={`btn btn-ghost btn-compact event-log-filter event-log-filter-${key}${filter === key ? ' active' : ''}`}
+              className={`btn btn-ghost btn-compact event-log-filter${filter === key ? ' active' : ''}`}
               onClick={() => setFilter(key === filter && key !== 'all' ? 'all' : key)}
             >
               {getEventLogFilterLabel(key)}{' '}
