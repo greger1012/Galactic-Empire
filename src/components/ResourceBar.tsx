@@ -5,6 +5,7 @@ import { getActiveStarSystemLabel } from '../game/galacticMandate'
 import { getTechModifiers } from '../game/research'
 import type { ResourceType } from '../game/types'
 import { ConfirmDialog } from './ConfirmDialog'
+import { LastSavedIndicator } from './LastSavedIndicator'
 import { MandateSaveControls } from './MandateSaveControls'
 import { ResourceBarItem } from './ResourceBarItem'
 import { useGameStore } from '../store/gameStore'
@@ -65,6 +66,7 @@ export function ResourceBar() {
         ))}
       </div>
       <div className="resource-bar-actions">
+        <LastSavedIndicator />
         <MandateSaveControls />
         <button
           className="btn btn-ghost"
