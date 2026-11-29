@@ -8,7 +8,7 @@ import {
   migratePlanetsWithSystemId,
   migrateStarSystemsForSave,
 } from './starSystems'
-import type { Fleet, GameState, Resources } from './types'
+import type { GameState } from './types'
 
 export const SAVE_FILE_FORMAT = 'galactic-empire-save'
 export const SAVE_FILE_VERSION = 2
@@ -53,21 +53,13 @@ const DEFAULT_RESEARCH: GameState['research'] = { researched: [], current: null,
 const DEFAULT_MANDATE = DEFAULT_MANDATE_GUIDE
 const DEFAULT_CHRONICLE = DEFAULT_CHRONICLE_STATE
 
-const RESOURCE_KEYS = ['minerals', 'energy', 'food', 'credits'] as const satisfies readonly (keyof Resources)[]
-const FLEET_KEYS = ['scout', 'frigate', 'destroyer', 'carrier'] as const satisfies readonly (keyof Fleet)[]
-
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value != null && typeof value === 'object' && !Array.isArray(value)
 }
 
-function validateResources(value: unknown): value is Resources {
+function numericObjectValues(value: unknown): boolean {
   if (!isPlainObject(value)) return false
-  return RESOURCE_KEYS.every((key) => typeof value[key] === 'number' && Number.isFinite(value[key] as number))
-}
-
-function validateFleet(value: unknown): value is Fleet {
-  if (!isPlainObject(value)) return false
-  return FLEET_KEYS.every((key) => typeof value[key] === 'number' && Number.isFinite(value[key] as number))
+  return Object.values(value).every((entry) => typeof entry === 'number' && Number.isFinite(entry))
 }
 
 function validateBuilding(value: unknown): boolean {
@@ -77,18 +69,28 @@ function validateBuilding(value: unknown): boolean {
 
 function validatePlanet(value: unknown): boolean {
   if (!isPlainObject(value)) return false
-  if (typeof value.id !== 'string' || typeof value.name !== 'string') return false
-  if (typeof value.type !== 'string' || typeof value.owner !== 'string') return false
+  if (typeof value.id !== 'string' || typeof value.name !== 'string' || typeof value.owner !== 'string') {
+    return false
+  }
+  if ('type' in value && typeof value.type !== 'string') return false
+  if ('population' in value && (typeof value.population !== 'number' || !Number.isFinite(value.population))) {
+    return false
+  }
   if (
-    typeof value.population !== 'number' ||
-    !Number.isFinite(value.population) ||
-    typeof value.maxPopulation !== 'number' ||
-    !Number.isFinite(value.maxPopulation)
+    'maxPopulation' in value &&
+    (typeof value.maxPopulation !== 'number' || !Number.isFinite(value.maxPopulation))
   ) {
     return false
   }
-  if (typeof value.defenseRating !== 'number' || !Number.isFinite(value.defenseRating)) return false
-  if (!Array.isArray(value.buildings) || !value.buildings.every(validateBuilding)) return false
+  if (
+    'defenseRating' in value &&
+    (typeof value.defenseRating !== 'number' || !Number.isFinite(value.defenseRating))
+  ) {
+    return false
+  }
+  if ('buildings' in value) {
+    if (!Array.isArray(value.buildings) || !value.buildings.every(validateBuilding)) return false
+  }
   return true
 }
 
@@ -96,28 +98,37 @@ function validateOptionalBoolean(record: Record<string, unknown>, key: string): 
   return !(key in record) || typeof record[key] === 'boolean'
 }
 
+function validateOptionalString(record: Record<string, unknown>, key: string): boolean {
+  return !(key in record) || typeof record[key] === 'string'
+}
+
+function validateOptionalNumber(record: Record<string, unknown>, key: string): boolean {
+  return !(key in record) || (typeof record[key] === 'number' && Number.isFinite(record[key] as number))
+}
+
 function validatePersistedState(value: unknown): { ok: true; state: PersistedGameState } | { ok: false; error: string } {
   if (!isPlainObject(value)) {
     return { ok: false, error: 'Save file is missing mandate state data.' }
   }
 
-  if (typeof value.empireName !== 'string' || value.empireName.length === 0) {
-    return { ok: false, error: 'Save file is missing an empire name.' }
-  }
-  if (typeof value.tickCount !== 'number' || !Number.isFinite(value.tickCount)) {
-    return { ok: false, error: 'Save file has an invalid tick count.' }
-  }
-  if (typeof value.selectedPlanetId !== 'string') {
-    return { ok: false, error: 'Save file is missing a selected throne world.' }
-  }
-  if (!validateResources(value.resources)) {
+  if (!numericObjectValues(value.resources)) {
     return { ok: false, error: 'Save file has invalid resource totals.' }
   }
-  if (!validateFleet(value.fleet)) {
+  if (!numericObjectValues(value.fleet)) {
     return { ok: false, error: 'Save file has invalid fleet counts.' }
   }
   if (!Array.isArray(value.planets) || value.planets.length === 0 || !value.planets.every(validatePlanet)) {
     return { ok: false, error: 'Save file has invalid world data.' }
+  }
+
+  if (!validateOptionalString(value, 'empireName')) {
+    return { ok: false, error: 'Save file has an invalid empire name.' }
+  }
+  if (!validateOptionalNumber(value, 'tickCount')) {
+    return { ok: false, error: 'Save file has an invalid tick count.' }
+  }
+  if (!validateOptionalString(value, 'selectedPlanetId')) {
+    return { ok: false, error: 'Save file has an invalid selected throne world.' }
   }
   if (value.events !== undefined && !Array.isArray(value.events)) {
     return { ok: false, error: 'Save file has invalid chronicle entries.' }
@@ -135,6 +146,10 @@ function validatePersistedState(value: unknown): { ok: true; state: PersistedGam
   return { ok: true, state: value as PersistedGameState }
 }
 
+function isSupportedSaveVersion(version: unknown): version is number {
+  return typeof version === 'number' && Number.isInteger(version) && version >= 1 && version <= SAVE_FILE_VERSION
+}
+
 export function validateSave(raw: unknown): SaveValidationResult {
   if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ok: false, error: 'Save file is empty or malformed.' }
@@ -146,7 +161,7 @@ export function validateSave(raw: unknown): SaveValidationResult {
     if (record.format !== SAVE_FILE_FORMAT) {
       return { ok: false, error: 'This file is not a Galactic Empire mandate save.' }
     }
-    if (typeof record.version !== 'number' || record.version !== SAVE_FILE_VERSION) {
+    if (!isSupportedSaveVersion(record.version)) {
       return {
         ok: false,
         error: `Unsupported save version (expected ${SAVE_FILE_VERSION}).`,
@@ -160,7 +175,7 @@ export function validateSave(raw: unknown): SaveValidationResult {
       ok: true,
       file: {
         format: SAVE_FILE_FORMAT,
-        version: SAVE_FILE_VERSION,
+        version: record.version,
         exportedAt: typeof record.exportedAt === 'string' ? record.exportedAt : '',
         state: stateResult.state,
       },

@@ -787,8 +787,8 @@ export const useGameStore = create<GameStore>()(
         }
 
         try {
-          useBattleStore.setState({ battle: null, orbital: null, isDragging: false })
           const merged = mergePersistedSave(parsed.file.state, get())
+          useBattleStore.setState({ battle: null, orbital: null, isDragging: false })
           set({
             ...merged,
             events: [importSuccessEvent(merged.empireName), ...merged.events].slice(0, 50),

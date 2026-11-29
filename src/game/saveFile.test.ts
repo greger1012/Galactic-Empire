@@ -87,7 +87,15 @@ describe('validateSave', () => {
     })
     expect(result.ok).toBe(false)
     if (result.ok) return
-    expect(result.error).toMatch(/empire name|missing|invalid/i)
+    expect(result.error).toMatch(/world data|resource|fleet|missing mandate state/i)
+  })
+
+  it('accepts version 1 saves with valid state', () => {
+    const file = buildMandateSaveFile(createInitialState())
+    const result = validateSave({ ...file, version: 1 })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.file.version).toBe(1)
   })
 
   it('rejects unsupported save versions', () => {
@@ -96,5 +104,25 @@ describe('validateSave', () => {
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.error).toMatch(/unsupported save version/i)
+  })
+
+  it('accepts older-style sparse mandate state', () => {
+    const result = validateSave({
+      format: SAVE_FILE_FORMAT,
+      version: 1,
+      exportedAt: '2025-01-01T00:00:00.000Z',
+      state: {
+        resources: { minerals: 10, energy: 5 },
+        fleet: { scout: 1, frigate: 0 },
+        planets: [
+          {
+            id: 'terra-prime',
+            name: 'Terra Prime',
+            owner: 'player',
+          },
+        ],
+      },
+    })
+    expect(result.ok).toBe(true)
   })
 })
