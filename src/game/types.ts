@@ -1,4 +1,5 @@
 import type { TitheRate } from './tithe'
+import type { TradePriceIndices } from './tradeExchange'
 
 export type ResourceType = 'minerals' | 'energy' | 'food' | 'credits'
 
@@ -178,6 +179,7 @@ export interface ChronicleState {
 export interface GameState {
   empireName: string
   titheRate: TitheRate
+  tradePriceIndices: TradePriceIndices
   tickCount: number
   resources: Resources
   planets: Planet[]

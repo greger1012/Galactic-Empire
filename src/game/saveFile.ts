@@ -5,6 +5,7 @@ import { DEFAULT_COMBAT_TUTORIAL } from './combatTutorial'
 import { DEFAULT_CHRONICLE_STATE } from './chronicleMandates'
 import { migratePlanetsContentment } from './contentment'
 import { isTitheRate, normalizeTitheRate } from './tithe'
+import { normalizeTradePriceIndices, validateTradePriceIndices } from './tradeExchange'
 import {
   FOUNDING_SYSTEM_ID,
   migratePlanetsWithSystemId,
@@ -20,6 +21,7 @@ export type PersistedGameState = Pick<
   GameState,
   | 'empireName'
   | 'titheRate'
+  | 'tradePriceIndices'
   | 'tickCount'
   | 'resources'
   | 'planets'
@@ -154,6 +156,13 @@ function validatePersistedState(value: unknown): { ok: true; state: PersistedGam
   if ('titheRate' in value && value.titheRate !== undefined && !isTitheRate(value.titheRate)) {
     return { ok: false, error: 'Save file has an invalid tithe rate.' }
   }
+  if (
+    'tradePriceIndices' in value &&
+    value.tradePriceIndices !== undefined &&
+    validateTradePriceIndices(value.tradePriceIndices) === null
+  ) {
+    return { ok: false, error: 'Save file has invalid trade exchange price indices.' }
+  }
 
   return { ok: true, state: value as PersistedGameState }
 }
@@ -229,6 +238,7 @@ export function extractPersistedState(state: GameState) {
   return {
     empireName: state.empireName,
     titheRate: state.titheRate,
+    tradePriceIndices: state.tradePriceIndices,
     tickCount: state.tickCount,
     resources: state.resources,
     planets: state.planets,
@@ -302,6 +312,7 @@ export function mergePersistedSave(
     victoryKind: saved.victoryKind ?? null,
     victoryBannerDismissed: saved.victoryBannerDismissed ?? false,
     titheRate: normalizeTitheRate(saved.titheRate),
+    tradePriceIndices: normalizeTradePriceIndices(saved.tradePriceIndices),
   }
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_CONTENTMENT } from './contentment'
 import { DEFAULT_TITHE_RATE } from './tithe'
+import { createDefaultTradePriceIndices } from './tradeExchange'
 import { createInitialState } from './initialState'
 import {
   SAVE_FILE_FORMAT,
@@ -40,6 +41,11 @@ describe('mandate save export/import', () => {
     expect(merged.titheRate).toBe(DEFAULT_TITHE_RATE)
   })
 
+  it('defaults missing trade price indices when loading older saves', () => {
+    const merged = mergePersistedSave({ tickCount: 3 } as never, createInitialState())
+    expect(merged.tradePriceIndices).toEqual(createDefaultTradePriceIndices())
+  })
+
   it('fills missing planet contentment when loading older saves', () => {
     const home = createInitialState().planets.find((p) => p.id === 'terra-prime')
     if (!home) throw new Error('missing home')
@@ -59,6 +65,7 @@ describe('mandate save export/import', () => {
     expect(persisted.fleet).toEqual(state.fleet)
     expect(persisted.research).toEqual(state.research)
     expect(persisted.titheRate).toBe(state.titheRate)
+    expect(persisted.tradePriceIndices).toEqual(state.tradePriceIndices)
   })
 
   it('rejects malformed save JSON', () => {

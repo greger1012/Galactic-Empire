@@ -2558,6 +2558,101 @@
   line-height: 1.35;
 }
 
+.trade-exchange-panel {
+  border-color: rgba(212, 168, 83, 0.35);
+}
+
+.trade-exchange-intro {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: -0.25rem 0 0.65rem;
+  line-height: 1.4;
+}
+
+.trade-exchange-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.trade-exchange-card {
+  padding: 0.5rem 0.6rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.trade-exchange-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.45rem;
+  font-size: 0.85rem;
+}
+
+.trade-exchange-index {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-exchange-batch {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 0.5rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+
+.trade-exchange-batch:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.trade-exchange-batch-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.trade-exchange-trend {
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.trade-exchange-trend--up {
+  color: var(--warning, #d4a853);
+}
+
+.trade-exchange-trend--down {
+  color: #6ec4d8;
+}
+
+.trade-exchange-trend--flat {
+  color: var(--text-muted);
+}
+
+.trade-exchange-quotes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-exchange-actions {
+  display: flex;
+  gap: 0.35rem;
+  align-items: flex-start;
+}
+
+.trade-exchange-hint {
+  grid-column: 1 / -1;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
 .planet-system-context {
   font-size: 0.78rem;
   color: var(--text-muted);

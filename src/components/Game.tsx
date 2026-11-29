@@ -14,6 +14,7 @@ import { MandateGuide } from './MandateGuide'
 import { ResearchPanel } from './ResearchPanel'
 import { FactionPulseIndicator } from './FactionPulseIndicator'
 import { RivalMandatePanel } from './RivalMandatePanel'
+import { TradeExchangePanel } from './TradeExchangePanel'
 import { ResourceBar } from './ResourceBar'
 import { BattleOverlay } from './BattleOverlay'
 import { OrbitalOverlay } from './OrbitalOverlay'
@@ -77,6 +78,7 @@ export function Game() {
           <ChroniclePanel />
           <GalaxyMap />
           <RivalMandatePanel />
+          <TradeExchangePanel />
           <EventLog />
         </div>
         <div className="right-column">

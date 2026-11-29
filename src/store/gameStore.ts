@@ -66,6 +66,13 @@ import {
 } from '../game/starSystems'
 import { canAdvanceMandateCycle } from '../game/mandateClock'
 import { type TitheRate } from '../game/tithe'
+import {
+  driftTradePriceIndices,
+  executeTradeBuy,
+  executeTradeSell,
+  type TradeBatchSize,
+  type TradableResource,
+} from '../game/tradeExchange'
 import type { BuildingType, Fleet, GameState, ShipType, StellarMapView } from '../game/types'
 import { useBattleStore } from './battleStore'
 
@@ -85,6 +92,8 @@ interface GameActions {
   resetGame: () => void
   setEmpireName: (name: string) => void
   setTitheRate: (rate: TitheRate) => void
+  buyOnExchange: (resource: TradableResource, batchSize: TradeBatchSize) => void
+  sellOnExchange: (resource: TradableResource, batchSize: TradeBatchSize) => void
   dismissMandateGuide: () => void
   reopenMandateGuide: () => void
   dismissVictoryBanner: () => void
@@ -741,6 +750,8 @@ export const useGameStore = create<GameStore>()(
           }
         }
 
+        const tradePriceIndices = driftTradePriceIndices(state.tradePriceIndices)
+
         set(
           chroniclePatch(state, {
             tickCount: state.tickCount + 1,
@@ -748,6 +759,7 @@ export const useGameStore = create<GameStore>()(
             planets: tickPlanets,
             research,
             events,
+            tradePriceIndices,
           })
         )
       },
@@ -757,6 +769,26 @@ export const useGameStore = create<GameStore>()(
       setEmpireName: (name) => set({ empireName: name }),
 
       setTitheRate: (rate) => set({ titheRate: rate }),
+
+      buyOnExchange: (resource, batchSize) => {
+        const state = get()
+        const result = executeTradeBuy(state.resources, state.tradePriceIndices, resource, batchSize)
+        if (!result) return
+        set({
+          resources: result.resources,
+          tradePriceIndices: result.indices,
+        })
+      },
+
+      sellOnExchange: (resource, batchSize) => {
+        const state = get()
+        const result = executeTradeSell(state.resources, state.tradePriceIndices, resource, batchSize)
+        if (!result) return
+        set({
+          resources: result.resources,
+          tradePriceIndices: result.indices,
+        })
+      },
 
       dismissMandateGuide: () =>
         set((s) => ({ mandateGuide: { ...s.mandateGuide, dismissed: true } })),
