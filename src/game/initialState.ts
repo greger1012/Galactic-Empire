@@ -7,6 +7,7 @@ import { DEFAULT_TUTORIAL } from './tutorial'
 import { LORE, OPENING_CHRONICLE } from './lore'
 import { PLANET_LORE_NAMES } from './names'
 import { INITIAL_HOME_CONTENTMENT } from './contentment'
+import { DEFAULT_FLEET_BATTLE_DOCTRINE } from './doctrine'
 import { DEFAULT_TITHE_RATE } from './tithe'
 import { createDefaultTradePriceIndices } from './tradeExchange'
 import { FOUNDING_SYSTEM_ID, createInitialStarSystems } from './starSystems'
@@ -36,6 +37,7 @@ export function createInitialState(): GameState {
 
   return {
     empireName: LORE.empireDefaultName,
+    fleetBattleDoctrine: DEFAULT_FLEET_BATTLE_DOCTRINE,
     titheRate: DEFAULT_TITHE_RATE,
     tradePriceIndices: createDefaultTradePriceIndices(),
     tickCount: 0,

@@ -1,4 +1,5 @@
 import { DEFAULT_SQUAD_COOLDOWNS } from './abilities'
+import { type FleetBattleDoctrine, DEFAULT_FLEET_BATTLE_DOCTRINE } from '../game/doctrine'
 import { getDeepVoidCombatMult } from '../game/deepVoid'
 import type { TechModifiers } from '../game/research'
 import type { PlanetType } from '../game/types'
@@ -148,6 +149,7 @@ export interface BattleSetup {
   isFrontierBoss?: boolean
   /** Aegis from sibling contested worlds (included in defenseRating). */
   garrisonBonus?: number
+  fleetBattleDoctrine?: FleetBattleDoctrine
 }
 
 export function createBattle(setup: BattleSetup): BattleState {
@@ -165,6 +167,7 @@ export function createBattle(setup: BattleSetup): BattleState {
     orbitalChronicle,
     frontierWave = 0,
     isFrontierBoss = false,
+    fleetBattleDoctrine = DEFAULT_FLEET_BATTLE_DOCTRINE,
   } = setup
   const biome = BIOMES[planetType]
   const playerCount = getPlayerUnitCount(fleetPower, deploymentMult)
@@ -216,6 +219,7 @@ export function createBattle(setup: BattleSetup): BattleState {
     hostileRosterName: getHostileRosterName(planetType, enemyFactionId),
     enemyColor,
     playerSuppressionMult: mods.suppressionMult,
+    fleetBattleDoctrine,
     status: 'active',
     paused: false,
     units: [...playerUnits, ...enemyUnits],

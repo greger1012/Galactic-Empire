@@ -1,3 +1,4 @@
+import { resolveFleetBattleDamage } from '../../game/doctrine'
 import type { OrbitalTacticalState, VoidShipUnit, VoidTracer } from './types'
 
 function dist(ax: number, ay: number, bx: number, by: number): number {
@@ -58,7 +59,8 @@ function fireAtTarget(
   attacker: VoidShipUnit,
   target: VoidShipUnit,
   tracers: VoidTracer[],
-  tracerId: number
+  tracerId: number,
+  fleetBattleDoctrine: OrbitalTacticalState['fleetBattleDoctrine']
 ): number {
   const hit = Math.random() < 0.78
   tracers.push({
@@ -70,7 +72,15 @@ function fireAtTarget(
     team: attacker.team,
     life: 0.1,
   })
-  if (hit) target.health -= attacker.damage
+  if (hit) {
+    const damage = resolveFleetBattleDamage(
+      attacker.damage,
+      attacker.team,
+      target.team,
+      fleetBattleDoctrine
+    )
+    target.health -= damage
+  }
   return tracerId + 1
 }
 
@@ -78,7 +88,8 @@ function fireAtAegis(
   attacker: VoidShipUnit,
   state: OrbitalTacticalState,
   tracers: VoidTracer[],
-  tracerId: number
+  tracerId: number,
+  fleetBattleDoctrine: OrbitalTacticalState['fleetBattleDoctrine']
 ): number {
   if (dist(attacker.x, attacker.y, state.aegisX, state.aegisY) > attacker.range) return tracerId
   tracers.push({
@@ -91,12 +102,23 @@ function fireAtAegis(
     life: 0.12,
   })
   if (Math.random() < 0.82) {
-    state.aegisHp = Math.max(0, state.aegisHp - Math.floor(attacker.damage * 1.1))
+    const damage = resolveFleetBattleDamage(
+      Math.floor(attacker.damage * 1.1),
+      'player',
+      'enemy',
+      fleetBattleDoctrine
+    )
+    state.aegisHp = Math.max(0, state.aegisHp - damage)
   }
   return tracerId + 1
 }
 
-function aegisBattery(state: OrbitalTacticalState, dt: number, ships: VoidShipUnit[]): void {
+function aegisBattery(
+  state: OrbitalTacticalState,
+  dt: number,
+  ships: VoidShipUnit[],
+  fleetBattleDoctrine: OrbitalTacticalState['fleetBattleDoctrine']
+): void {
   if (state.aegisHp <= 0) return
   const interval = 2.2
   const pulse = Math.floor(state.elapsed / interval)
@@ -115,7 +137,8 @@ function aegisBattery(state: OrbitalTacticalState, dt: number, ships: VoidShipUn
     }
   }
   if (nd > 320) return
-  nearest.health -= 12 + Math.floor(state.aegisMaxHp / 80)
+  const rawBattery = 12 + Math.floor(state.aegisMaxHp / 80)
+  nearest.health -= resolveFleetBattleDamage(rawBattery, 'enemy', 'player', fleetBattleDoctrine)
   state.tracers.push({
     id: `aegis-${Date.now()}`,
     fromX: state.aegisX,
@@ -135,7 +158,7 @@ export function updateOrbitalTactical(state: OrbitalTacticalState, dt: number): 
   let tracerId = Date.now()
   const next: OrbitalTacticalState = { ...state, ships, tracers, elapsed: state.elapsed + dt }
 
-  aegisBattery(next, dt, ships)
+  aegisBattery(next, dt, ships, state.fleetBattleDoctrine)
 
   for (const unit of ships) {
     if (unit.health <= 0) continue
@@ -149,13 +172,13 @@ export function updateOrbitalTactical(state: OrbitalTacticalState, dt: number): 
     if (!target || target.health <= 0) target = nearestEnemy(unit, ships)
 
     if (target && dist(unit.x, unit.y, target.x, target.y) <= unit.range && unit.fireCooldown <= 0) {
-      tracerId = fireAtTarget(unit, target, tracers, tracerId)
+      tracerId = fireAtTarget(unit, target, tracers, tracerId, state.fleetBattleDoctrine)
       unit.fireCooldown = unit.fireInterval
       unit.shootTargetId = target.id
     } else if (unit.team === 'player' && next.aegisHp > 0 && unit.fireCooldown <= 0) {
       const enemiesAlive = ships.some((s) => s.team === 'enemy' && s.health > 0)
       if (!enemiesAlive || dist(unit.x, unit.y, next.aegisX, next.aegisY) <= unit.range) {
-        tracerId = fireAtAegis(unit, next, tracers, tracerId)
+        tracerId = fireAtAegis(unit, next, tracers, tracerId, state.fleetBattleDoctrine)
         unit.fireCooldown = unit.fireInterval * 1.05
       }
     }

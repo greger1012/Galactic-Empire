@@ -65,6 +65,7 @@ import {
   getStarSystem,
 } from '../game/starSystems'
 import { canAdvanceMandateCycle } from '../game/mandateClock'
+import { type FleetBattleDoctrine } from '../game/doctrine'
 import { type TitheRate } from '../game/tithe'
 import {
   driftTradePriceIndices,
@@ -92,6 +93,7 @@ interface GameActions {
   resetGame: () => void
   setEmpireName: (name: string) => void
   setTitheRate: (rate: TitheRate) => void
+  setFleetBattleDoctrine: (doctrine: FleetBattleDoctrine) => void
   buyOnExchange: (resource: TradableResource, batchSize: TradeBatchSize) => void
   sellOnExchange: (resource: TradableResource, batchSize: TradeBatchSize) => void
   dismissMandateGuide: () => void
@@ -769,6 +771,8 @@ export const useGameStore = create<GameStore>()(
       setEmpireName: (name) => set({ empireName: name }),
 
       setTitheRate: (rate) => set({ titheRate: rate }),
+
+      setFleetBattleDoctrine: (doctrine) => set({ fleetBattleDoctrine: doctrine }),
 
       buyOnExchange: (resource, batchSize) => {
         const state = get()

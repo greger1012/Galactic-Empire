@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_CONTENTMENT } from './contentment'
+import { DEFAULT_FLEET_BATTLE_DOCTRINE } from './doctrine'
 import { DEFAULT_TITHE_RATE } from './tithe'
 import { createDefaultTradePriceIndices } from './tradeExchange'
 import { createInitialState } from './initialState'
@@ -39,6 +40,11 @@ describe('mandate save export/import', () => {
   it('defaults missing tithe rate when loading older saves', () => {
     const merged = mergePersistedSave({ tickCount: 7 } as never, createInitialState())
     expect(merged.titheRate).toBe(DEFAULT_TITHE_RATE)
+  })
+
+  it('defaults missing fleet battle doctrine when loading older saves', () => {
+    const merged = mergePersistedSave({ tickCount: 9 } as never, createInitialState())
+    expect(merged.fleetBattleDoctrine).toBe(DEFAULT_FLEET_BATTLE_DOCTRINE)
   })
 
   it('defaults missing trade price indices when loading older saves', () => {

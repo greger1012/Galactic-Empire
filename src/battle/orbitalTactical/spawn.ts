@@ -1,6 +1,10 @@
 import { SHIP_INFO } from '../../game/constants'
 import type { Fleet } from '../../game/types'
 import type { TechModifiers } from '../../game/research'
+import {
+  DEFAULT_FLEET_BATTLE_DOCTRINE,
+  type FleetBattleDoctrine,
+} from '../../game/doctrine'
 import type { OrbitalDoctrine } from '../orbitalEngagement'
 import type { OrbitalTacticalState, VoidShipUnit } from './types'
 
@@ -87,7 +91,8 @@ export function createOrbitalTacticalBattle(
   fleet: Fleet,
   doctrine: OrbitalDoctrine,
   mods: TechModifiers,
-  enemyColor: string
+  enemyColor: string,
+  fleetBattleDoctrine: FleetBattleDoctrine = DEFAULT_FLEET_BATTLE_DOCTRINE
 ): OrbitalTacticalState {
   let playerShips: VoidShipUnit[] = []
   let idx = 0
@@ -118,6 +123,7 @@ export function createOrbitalTacticalBattle(
     planetName,
     enemyColor,
     doctrine,
+    fleetBattleDoctrine,
     aegisHp: aegisMaxHp,
     aegisMaxHp,
     aegisX: WIDTH - 48,

@@ -4,6 +4,7 @@ import { DEFAULT_MANDATE_GUIDE } from './mandateGuide'
 import { DEFAULT_COMBAT_TUTORIAL } from './combatTutorial'
 import { DEFAULT_CHRONICLE_STATE } from './chronicleMandates'
 import { migratePlanetsContentment } from './contentment'
+import { normalizeFleetBattleDoctrine } from './doctrine'
 import { isTitheRate, normalizeTitheRate } from './tithe'
 import { normalizeTradePriceIndices, validateTradePriceIndices } from './tradeExchange'
 import {
@@ -20,6 +21,7 @@ export const SAVE_STORAGE_KEY = 'galactic-empire-save-v2'
 export type PersistedGameState = Pick<
   GameState,
   | 'empireName'
+  | 'fleetBattleDoctrine'
   | 'titheRate'
   | 'tradePriceIndices'
   | 'tickCount'
@@ -237,6 +239,7 @@ export function validateSave(raw: unknown): SaveValidationResult {
 export function extractPersistedState(state: GameState) {
   return {
     empireName: state.empireName,
+    fleetBattleDoctrine: state.fleetBattleDoctrine,
     titheRate: state.titheRate,
     tradePriceIndices: state.tradePriceIndices,
     tickCount: state.tickCount,
@@ -311,6 +314,7 @@ export function mergePersistedSave(
     },
     victoryKind: saved.victoryKind ?? null,
     victoryBannerDismissed: saved.victoryBannerDismissed ?? false,
+    fleetBattleDoctrine: normalizeFleetBattleDoctrine(saved.fleetBattleDoctrine),
     titheRate: normalizeTitheRate(saved.titheRate),
     tradePriceIndices: normalizeTradePriceIndices(saved.tradePriceIndices),
   }

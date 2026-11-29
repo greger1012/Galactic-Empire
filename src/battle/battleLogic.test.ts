@@ -47,6 +47,7 @@ function makeBattle(overrides: Partial<BattleState>): BattleState {
     hostileRosterName: 'Hostiles',
     enemyColor: '#e55',
     playerSuppressionMult: 1,
+    fleetBattleDoctrine: 'balanced',
     status: 'active',
     paused: false,
     units: [],
