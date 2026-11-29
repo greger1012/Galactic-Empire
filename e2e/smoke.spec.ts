@@ -9,6 +9,24 @@ test('loads Ascendancy of Iron Suns shell', async ({ page }) => {
   await expect(bar.locator('.empire-name')).toHaveText('Solar Ascendancy')
 })
 
+test('new mandate confirm cancel keeps current progress', async ({ page }) => {
+  await page.goto('/')
+  const bar = page.locator('.resource-bar')
+  await expect(bar).toBeVisible({ timeout: 15_000 })
+  const tutorial = page.locator('.tutorial-overlay')
+  if (await tutorial.isVisible()) {
+    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await expect(tutorial).toBeHidden()
+  }
+  const empireName = await bar.locator('.empire-name').innerText()
+  await bar.getByRole('button', { name: 'New Mandate' }).click()
+  const dialog = page.locator('.confirm-dialog-layer')
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(bar.locator('.empire-name')).toHaveText(empireName)
+})
+
 test('shows warden tutorial on a fresh mandate', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.removeItem('galactic-empire-save-v2'))

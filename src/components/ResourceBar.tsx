@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import {
   calculateResourceCycleDeltas,
   formatResourceDelta,
@@ -8,6 +8,7 @@ import { LORE } from '../game/lore'
 import { getActiveStarSystemLabel } from '../game/galacticMandate'
 import { getTechModifiers } from '../game/research'
 import type { ResourceType } from '../game/types'
+import { ConfirmDialog } from './ConfirmDialog'
 import { MandateSaveControls } from './MandateSaveControls'
 import { useGameStore } from '../store/gameStore'
 
@@ -36,6 +37,7 @@ export function ResourceBar() {
     () => getActiveStarSystemLabel(useGameStore.getState()),
     [selectedSystemId, stellarMapView, starSystems]
   )
+  const [showNewMandateConfirm, setShowNewMandateConfirm] = useState(false)
 
   return (
     <header className="resource-bar" data-tutorial-id="resource-bar">
@@ -80,10 +82,26 @@ export function ResourceBar() {
       </div>
       <div className="resource-bar-actions">
         <MandateSaveControls />
-        <button className="btn btn-ghost" onClick={resetGame} title="Begin a new mandate">
+        <button
+          className="btn btn-ghost"
+          onClick={() => setShowNewMandateConfirm(true)}
+          title="Begin a new mandate"
+        >
           New Mandate
         </button>
       </div>
+      {showNewMandateConfirm && (
+        <ConfirmDialog
+          title="Begin a new mandate?"
+          message="This resets all progress, fleets, worlds, and chronicle records. Export a save first if you want a backup."
+          confirmLabel="Reset mandate"
+          onConfirm={() => {
+            resetGame()
+            setShowNewMandateConfirm(false)
+          }}
+          onCancel={() => setShowNewMandateConfirm(false)}
+        />
+      )}
     </header>
   )
 }
