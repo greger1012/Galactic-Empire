@@ -6,7 +6,7 @@ Priority top = next recommended slice. Agents: implement one **ready** item per 
 
 | Prio | Item | Why |
 |------|------|-----|
-| 1 | **Map keyboard shortcuts** | fit view, toggle galactic/system |
+| 1 | **Save export/import JSON** | playtest backups |
 
 ## Later
 
@@ -28,6 +28,7 @@ Priority top = next recommended slice. Agents: implement one **ready** item per 
 - Post-assault debrief card (orbital + ground summary)
 - Rival mandate board (pulse preview + reprisal risk)
 - Event log category filters (combat / cartography / rivals / empire)
+- Map keyboard shortcuts (F fit, G/S toggle views)
 
 ## Parked
 

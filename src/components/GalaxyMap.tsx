@@ -17,7 +17,14 @@ import {
 import type { Planet, StarSystem } from '../game/types'
 import { getGalacticMapCallout, getGalacticMandateFocus } from '../game/galacticMandate'
 import { getMandateFocus } from '../game/mandateGuide'
+import { useBattleStore } from '../store/battleStore'
 import { useFleetPower, useGameStore } from '../store/gameStore'
+
+function isMapShortcutBlocked(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable
+}
 
 const MIN_ZOOM = 0.35
 const MAX_ZOOM = 2.75
@@ -137,15 +144,22 @@ function GalacticChart({
   planets,
   selectedSystemId,
   onSelectSystem,
+  onRegisterFit,
 }: {
   starSystems: StarSystem[]
   planets: Planet[]
   selectedSystemId: string
   onSelectSystem: (id: string) => void
+  onRegisterFit: (fit: (() => void) | null) => void
 }) {
   const bounds = useMemo(() => getGalacticMapBounds(starSystems), [starSystems])
   const lanes = useMemo(() => getHyperlanePairs(starSystems), [starSystems])
   const viewport = useMapViewport(bounds.widthPx, bounds.heightPx, 'galaxy')
+
+  useEffect(() => {
+    onRegisterFit(viewport.fitMapToViewport)
+    return () => onRegisterFit(null)
+  }, [onRegisterFit, viewport.fitMapToViewport])
 
   const handleSystemClick = (system: StarSystem) => {
     if (viewport.dragRef.current.moved) return
@@ -154,7 +168,9 @@ function GalacticChart({
 
   return (
     <>
-      <p className="galaxy-map-hint">Galactic chart · drag to pan · scroll to zoom · select a charted star</p>
+      <p className="galaxy-map-hint">
+        Galactic chart · drag to pan · scroll to zoom · <kbd>F</kbd> fit · select a charted star
+      </p>
       <div
         ref={viewport.viewportRef}
         className="galaxy-map galactic-chart"
@@ -230,14 +246,21 @@ function SystemChart({
   planets,
   selectedPlanetId,
   onSelectPlanet,
+  onRegisterFit,
 }: {
   system: StarSystem
   planets: Planet[]
   selectedPlanetId: string
   onSelectPlanet: (id: string) => void
+  onRegisterFit: (fit: (() => void) | null) => void
 }) {
   const bounds = useMemo(() => getGalaxyMapBounds(planets), [planets])
   const viewport = useMapViewport(bounds.widthPx, bounds.heightPx, system.id)
+
+  useEffect(() => {
+    onRegisterFit(viewport.fitMapToViewport)
+    return () => onRegisterFit(null)
+  }, [onRegisterFit, viewport.fitMapToViewport])
   const centerX = bounds.toLocalX(50)
   const centerY = bounds.toLocalY(50)
 
@@ -249,7 +272,7 @@ function SystemChart({
   return (
     <>
       <p className="galaxy-map-hint">
-        {system.name} · {system.starLabel} · drag to pan · scroll to zoom
+        {system.name} · {system.starLabel} · drag to pan · scroll to zoom · <kbd>F</kbd> fit
       </p>
       <div
         ref={viewport.viewportRef}
@@ -337,6 +360,42 @@ export function GalaxyMap() {
     ? ENEMY_FACTIONS.find((f) => f.id === selectedPlanet.enemyFaction)
     : undefined
 
+  const fitMapRef = useRef<(() => void) | null>(null)
+  const registerFit = useCallback((fit: (() => void) | null) => {
+    fitMapRef.current = fit
+  }, [])
+  const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
+  const combatOpen = useBattleStore(
+    (s) => (s.battle?.active ?? false) || (s.orbital?.active ?? false)
+  )
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!tutorialCompleted || combatOpen) return
+      if (isMapShortcutBlocked(event.target)) return
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+
+      const key = event.key.toLowerCase()
+      if (key === 'f') {
+        event.preventDefault()
+        fitMapRef.current?.()
+        return
+      }
+      if (key === 'g') {
+        event.preventDefault()
+        setStellarMapView('galaxy')
+        return
+      }
+      if (key === 's' && activeSystem?.charted) {
+        event.preventDefault()
+        setStellarMapView('system')
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activeSystem?.charted, combatOpen, setStellarMapView, tutorialCompleted])
+
   return (
     <section
       className={`panel galaxy-panel${mandateFocus === 'invasion' || galacticFocus === 'galacticChart' ? ' mandate-focus' : ''}`}
@@ -363,6 +422,10 @@ export function GalaxyMap() {
         </div>
       </div>
 
+      <p className="galaxy-map-shortcuts" aria-hidden="true">
+        Keyboard: <kbd>F</kbd> fit view · <kbd>G</kbd> galactic chart · <kbd>S</kbd> star system
+      </p>
+
       <div className="galaxy-stats">
         <span className="player-count">Star systems charted: {chartedCount}/{starSystems.length}</span>
         <span className="player-count">Throne worlds: {playerPlanets.length}</span>
@@ -382,6 +445,7 @@ export function GalaxyMap() {
           planets={planets}
           selectedSystemId={selectedSystemId}
           onSelectSystem={selectStarSystem}
+          onRegisterFit={registerFit}
         />
       ) : activeSystem ? (
         <SystemChart
@@ -389,6 +453,7 @@ export function GalaxyMap() {
           planets={systemPlanets}
           selectedPlanetId={selectedPlanetId}
           onSelectPlanet={selectPlanet}
+          onRegisterFit={registerFit}
         />
       ) : (
         <p className="galaxy-map-hint">Chart a star system from the galactic view to inspect worlds.</p>
