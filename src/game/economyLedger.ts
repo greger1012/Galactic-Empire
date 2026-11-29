@@ -1,0 +1,285 @@
+import {
+  BUILDING_INFO,
+  PLANET_TYPE_INFO,
+} from './constants'
+import {
+  contentmentProductionMult,
+  getContentmentLabel,
+  resolvePlanetContentment,
+  type ContentmentLabel,
+} from './contentment'
+import { occupationProductionMult } from './conquestReprisal'
+import { getTechModifiers, type TechModifiers } from './research'
+import { DEFAULT_TITHE_RATE, type TitheRate, titheCreditMultiplier } from './tithe'
+import {
+  designationResourceMult,
+  designationRetoolingMult,
+  resolvePlanetDesignation,
+  WORLD_DESIGNATION_LABELS,
+} from './worldDesignation'
+import type { Planet, ProductionRates } from './types'
+
+export const LEDGER_RESOURCES: (keyof ProductionRates)[] = [
+  'minerals',
+  'energy',
+  'food',
+  'credits',
+]
+
+export function emptyProductionRates(): ProductionRates {
+  return { minerals: 0, energy: 0, food: 0, credits: 0 }
+}
+
+export interface PlanetLedgerMultipliers {
+  occupation: number
+  contentment: number
+  retooling: number
+  designation: ProductionRates
+  combinedPlanet: number
+}
+
+export interface EconomyLedgerPlanetRow {
+  planetId: string
+  planetName: string
+  designationLabel: string
+  contentmentLabel: ContentmentLabel
+  contentmentValue: number
+  baseOutput: ProductionRates
+  multipliers: PlanetLedgerMultipliers
+  preEmpireOutput: ProductionRates
+  finalOutput: ProductionRates
+  consumption: ProductionRates
+  net: ProductionRates
+}
+
+export interface EconomyLedgerEmpireMultipliers {
+  mineralMult: number
+  energyMult: number
+  foodMult: number
+  creditMult: number
+  titheCreditMult: number
+}
+
+export interface EconomyLedgerTotals {
+  baseOutput: ProductionRates
+  preEmpireOutput: ProductionRates
+  finalOutput: ProductionRates
+  consumption: ProductionRates
+  net: ProductionRates
+}
+
+export interface EconomyLedgerHighlights {
+  topProducerId: Partial<Record<keyof ProductionRates, string>>
+  topDrainId: Partial<Record<keyof ProductionRates, string>>
+}
+
+export interface EconomyLedgerCycle {
+  production: ProductionRates
+  consumption: ProductionRates
+  net: ProductionRates
+}
+
+export interface EconomyLedger {
+  rows: EconomyLedgerPlanetRow[]
+  empireMultipliers: EconomyLedgerEmpireMultipliers
+  totals: EconomyLedgerTotals
+  highlights: EconomyLedgerHighlights
+  cycle: EconomyLedgerCycle
+}
+
+function empireMultForResource(
+  resource: keyof ProductionRates,
+  mods: TechModifiers,
+  titheCreditMult: number
+): number {
+  if (resource === 'minerals') return mods.mineralMult
+  if (resource === 'energy') return mods.energyMult
+  if (resource === 'food') return mods.foodMult
+  return mods.creditMult * titheCreditMult
+}
+
+export function computePlanetConsumption(planet: Planet): ProductionRates {
+  const consumption = emptyProductionRates()
+  if (planet.owner !== 'player') return consumption
+
+  const typeInfo = PLANET_TYPE_INFO[planet.type]
+  const foodDemandMultiplier = 1 + (1 - typeInfo.survivability) * 1.5
+
+  for (const building of planet.buildings) {
+    const info = BUILDING_INFO[building.type]
+    if (info.consumes) {
+      for (const [key, value] of Object.entries(info.consumes)) {
+        consumption[key as keyof ProductionRates] += value * building.level
+      }
+    }
+  }
+
+  consumption.food += Math.ceil((planet.population / 1000) * foodDemandMultiplier)
+  return consumption
+}
+
+export function computePlanetPreEmpireProduction(planet: Planet): {
+  baseOutput: ProductionRates
+  multipliers: PlanetLedgerMultipliers
+  preEmpireOutput: ProductionRates
+} {
+  const baseOutput = emptyProductionRates()
+  const preEmpireOutput = emptyProductionRates()
+
+  if (planet.owner !== 'player') {
+    return {
+      baseOutput,
+      multipliers: {
+        occupation: 1,
+        contentment: 1,
+        retooling: 1,
+        designation: emptyProductionRates(),
+        combinedPlanet: 1,
+      },
+      preEmpireOutput,
+    }
+  }
+
+  const typeInfo = PLANET_TYPE_INFO[planet.type]
+  const occupation = occupationProductionMult(planet)
+  const contentment = contentmentProductionMult(planet)
+  const retooling = designationRetoolingMult(planet)
+  const combinedPlanet = occupation * contentment * retooling
+
+  const designation: ProductionRates = {
+    minerals: designationResourceMult(planet, 'minerals'),
+    energy: designationResourceMult(planet, 'energy'),
+    food: designationResourceMult(planet, 'food'),
+    credits: designationResourceMult(planet, 'credits'),
+  }
+
+  for (const building of planet.buildings) {
+    const info = BUILDING_INFO[building.type]
+    if (!info.produces) continue
+    for (const [key, value] of Object.entries(info.produces)) {
+      const resource = key as keyof ProductionRates
+      let amount = value * building.level
+      if (resource === 'minerals') amount *= typeInfo.mineralBonus
+      if (resource === 'energy') amount *= typeInfo.energyBonus
+      if (resource === 'food') amount *= typeInfo.foodBonus
+      if (resource === 'credits') amount *= typeInfo.creditBonus
+      amount *= designation[resource]
+      baseOutput[resource] += amount
+      preEmpireOutput[resource] += amount * combinedPlanet
+    }
+  }
+
+  if (typeInfo.strategicBonus > 0) {
+    const creditBase = (typeInfo.strategicBonus / 5) * designation.credits
+    baseOutput.credits += creditBase
+    preEmpireOutput.credits += creditBase * combinedPlanet
+  }
+
+  return {
+    baseOutput,
+    multipliers: { occupation, contentment, retooling, designation, combinedPlanet },
+    preEmpireOutput,
+  }
+}
+
+export function buildEconomyLedger(
+  planets: Planet[],
+  mods: TechModifiers = getTechModifiers([]),
+  titheRate: TitheRate = DEFAULT_TITHE_RATE
+): EconomyLedger {
+  const titheCreditMult = titheCreditMultiplier(titheRate)
+  const empireMultipliers: EconomyLedgerEmpireMultipliers = {
+    mineralMult: mods.mineralMult,
+    energyMult: mods.energyMult,
+    foodMult: mods.foodMult,
+    creditMult: mods.creditMult,
+    titheCreditMult,
+  }
+
+  const rows: EconomyLedgerPlanetRow[] = []
+  const totals = {
+    baseOutput: emptyProductionRates(),
+    preEmpireOutput: emptyProductionRates(),
+    finalOutput: emptyProductionRates(),
+    consumption: emptyProductionRates(),
+    net: emptyProductionRates(),
+  }
+
+  for (const planet of planets) {
+    if (planet.owner !== 'player') continue
+
+    const { baseOutput, multipliers, preEmpireOutput } = computePlanetPreEmpireProduction(planet)
+    const consumption = computePlanetConsumption(planet)
+    const finalOutput = emptyProductionRates()
+    const net = emptyProductionRates()
+
+    for (const resource of LEDGER_RESOURCES) {
+      const empireMult = empireMultForResource(resource, mods, titheCreditMult)
+      finalOutput[resource] = preEmpireOutput[resource] * empireMult
+      net[resource] = finalOutput[resource] - consumption[resource]
+
+      totals.baseOutput[resource] += baseOutput[resource]
+      totals.preEmpireOutput[resource] += preEmpireOutput[resource]
+      totals.finalOutput[resource] += finalOutput[resource]
+      totals.consumption[resource] += consumption[resource]
+      totals.net[resource] += net[resource]
+    }
+
+    const designationId = resolvePlanetDesignation(planet)
+    const contentmentValue = resolvePlanetContentment(planet)
+
+    rows.push({
+      planetId: planet.id,
+      planetName: planet.name,
+      designationLabel: WORLD_DESIGNATION_LABELS[designationId],
+      contentmentLabel: getContentmentLabel(contentmentValue),
+      contentmentValue,
+      baseOutput,
+      multipliers,
+      preEmpireOutput,
+      finalOutput,
+      consumption,
+      net,
+    })
+  }
+
+  const cycle: EconomyLedgerCycle = {
+    production: { ...totals.finalOutput },
+    consumption: { ...totals.consumption },
+    net: { ...totals.net },
+  }
+
+  const highlights: EconomyLedgerHighlights = {
+    topProducerId: {},
+    topDrainId: {},
+  }
+
+  for (const resource of LEDGER_RESOURCES) {
+    let bestProd = -Infinity
+    let bestProdId: string | undefined
+    let bestDrain = -Infinity
+    let bestDrainId: string | undefined
+
+    for (const row of rows) {
+      if (row.finalOutput[resource] > bestProd) {
+        bestProd = row.finalOutput[resource]
+        bestProdId = row.planetId
+      }
+      if (row.consumption[resource] > bestDrain) {
+        bestDrain = row.consumption[resource]
+        bestDrainId = row.planetId
+      }
+    }
+
+    if (bestProdId != null && bestProd > 0) highlights.topProducerId[resource] = bestProdId
+    if (bestDrainId != null && bestDrain > 0) highlights.topDrainId[resource] = bestDrainId
+  }
+
+  return {
+    rows,
+    empireMultipliers,
+    totals,
+    highlights,
+    cycle,
+  }
+}
