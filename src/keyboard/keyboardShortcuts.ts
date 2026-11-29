@@ -1,0 +1,64 @@
+export const GAME_PANEL_SHORTCUTS = [
+  { digit: '1', label: 'Mandate briefing', selector: '[data-tutorial-id="mandate-guide"]' },
+  { digit: '2', label: 'Throne mandate', selector: '[data-tutorial-id="galactic-mandate"]' },
+  { digit: '3', label: 'Imperial chronicles', selector: '#chronicle-panel' },
+  { digit: '4', label: 'Stellar cartograph', selector: '[data-tutorial-id="galaxy-panel"]' },
+  { digit: '5', label: 'Rival mandate board', selector: '[data-tutorial-id="rival-mandate-board"]' },
+  { digit: '6', label: 'Event chronicle', selector: '[data-tutorial-id="event-log"]' },
+  { digit: '7', label: 'Selected world', selector: '[data-tutorial-id="planet-panel"]' },
+  { digit: '8', label: 'Voidfleet armada', selector: '.fleet-panel' },
+  { digit: '9', label: 'Noospheric research', selector: '.research-panel' },
+] as const
+
+export const MAP_VIEW_SHORTCUTS = [
+  { key: 'G', label: 'Galactic chart view' },
+  { key: 'S', label: 'Star system view' },
+  { key: 'F', label: 'Fit map to viewport' },
+] as const
+
+export type KeyboardShortcutAction =
+  | { type: 'open-help' }
+  | { type: 'close-help' }
+  | { type: 'focus-panel'; digit: string }
+  | { type: 'ignore' }
+
+export function isEditableShortcutTarget(target: EventTarget | null): boolean {
+  if (target == null || typeof target !== 'object') return false
+  const element = target as { tagName?: string; isContentEditable?: boolean }
+  if (typeof element.tagName !== 'string') return false
+  const tag = element.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA' || Boolean(element.isContentEditable)
+}
+
+export function isModalShortcutContextActive(): boolean {
+  if (typeof document === 'undefined') return false
+  return (
+    document.querySelector('.confirm-dialog-layer') != null ||
+    document.querySelector('.keyboard-shortcuts-layer') != null ||
+    document.querySelector('.tutorial-overlay') != null ||
+    document.querySelector('.battle-overlay') != null
+  )
+}
+
+export function resolveKeyboardShortcutKey(key: string, helpOpen: boolean): KeyboardShortcutAction {
+  if (helpOpen) {
+    if (key === 'Escape') return { type: 'close-help' }
+    return { type: 'ignore' }
+  }
+
+  if (key === '?') return { type: 'open-help' }
+
+  const panel = GAME_PANEL_SHORTCUTS.find((entry) => entry.digit === key)
+  if (panel) return { type: 'focus-panel', digit: panel.digit }
+
+  return { type: 'ignore' }
+}
+
+export function scrollToPanelShortcut(digit: string): boolean {
+  const panel = GAME_PANEL_SHORTCUTS.find((entry) => entry.digit === digit)
+  if (!panel) return false
+  const element = document.querySelector(panel.selector)
+  if (!(element instanceof HTMLElement)) return false
+  element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  return true
+}
