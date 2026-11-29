@@ -13,14 +13,15 @@ const stock: Resources = {
   energy: 50,
   food: 30,
   credits: 10,
+  alloys: 0,
 }
 
 describe('getResourceShortfalls', () => {
   it('returns empty when affordable', () => {
-    expect(getResourceShortfalls(stock, { minerals: 40, energy: 20, food: 0, credits: 5 })).toEqual(
-      []
-    )
-    expect(isAffordable(stock, { minerals: 40, energy: 20, food: 0, credits: 5 })).toBe(true)
+    expect(
+      getResourceShortfalls(stock, { minerals: 40, energy: 20, food: 0, credits: 5, alloys: 0 })
+    ).toEqual([])
+    expect(isAffordable(stock, { minerals: 40, energy: 20, food: 0, credits: 5, alloys: 0 })).toBe(true)
   })
 
   it('reports exact missing amount for one resource', () => {
@@ -29,13 +30,14 @@ describe('getResourceShortfalls', () => {
       energy: 0,
       food: 0,
       credits: 0,
+      alloys: 0,
     })
     expect(shortfalls).toEqual([{ resource: 'minerals', missing: 50 }])
     expect(formatShortfallHint(shortfalls)).toBe('Need 50 more Adamant')
   })
 
   it('lists every resource that is short', () => {
-    const cost: Resources = { minerals: 200, energy: 80, food: 0, credits: 25 }
+    const cost: Resources = { minerals: 200, energy: 80, food: 0, credits: 25, alloys: 0 }
     const shortfalls = getResourceShortfalls(stock, cost)
     expect(shortfalls).toEqual([
       { resource: 'minerals', missing: 100 },
@@ -57,6 +59,7 @@ describe('getResourceShortfalls', () => {
       energy: 0,
       food: 0,
       credits: 0,
+      alloys: 0,
     })
     expect(shortfalls).toEqual([{ resource: 'minerals', missing: 40 }])
     expect(formatShortfallHint(shortfalls)).toBe('Need 40 more Adamant')
@@ -66,34 +69,34 @@ describe('getResourceShortfalls', () => {
 
   it('ignores zero or absent need on cost keys', () => {
     expect(
-      getResourceShortfalls(stock, { minerals: 0, energy: 0, food: 0, credits: 0 })
+      getResourceShortfalls(stock, { minerals: 0, energy: 0, food: 0, credits: 0, alloys: 0 })
     ).toEqual([])
     expect(
-      getResourceShortfalls(stock, { minerals: 50, energy: 0, food: 0, credits: 0 })
+      getResourceShortfalls(stock, { minerals: 50, energy: 0, food: 0, credits: 0, alloys: 0 })
     ).toEqual([])
   })
 })
 
-const flatRates = { minerals: 10, energy: 5, food: 3, credits: 2 }
+const flatRates = { minerals: 10, energy: 5, food: 3, credits: 2, alloys: 0 }
 
 describe('getCyclesUntilAffordable', () => {
   it('returns 0 when already affordable', () => {
     expect(
-      getCyclesUntilAffordable(stock, { minerals: 40, energy: 20, food: 0, credits: 5 }, flatRates)
+      getCyclesUntilAffordable(stock, { minerals: 40, energy: 20, food: 0, credits: 5, alloys: 0 }, flatRates)
     ).toBe(0)
   })
 
   it('ceil-divides a single short resource', () => {
     expect(
-      getCyclesUntilAffordable(stock, { minerals: 150, energy: 0, food: 0, credits: 0 }, flatRates)
+      getCyclesUntilAffordable(stock, { minerals: 150, energy: 0, food: 0, credits: 0, alloys: 0 }, flatRates)
     ).toBe(5)
     expect(
-      getCyclesUntilAffordable(stock, { minerals: 151, energy: 0, food: 0, credits: 0 }, flatRates)
+      getCyclesUntilAffordable(stock, { minerals: 151, energy: 0, food: 0, credits: 0, alloys: 0 }, flatRates)
     ).toBe(6)
   })
 
   it('uses the max across multiple short resources', () => {
-    const cost: Resources = { minerals: 200, energy: 80, food: 0, credits: 25 }
+    const cost: Resources = { minerals: 200, energy: 80, food: 0, credits: 25, alloys: 0 }
     expect(getCyclesUntilAffordable(stock, cost, flatRates)).toBe(10)
   })
 
@@ -101,14 +104,14 @@ describe('getCyclesUntilAffordable', () => {
     expect(
       getCyclesUntilAffordable(
         stock,
-        { minerals: 150, energy: 0, food: 0, credits: 0 },
+        { minerals: 150, energy: 0, food: 0, credits: 0, alloys: 0 },
         { ...flatRates, minerals: 0 }
       )
     ).toBeNull()
     expect(
       getCyclesUntilAffordable(
         stock,
-        { minerals: 150, energy: 0, food: 0, credits: 0 },
+        { minerals: 150, energy: 0, food: 0, credits: 0, alloys: 0 },
         { ...flatRates, minerals: -1 }
       )
     ).toBeNull()
@@ -118,7 +121,7 @@ describe('getCyclesUntilAffordable', () => {
     expect(
       getCyclesUntilAffordable(
         stock,
-        { minerals: 140, energy: 0, food: 0, credits: 0 },
+        { minerals: 140, energy: 0, food: 0, credits: 0, alloys: 0 },
         { ...flatRates, minerals: 13.5 }
       )
     ).toBe(3)
@@ -130,7 +133,7 @@ describe('formatAffordabilityHint', () => {
     expect(
       formatAffordabilityHint(
         stock,
-        { minerals: 150, energy: 0, food: 0, credits: 0 },
+        { minerals: 150, energy: 0, food: 0, credits: 0, alloys: 0 },
         flatRates
       )
     ).toBe('Need 50 more Adamant (~5 cycles)')
@@ -140,7 +143,7 @@ describe('formatAffordabilityHint', () => {
     expect(
       formatAffordabilityHint(
         stock,
-        { minerals: 150, energy: 0, food: 0, credits: 0 },
+        { minerals: 150, energy: 0, food: 0, credits: 0, alloys: 0 },
         { ...flatRates, minerals: 0 }
       )
     ).toBe('Need 50 more Adamant (not increasing)')
@@ -152,8 +155,9 @@ describe('formatAffordabilityHint', () => {
       energy: 0,
       food: 0,
       credits: 0,
+      alloys: 0,
     })
-    expect(formatAffordabilityHint(stock, { minerals: 150, energy: 0, food: 0, credits: 0 })).toBe(
+    expect(formatAffordabilityHint(stock, { minerals: 150, energy: 0, food: 0, credits: 0, alloys: 0 })).toBe(
       formatShortfallHint(shortfalls)
     )
   })

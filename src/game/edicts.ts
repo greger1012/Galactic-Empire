@@ -33,11 +33,11 @@ export const BREAD_AND_CIRCUSES_CYCLE_COST = 15
 export const MARTIAL_LAW_CONTENTMENT_FLOOR = 25
 
 const EDICT_EMPIRE_MULT: Record<ImperialEdict, ProductionRates> = {
-  none: { minerals: 1, energy: 1, food: 1, credits: 1 },
-  'war-economy': { minerals: 1.1, energy: 1.1, food: 1, credits: 0.95 },
-  'bread-and-circuses': { minerals: 1, energy: 1, food: 1, credits: 1 },
-  'martial-law': { minerals: 0.95, energy: 0.95, food: 0.95, credits: 0.95 },
-  'free-markets': { minerals: 1, energy: 1, food: 0.95, credits: 1.1 },
+  none: { minerals: 1, energy: 1, food: 1, credits: 1, alloys: 1 },
+  'war-economy': { minerals: 1.1, energy: 1.1, food: 1, credits: 0.95, alloys: 1.1 },
+  'bread-and-circuses': { minerals: 1, energy: 1, food: 1, credits: 1, alloys: 1 },
+  'martial-law': { minerals: 0.95, energy: 0.95, food: 0.95, credits: 0.95, alloys: 1 },
+  'free-markets': { minerals: 1, energy: 1, food: 0.95, credits: 1.1, alloys: 1 },
 }
 
 const EDICT_CONTENTMENT_DELTA: Partial<Record<ImperialEdict, number>> = {
@@ -151,6 +151,7 @@ export function formatEdictEffectSummary(edict: ImperialEdict): string {
   if (mult.energy !== 1) parts.push(`Energy ${formatPct(mult.energy)}`)
   if (mult.food !== 1) parts.push(`Food ${formatPct(mult.food)}`)
   if (mult.credits !== 1) parts.push(`Credits ${formatPct(mult.credits)}`)
+  if (mult.alloys !== 1) parts.push(`Alloys ${formatPct(mult.alloys)}`)
   if (edict === 'bread-and-circuses') {
     parts.push(`${BREAD_AND_CIRCUSES_CYCLE_COST} cr/cycle`)
   }

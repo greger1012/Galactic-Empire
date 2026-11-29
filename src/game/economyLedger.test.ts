@@ -34,7 +34,7 @@ function expectLedgerMatchesCycle(
       acc[r] = ledger.rows.reduce((s, row) => s + row.finalOutput[r], 0)
       return acc
     },
-    { minerals: 0, energy: 0, food: 0, credits: 0 }
+    { minerals: 0, energy: 0, food: 0, credits: 0, alloys: 0 }
   )
   for (const resource of LEDGER_RESOURCES) {
     expect(sumFinal[resource]).toBeCloseTo(ledger.totals.finalOutput[resource])

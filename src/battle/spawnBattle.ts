@@ -151,6 +151,7 @@ export interface BattleSetup {
   garrisonBonus?: number
   fleetBattleDoctrine?: FleetBattleDoctrine
   fleetBattleXp?: number
+  fleetAlloyPlating?: boolean
 }
 
 export function createBattle(setup: BattleSetup): BattleState {
@@ -170,6 +171,7 @@ export function createBattle(setup: BattleSetup): BattleState {
     isFrontierBoss = false,
     fleetBattleDoctrine = DEFAULT_FLEET_BATTLE_DOCTRINE,
     fleetBattleXp = 0,
+    fleetAlloyPlating = false,
   } = setup
   const biome = BIOMES[planetType]
   const playerCount = getPlayerUnitCount(fleetPower, deploymentMult)
@@ -223,6 +225,7 @@ export function createBattle(setup: BattleSetup): BattleState {
     playerSuppressionMult: mods.suppressionMult,
     fleetBattleDoctrine,
     fleetBattleXp,
+    fleetAlloyPlating,
     status: 'active',
     paused: false,
     units: [...playerUnits, ...enemyUnits],

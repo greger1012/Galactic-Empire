@@ -45,6 +45,7 @@ describe('faction pulse cadence', () => {
       energy: 100,
       food: 50,
       credits: 80,
+      alloys: 0,
     })
     const after = result.planets.find((p) => p.id === enemyPlanets[0].id)!.defenseRating
     expect(after).toBeGreaterThanOrEqual(before)

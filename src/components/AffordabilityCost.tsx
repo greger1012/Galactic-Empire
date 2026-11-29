@@ -1,5 +1,6 @@
 import { useId, useMemo, type ReactNode } from 'react'
 import {
+  RESOURCE_TYPES,
   formatAffordabilityHint,
   getResourceShortfalls,
   isAffordable,
@@ -11,6 +12,7 @@ const RESOURCE_ICONS: Record<ResourceType, string> = {
   energy: '⚡',
   food: '🌾',
   credits: '⚜️',
+  alloys: '🔩',
 }
 
 export function useResourceAffordability(
@@ -37,10 +39,9 @@ export function ResourceCostLine({
   cost: Resources
   shortResources: Set<ResourceType>
 }) {
-  const parts: ResourceType[] = ['minerals', 'energy', 'food', 'credits']
   return (
     <span className="cost">
-      {parts.map((resource) => {
+      {RESOURCE_TYPES.map((resource) => {
         const amount = cost[resource]
         if (amount <= 0) return null
         const short = shortResources.has(resource)

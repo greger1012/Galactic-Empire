@@ -20,6 +20,7 @@ const RESOURCE_ICONS: Record<TradableResource, string> = {
   minerals: '⛏️',
   energy: '⚡',
   food: '🌾',
+  alloys: '🔩',
 }
 
 const TREND_GLYPH: Record<ReturnType<typeof getPriceTrend>, string> = {

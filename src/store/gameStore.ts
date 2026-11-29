@@ -18,6 +18,12 @@ import {
   getTotalShips,
   subtractResources,
 } from '../game/engine'
+import { computeFoundryInputRatio, foundryInputShortageMessage } from '../game/economyLedger'
+import {
+  alloyPlatingRefitMessage,
+  canRefitAlloyPlating,
+  getAlloyPlatingCost,
+} from '../game/alloyPlating'
 import { conquestContentmentStart, tickPlanetContentment } from '../game/contentment'
 import { runFactionPulse } from '../game/factionPulse'
 import { createInitialState } from '../game/initialState'
@@ -147,6 +153,7 @@ interface GameActions {
   setTitheRate: (rate: TitheRate) => void
   setImperialEdict: (edict: ImperialEdict) => void
   setFleetBattleDoctrine: (doctrine: FleetBattleDoctrine) => void
+  refitAlloyPlating: () => void
   buyOnExchange: (resource: TradableResource, batchSize: TradeBatchSize) => void
   sellOnExchange: (resource: TradableResource, batchSize: TradeBatchSize) => void
   dismissMandateGuide: () => void
@@ -645,6 +652,7 @@ export const useGameStore = create<GameStore>()(
           energy: state.resources.energy + refund.energy,
           food: state.resources.food + refund.food,
           credits: state.resources.credits + refund.credits,
+          alloys: state.resources.alloys + refund.alloys,
         }
         const events = [
           createEvent('warning', greatWorkCancelMessage(planet.name, def.name)),
@@ -847,14 +855,24 @@ export const useGameStore = create<GameStore>()(
           state.planets,
           mods,
           state.titheRate,
-          state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT
+          state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
+          state.resources
         )
+        const foundryInputRatio = computeFoundryInputRatio(
+          state.planets,
+          mods,
+          state.titheRate,
+          state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
+          state.resources
+        )
+        const foundryInputShortage = foundryInputRatio < 1
 
         let resources = {
           minerals: Math.max(0, state.resources.minerals + netProduction.minerals),
           energy: Math.max(0, state.resources.energy + netProduction.energy),
           food: Math.max(0, state.resources.food + netProduction.food),
           credits: Math.max(0, state.resources.credits + netProduction.credits),
+          alloys: Math.max(0, state.resources.alloys + netProduction.alloys),
         }
 
         const breadAndCircusesActive =
@@ -875,6 +893,13 @@ export const useGameStore = create<GameStore>()(
             ...resources,
             credits: Math.max(0, resources.credits - BREAD_AND_CIRCUSES_CYCLE_COST),
           }
+        }
+
+        if (foundryInputShortage && !state.foundryInputShortage) {
+          tickEvents = [
+            createEvent('warning', foundryInputShortageMessage(foundryInputRatio)),
+            ...tickEvents,
+          ].slice(0, 50)
         }
 
         const pacifiedThisCycle: string[] = []
@@ -1047,6 +1072,7 @@ export const useGameStore = create<GameStore>()(
             events,
             tradePriceIndices,
             edictCooldownCycles,
+            foundryInputShortage,
           })
         )
       },
@@ -1093,6 +1119,7 @@ export const useGameStore = create<GameStore>()(
                 energy: 0,
                 food: 0,
                 credits: cost,
+                alloys: 0,
               })
             : state.resources
         set({
@@ -1107,6 +1134,19 @@ export const useGameStore = create<GameStore>()(
       },
 
       setFleetBattleDoctrine: (doctrine) => set({ fleetBattleDoctrine: doctrine }),
+
+      refitAlloyPlating: () => {
+        const state = get()
+        if (!canRefitAlloyPlating(state.resources, state.fleetAlloyPlating)) return
+        set({
+          fleetAlloyPlating: true,
+          resources: subtractResources(state.resources, getAlloyPlatingCost()),
+          events: [
+            createEvent('success', alloyPlatingRefitMessage()),
+            ...state.events.slice(0, 49),
+          ],
+        })
+      },
 
       buyOnExchange: (resource, batchSize) => {
         const state = get()
@@ -1250,15 +1290,36 @@ export function useProductionRates() {
   const researched = useGameStore((s) => s.research.researched)
   const titheRate = useGameStore((s) => s.titheRate)
   const imperialEdict = useGameStore((s) => s.imperialEdict)
+  const resources = useGameStore((s) => s.resources)
   return useMemo(() => {
     const mods = getTechModifiers(researched)
     return calculateResourceCycleDeltas(
       planets,
       mods,
       titheRate,
-      imperialEdict ?? DEFAULT_IMPERIAL_EDICT
+      imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
+      resources
     ).net
-  }, [planets, researched, titheRate, imperialEdict])
+  }, [planets, researched, titheRate, imperialEdict, resources])
+}
+
+export function useFoundryInputRatio() {
+  const planets = useGameStore((s) => s.planets)
+  const researched = useGameStore((s) => s.research.researched)
+  const titheRate = useGameStore((s) => s.titheRate)
+  const imperialEdict = useGameStore((s) => s.imperialEdict)
+  const resources = useGameStore((s) => s.resources)
+  return useMemo(
+    () =>
+      computeFoundryInputRatio(
+        planets,
+        getTechModifiers(researched),
+        titheRate,
+        imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
+        resources
+      ),
+    [planets, researched, titheRate, imperialEdict, resources]
+  )
 }
 
 export function useFleetPower() {

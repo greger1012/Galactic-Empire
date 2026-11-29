@@ -23,17 +23,18 @@ import {
   resolvePlanetDesignation,
   WORLD_DESIGNATION_LABELS,
 } from './worldDesignation'
-import type { Planet, ProductionRates } from './types'
+import type { Planet, ProductionRates, Resources } from './types'
 
 export const LEDGER_RESOURCES: (keyof ProductionRates)[] = [
   'minerals',
   'energy',
   'food',
   'credits',
+  'alloys',
 ]
 
 export function emptyProductionRates(): ProductionRates {
-  return { minerals: 0, energy: 0, food: 0, credits: 0 }
+  return { minerals: 0, energy: 0, food: 0, credits: 0, alloys: 0 }
 }
 
 export interface PlanetLedgerMultipliers {
@@ -69,6 +70,7 @@ export interface EconomyLedgerEmpireMultipliers {
   edictEnergyMult: number
   edictFoodMult: number
   edictCreditMult: number
+  edictAlloyMult: number
 }
 
 export interface EconomyLedgerTotals {
@@ -96,6 +98,8 @@ export interface EconomyLedger {
   totals: EconomyLedgerTotals
   highlights: EconomyLedgerHighlights
   cycle: EconomyLedgerCycle
+  /** Share (0–1) of alloy foundry inputs the stockpile can cover this cycle. */
+  foundryInputRatio: number
 }
 
 function empireMultForResource(
@@ -108,10 +112,11 @@ function empireMultForResource(
   if (resource === 'minerals') return mods.mineralMult * edictMult
   if (resource === 'energy') return mods.energyMult * edictMult
   if (resource === 'food') return mods.foodMult * edictMult
+  if (resource === 'alloys') return edictMult
   return mods.creditMult * titheCreditMult * edictMult
 }
 
-export function computePlanetConsumption(planet: Planet): ProductionRates {
+export function computePlanetConsumption(planet: Planet, foundryInputRatio = 1): ProductionRates {
   const consumption = emptyProductionRates()
   if (planet.owner !== 'player') return consumption
 
@@ -121,8 +126,9 @@ export function computePlanetConsumption(planet: Planet): ProductionRates {
   for (const building of planet.buildings) {
     const info = BUILDING_INFO[building.type]
     if (info.consumes) {
+      const scale = info.inputLimited ? foundryInputRatio : 1
       for (const [key, value] of Object.entries(info.consumes)) {
-        consumption[key as keyof ProductionRates] += value * building.level
+        consumption[key as keyof ProductionRates] += value * building.level * scale
       }
     }
   }
@@ -131,7 +137,24 @@ export function computePlanetConsumption(planet: Planet): ProductionRates {
   return consumption
 }
 
-export function computePlanetPreEmpireProduction(planet: Planet): {
+/** Full-rate inputs wanted by input-limited buildings (alloy foundries) on one world. */
+export function computePlanetFoundryDemand(planet: Planet): ProductionRates {
+  const demand = emptyProductionRates()
+  if (planet.owner !== 'player') return demand
+  for (const building of planet.buildings) {
+    const info = BUILDING_INFO[building.type]
+    if (!info.inputLimited || !info.consumes) continue
+    for (const [key, value] of Object.entries(info.consumes)) {
+      demand[key as keyof ProductionRates] += value * building.level
+    }
+  }
+  return demand
+}
+
+export function computePlanetPreEmpireProduction(
+  planet: Planet,
+  foundryInputRatio = 1
+): {
   baseOutput: ProductionRates
   multipliers: PlanetLedgerMultipliers
   preEmpireOutput: ProductionRates
@@ -165,6 +188,7 @@ export function computePlanetPreEmpireProduction(planet: Planet): {
     energy: designationResourceMult(planet, 'energy'),
     food: designationResourceMult(planet, 'food'),
     credits: designationResourceMult(planet, 'credits'),
+    alloys: designationResourceMult(planet, 'alloys'),
   }
   const greatWork = greatWorkProductionMults(planet)
 
@@ -174,6 +198,7 @@ export function computePlanetPreEmpireProduction(planet: Planet): {
     for (const [key, value] of Object.entries(info.produces)) {
       const resource = key as keyof ProductionRates
       let amount = value * building.level
+      if (info.inputLimited) amount *= foundryInputRatio
       if (resource === 'minerals') amount *= typeInfo.mineralBonus
       if (resource === 'energy') amount *= typeInfo.energyBonus
       if (resource === 'food') amount *= typeInfo.foodBonus
@@ -198,12 +223,66 @@ export function computePlanetPreEmpireProduction(planet: Planet): {
   }
 }
 
+/**
+ * Alloy foundries draw inputs from what the empire holds after this cycle's other production
+ * and upkeep. Without a stockpile the inputs are treated as fully covered.
+ */
+export function computeFoundryInputRatio(
+  planets: Planet[],
+  mods: TechModifiers = getTechModifiers([]),
+  titheRate: TitheRate = DEFAULT_TITHE_RATE,
+  imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT,
+  stockpile?: Resources
+): number {
+  if (!stockpile) return 1
+  const titheCreditMult = titheCreditMultiplier(titheRate)
+  const demand = emptyProductionRates()
+  const preEmpire = emptyProductionRates()
+  const otherConsumption = emptyProductionRates()
+
+  for (const planet of planets) {
+    if (planet.owner !== 'player') continue
+    const planetDemand = computePlanetFoundryDemand(planet)
+    const planetOutput = computePlanetPreEmpireProduction(planet, 0).preEmpireOutput
+    const planetUse = computePlanetConsumption(planet, 0)
+    for (const resource of LEDGER_RESOURCES) {
+      demand[resource] += planetDemand[resource]
+      preEmpire[resource] += planetOutput[resource]
+      otherConsumption[resource] += planetUse[resource]
+    }
+  }
+
+  let ratio = 1
+  for (const resource of LEDGER_RESOURCES) {
+    if (demand[resource] <= 0) continue
+    const empireMult = empireMultForResource(resource, mods, titheCreditMult, imperialEdict)
+    const available =
+      (stockpile[resource] ?? 0) + preEmpire[resource] * empireMult - otherConsumption[resource]
+    ratio = Math.min(ratio, Math.max(0, available) / demand[resource])
+  }
+  return ratio
+}
+
+export function foundryInputShortageMessage(ratio: number): string {
+  return `Alloy foundries are short of adamant or lumin — output cut to ${Math.round(
+    ratio * 100
+  )}% until the stockpile can cover their inputs.`
+}
+
 export function buildEconomyLedger(
   planets: Planet[],
   mods: TechModifiers = getTechModifiers([]),
   titheRate: TitheRate = DEFAULT_TITHE_RATE,
-  imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT
+  imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT,
+  stockpile?: Resources
 ): EconomyLedger {
+  const foundryInputRatio = computeFoundryInputRatio(
+    planets,
+    mods,
+    titheRate,
+    imperialEdict,
+    stockpile
+  )
   const titheCreditMult = titheCreditMultiplier(titheRate)
   const empireMultipliers: EconomyLedgerEmpireMultipliers = {
     mineralMult: mods.mineralMult,
@@ -215,6 +294,7 @@ export function buildEconomyLedger(
     edictEnergyMult: edictEmpireResourceMult(imperialEdict, 'energy'),
     edictFoodMult: edictEmpireResourceMult(imperialEdict, 'food'),
     edictCreditMult: edictEmpireResourceMult(imperialEdict, 'credits'),
+    edictAlloyMult: edictEmpireResourceMult(imperialEdict, 'alloys'),
   }
 
   const rows: EconomyLedgerPlanetRow[] = []
@@ -229,8 +309,11 @@ export function buildEconomyLedger(
   for (const planet of planets) {
     if (planet.owner !== 'player') continue
 
-    const { baseOutput, multipliers, preEmpireOutput } = computePlanetPreEmpireProduction(planet)
-    const consumption = computePlanetConsumption(planet)
+    const { baseOutput, multipliers, preEmpireOutput } = computePlanetPreEmpireProduction(
+      planet,
+      foundryInputRatio
+    )
+    const consumption = computePlanetConsumption(planet, foundryInputRatio)
     const finalOutput = emptyProductionRates()
     const net = emptyProductionRates()
 
@@ -241,9 +324,7 @@ export function buildEconomyLedger(
 
       totals.baseOutput[resource] += baseOutput[resource]
       totals.preEmpireOutput[resource] += preEmpireOutput[resource]
-      totals.finalOutput[resource] += finalOutput[resource]
       totals.consumption[resource] += consumption[resource]
-      totals.net[resource] += net[resource]
     }
 
     const designationId = resolvePlanetDesignation(planet)
@@ -262,6 +343,13 @@ export function buildEconomyLedger(
       consumption,
       net,
     })
+  }
+
+  // Empire multipliers scale the summed output; row finalOutput sums may differ by float rounding.
+  for (const resource of LEDGER_RESOURCES) {
+    const empireMult = empireMultForResource(resource, mods, titheCreditMult, imperialEdict)
+    totals.finalOutput[resource] = totals.preEmpireOutput[resource] * empireMult
+    totals.net[resource] = totals.finalOutput[resource] - totals.consumption[resource]
   }
 
   const cycle: EconomyLedgerCycle = {
@@ -302,5 +390,6 @@ export function buildEconomyLedger(
     totals,
     highlights,
     cycle,
+    foundryInputRatio,
   }
 }

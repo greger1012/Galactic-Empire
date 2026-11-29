@@ -28,15 +28,15 @@ export const GREAT_WORK_DEFINITIONS: Record<GreatWorkId, GreatWorkDefinition> = 
   'orbital-foundry': {
     id: 'orbital-foundry',
     name: 'Orbital Foundry',
-    cost: { minerals: 300, energy: 150, food: 0, credits: 0 },
+    cost: { minerals: 300, energy: 150, food: 0, credits: 0, alloys: 0 },
     cycles: 8,
-    effectSummary: 'Minerals output +15% on this throne world.',
-    productionMult: { minerals: GREAT_WORK_PRODUCTION_MULT },
+    effectSummary: 'Minerals and alloys output +15% on this throne world.',
+    productionMult: { minerals: GREAT_WORK_PRODUCTION_MULT, alloys: GREAT_WORK_PRODUCTION_MULT },
   },
   'hydroponic-arcology': {
     id: 'hydroponic-arcology',
     name: 'Hydroponic Arcology',
-    cost: { minerals: 200, energy: 0, food: 0, credits: 150 },
+    cost: { minerals: 200, energy: 0, food: 0, credits: 150, alloys: 0 },
     cycles: 6,
     effectSummary: 'Food output +15% and populace contentment +3 on this throne world.',
     productionMult: { food: GREAT_WORK_PRODUCTION_MULT },
@@ -46,7 +46,7 @@ export const GREAT_WORK_DEFINITIONS: Record<GreatWorkId, GreatWorkDefinition> = 
   'void-exchange': {
     id: 'void-exchange',
     name: 'Void Exchange',
-    cost: { minerals: 0, energy: 100, food: 0, credits: 250 },
+    cost: { minerals: 0, energy: 100, food: 0, credits: 250, alloys: 0 },
     cycles: 7,
     effectSummary: 'Sovereign-mark yield +15% on this throne world.',
     productionMult: { credits: GREAT_WORK_PRODUCTION_MULT },
@@ -54,7 +54,7 @@ export const GREAT_WORK_DEFINITIONS: Record<GreatWorkId, GreatWorkDefinition> = 
   'bastion-shield': {
     id: 'bastion-shield',
     name: 'Bastion Shield',
-    cost: { minerals: 250, energy: 250, food: 0, credits: 0 },
+    cost: { minerals: 250, energy: 250, food: 0, credits: 0, alloys: 0 },
     cycles: 8,
     effectSummary: 'Planetary aegis rating +15 when complete.',
     defenseBonus: BASTION_SHIELD_DEFENSE_BONUS,
@@ -129,6 +129,7 @@ export function greatWorkCancelRefund(workId: GreatWorkId): Resources {
     energy: Math.floor(cost.energy * GREAT_WORK_CANCEL_REFUND_RATIO),
     food: Math.floor(cost.food * GREAT_WORK_CANCEL_REFUND_RATIO),
     credits: Math.floor(cost.credits * GREAT_WORK_CANCEL_REFUND_RATIO),
+    alloys: Math.floor(cost.alloys * GREAT_WORK_CANCEL_REFUND_RATIO),
   }
 }
 
@@ -148,6 +149,7 @@ export function greatWorkProductionMults(planet: Planet): ProductionRates {
     energy: greatWorkResourceMult(planet, 'energy'),
     food: greatWorkResourceMult(planet, 'food'),
     credits: greatWorkResourceMult(planet, 'credits'),
+    alloys: greatWorkResourceMult(planet, 'alloys'),
   }
 }
 
@@ -203,6 +205,7 @@ export function formatGreatWorkCost(definition: GreatWorkDefinition): string {
   if (definition.cost.energy > 0) parts.push(`⚡${definition.cost.energy}`)
   if (definition.cost.food > 0) parts.push(`🌾${definition.cost.food}`)
   if (definition.cost.credits > 0) parts.push(`⚜️${definition.cost.credits}`)
+  if (definition.cost.alloys > 0) parts.push(`🔩${definition.cost.alloys}`)
   return parts.join(' · ')
 }
 

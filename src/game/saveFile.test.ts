@@ -134,8 +134,8 @@ describe('mandate save export/import', () => {
       imperialEdict: 'martial-law' as const,
       edictCooldownCycles: 4,
       fleetBattleDoctrine: 'defensive' as const,
-      tradePriceIndices: { minerals: 1.42, energy: 0.61, food: 1.97 },
-      resources: { minerals: 880, energy: 420, food: 190, credits: 1330 },
+      tradePriceIndices: { minerals: 1.42, energy: 0.61, food: 1.97, alloys: 1.3 },
+      resources: { minerals: 880, energy: 420, food: 190, credits: 1330, alloys: 0 },
       planets: [home, colony, makeEnemySibling('void-rival')],
       selectedPlanetId: 'terra-prime',
     }
@@ -202,6 +202,82 @@ describe('mandate save export/import', () => {
     expect(restored?.designationRetooling).toBeUndefined()
     expect(restored?.greatWorkId).toBeUndefined()
     expect(restored?.greatWorkCyclesRemaining).toBeUndefined()
+  })
+})
+
+describe('alloy industry saves', () => {
+  it('starts new mandates with no alloys, no plating and no shortage', () => {
+    const initial = createInitialState()
+    expect(initial.resources.alloys).toBe(0)
+    expect(initial.fleetAlloyPlating).toBe(false)
+    expect(initial.foundryInputShortage).toBe(false)
+    expect(initial.tradePriceIndices.alloys).toBe(1)
+  })
+
+  it('round-trips alloys, foundries, plating and the alloy price index', () => {
+    const forge = playerPlanetWithBuildings(
+      [
+        { type: 'alloyFoundry', level: 3 },
+        { type: 'extractionHub', level: 2 },
+      ],
+      { id: 'terra-prime', name: 'Helios Prime', worldDesignation: 'forge' }
+    )
+    const state = {
+      ...createInitialState(),
+      resources: { minerals: 12, energy: 34, food: 56, credits: 78, alloys: 91.5 },
+      tradePriceIndices: { minerals: 1, energy: 1, food: 1, alloys: 1.44 },
+      fleetAlloyPlating: true,
+      foundryInputShortage: true,
+      planets: [forge, makeEnemySibling('void-rival')],
+    }
+
+    const parsed = parseMandateSaveJson(JSON.stringify(buildMandateSaveFile(state)))
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    const merged = mergePersistedSave(parsed.file.state, createInitialState())
+
+    expect(merged.resources).toEqual(state.resources)
+    expect(merged.tradePriceIndices).toEqual(state.tradePriceIndices)
+    expect(merged.fleetAlloyPlating).toBe(true)
+    expect(merged.foundryInputShortage).toBe(true)
+    expect(merged.planets.find((p) => p.id === 'terra-prime')?.buildings).toEqual(forge.buildings)
+  })
+
+  it('loads legacy saves with 0 alloys and every other total unchanged', () => {
+    const home = createInitialState().planets.find((p) => p.id === 'terra-prime')
+    if (!home) throw new Error('missing home')
+    const legacyResources = { minerals: 321, energy: 54.5, food: 76, credits: 1200 }
+    const legacy = {
+      tickCount: 88,
+      resources: legacyResources,
+      fleet: { scout: 3, frigate: 1, destroyer: 0, carrier: 0 },
+      fleetBattleXp: 4,
+      tradePriceIndices: { minerals: 1.3, energy: 0.8, food: 1.1 },
+      planets: [home, makeEnemySibling('legacy-rival')],
+    }
+
+    const validated = validateSave(JSON.parse(JSON.stringify(legacy)))
+    expect(validated.ok).toBe(true)
+    if (!validated.ok) return
+    const merged = mergePersistedSave(validated.file.state, createInitialState())
+
+    expect(merged.resources).toEqual({ ...legacyResources, alloys: 0 })
+    expect(merged.tradePriceIndices).toEqual({ minerals: 1.3, energy: 0.8, food: 1.1, alloys: 1 })
+    expect(merged.fleetAlloyPlating).toBe(false)
+    expect(merged.foundryInputShortage).toBe(false)
+    expect(merged.tickCount).toBe(88)
+    expect(merged.fleet).toEqual(legacy.fleet)
+    expect(merged.fleetBattleXp).toBe(4)
+    expect(merged.planets.find((p) => p.id === 'terra-prime')?.buildings).toEqual(home.buildings)
+  })
+
+  it('rejects malformed alloy industry flags', () => {
+    const file = buildMandateSaveFile(createInitialState())
+    const broken = { ...file, state: { ...file.state, fleetAlloyPlating: 'yes' } }
+    const result = validateSave(broken)
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toMatch(/alloy/i)
   })
 })
 

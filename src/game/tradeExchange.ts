@@ -3,7 +3,7 @@ import type { ResourceType, Resources } from './types'
 
 export type TradableResource = Exclude<ResourceType, 'credits'>
 
-export const TRADABLE_RESOURCES: TradableResource[] = ['minerals', 'energy', 'food']
+export const TRADABLE_RESOURCES: TradableResource[] = ['minerals', 'energy', 'food', 'alloys']
 
 export const TRADE_BATCH_SIZES = [50, 250] as const
 export type TradeBatchSize = (typeof TRADE_BATCH_SIZES)[number]
@@ -13,6 +13,7 @@ export const TRADE_BASE_UNIT_PRICE: Record<TradableResource, number> = {
   minerals: 2,
   energy: 3,
   food: 2,
+  alloys: 10,
 }
 
 export const TRADE_PRICE_INDEX_DEFAULT = 1
@@ -35,6 +36,7 @@ export function createDefaultTradePriceIndices(): TradePriceIndices {
     minerals: TRADE_PRICE_INDEX_DEFAULT,
     energy: TRADE_PRICE_INDEX_DEFAULT,
     food: TRADE_PRICE_INDEX_DEFAULT,
+    alloys: TRADE_PRICE_INDEX_DEFAULT,
   }
 }
 
@@ -125,6 +127,7 @@ export function tradeBuyCost(
     energy: 0,
     food: 0,
     credits: getBuyBatchCredits(resource, batchSize, indices),
+    alloys: 0,
   }
 }
 
@@ -134,6 +137,7 @@ export function tradeSellCost(resource: TradableResource, batchSize: TradeBatchS
     energy: resource === 'energy' ? batchSize : 0,
     food: resource === 'food' ? batchSize : 0,
     credits: 0,
+    alloys: resource === 'alloys' ? batchSize : 0,
   }
 }
 

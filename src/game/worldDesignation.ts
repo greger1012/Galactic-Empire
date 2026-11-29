@@ -40,7 +40,7 @@ const OUTPUT_MULT: Record<
   Partial<Record<keyof ProductionRates, number>>
 > = {
   unassigned: {},
-  forge: { minerals: 1.25, energy: 1.25, food: 0.8 },
+  forge: { minerals: 1.25, energy: 1.25, food: 0.8, alloys: 1.25 },
   agri: { food: 1.3, minerals: 0.85 },
   hive: {},
   trade: { credits: 1.25, minerals: 0.9 },
@@ -145,6 +145,9 @@ export function formatDesignationEffectSummary(id: WorldDesignationId): string {
   }
   if (mult.credits && mult.credits !== 1) {
     parts.push(`Credits ${formatPct(mult.credits)}`)
+  }
+  if (mult.alloys && mult.alloys !== 1) {
+    parts.push(`Alloys ${formatPct(mult.alloys)}`)
   }
   if (POPULATION_CAP_MULT[id] !== 1) {
     parts.push(`Population cap ${formatPct(POPULATION_CAP_MULT[id])}`)

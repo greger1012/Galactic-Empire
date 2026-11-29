@@ -29,6 +29,8 @@ export interface ResourceBarTooltipModel {
   consumption: number
   storageCap?: number
   description?: string
+  /** Extra status line, e.g. alloy foundries running short of inputs. */
+  note?: string
 }
 
 export interface ResourceBarTooltipLines {
@@ -37,6 +39,7 @@ export interface ResourceBarTooltipLines {
   netPerCycle: string
   breakdown: string
   cap?: string
+  note?: string
 }
 
 export function formatResourceBarTooltipLines(
@@ -51,6 +54,7 @@ export function formatResourceBarTooltipLines(
       model.storageCap != null
         ? `Cap: ${formatResourceAmountOneDecimal(model.storageCap)}`
         : undefined,
+    note: model.note,
   }
 }
 
@@ -58,5 +62,6 @@ export function formatResourceBarTooltipText(model: ResourceBarTooltipModel): st
   const lines = formatResourceBarTooltipLines(model)
   const parts = [lines.title, lines.amount, lines.netPerCycle, lines.breakdown]
   if (lines.cap) parts.push(lines.cap)
+  if (lines.note) parts.push(lines.note)
   return parts.join('\n')
 }

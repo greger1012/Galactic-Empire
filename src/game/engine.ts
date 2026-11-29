@@ -3,21 +3,13 @@ import {
   PLANET_TYPE_INFO,
   SHIP_INFO,
 } from './constants'
-import {
-  computePlanetConsumption,
-  computePlanetPreEmpireProduction,
-  LEDGER_RESOURCES,
-} from './economyLedger'
+import { buildEconomyLedger } from './economyLedger'
 import { greatWorkDefenseBonus } from './greatWorks'
 import { designationPopulationCapMult } from './worldDesignation'
 import { getTechModifiers, type TechModifiers } from './research'
 import { isAffordable } from './affordability'
-import {
-  DEFAULT_IMPERIAL_EDICT,
-  edictEmpireResourceMult,
-  type ImperialEdict,
-} from './edicts'
-import { DEFAULT_TITHE_RATE, type TitheRate, titheCreditMultiplier } from './tithe'
+import { DEFAULT_IMPERIAL_EDICT, type ImperialEdict } from './edicts'
+import { DEFAULT_TITHE_RATE, type TitheRate } from './tithe'
 import { formatReadableResourceDelta } from './readableResourceNumber'
 import type {
   BuildingType,
@@ -39,6 +31,7 @@ function scaleCost(cost: Resources, mult: number): Resources {
     energy: Math.floor(cost.energy * mult),
     food: Math.floor(cost.food * mult),
     credits: Math.floor(cost.credits * mult),
+    alloys: Math.floor(cost.alloys * mult),
   }
 }
 
@@ -88,6 +81,7 @@ export function subtractResources(
     energy: resources.energy - cost.energy,
     food: resources.food - cost.food,
     credits: resources.credits - cost.credits,
+    alloys: resources.alloys - cost.alloys,
   }
 }
 
@@ -95,32 +89,10 @@ export function calculateProduction(
   planets: Planet[],
   mods: TechModifiers = NO_TECH,
   titheRate: TitheRate = DEFAULT_TITHE_RATE,
-  imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT
+  imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT,
+  stockpile?: Resources
 ): ProductionRates {
-  const rates: ProductionRates = {
-    minerals: 0,
-    energy: 0,
-    food: 0,
-    credits: 0,
-  }
-
-  for (const planet of planets) {
-    if (planet.owner !== 'player') continue
-    const { preEmpireOutput } = computePlanetPreEmpireProduction(planet)
-    for (const resource of LEDGER_RESOURCES) {
-      rates[resource] += preEmpireOutput[resource]
-    }
-  }
-
-  rates.minerals *= mods.mineralMult * edictEmpireResourceMult(imperialEdict, 'minerals')
-  rates.energy *= mods.energyMult * edictEmpireResourceMult(imperialEdict, 'energy')
-  rates.food *= mods.foodMult * edictEmpireResourceMult(imperialEdict, 'food')
-  rates.credits *=
-    mods.creditMult *
-    titheCreditMultiplier(titheRate) *
-    edictEmpireResourceMult(imperialEdict, 'credits')
-
-  return rates
+  return buildEconomyLedger(planets, mods, titheRate, imperialEdict, stockpile).cycle.production
 }
 
 /** Total Noospheric Throne Node tiers across the empire; the source of research output. */
@@ -130,23 +102,14 @@ export function getThroneNodeLevels(planets: Planet[]): number {
     .reduce((sum, p) => sum + getBuildingLevel(p, 'commandCenter'), 0)
 }
 
-export function calculateConsumption(planets: Planet[]): ProductionRates {
-  const consumption: ProductionRates = {
-    minerals: 0,
-    energy: 0,
-    food: 0,
-    credits: 0,
-  }
-
-  for (const planet of planets) {
-    if (planet.owner !== 'player') continue
-    const planetUse = computePlanetConsumption(planet)
-    for (const resource of LEDGER_RESOURCES) {
-      consumption[resource] += planetUse[resource]
-    }
-  }
-
-  return consumption
+export function calculateConsumption(
+  planets: Planet[],
+  mods: TechModifiers = NO_TECH,
+  titheRate: TitheRate = DEFAULT_TITHE_RATE,
+  imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT,
+  stockpile?: Resources
+): ProductionRates {
+  return buildEconomyLedger(planets, mods, titheRate, imperialEdict, stockpile).cycle.consumption
 }
 
 export interface ResourceCycleBreakdown {
@@ -155,24 +118,25 @@ export interface ResourceCycleBreakdown {
   net: ProductionRates
 }
 
+/**
+ * Pass the current stockpile so alloy foundries are limited by the inputs actually on hand;
+ * without it foundry inputs are treated as fully covered.
+ */
 export function calculateResourceCycleDeltas(
   planets: Planet[],
   mods: TechModifiers = NO_TECH,
   titheRate: TitheRate = DEFAULT_TITHE_RATE,
-  imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT
+  imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT,
+  stockpile?: Resources
 ): ResourceCycleBreakdown {
-  const production = calculateProduction(planets, mods, titheRate, imperialEdict)
-  const consumption = calculateConsumption(planets)
-  return {
-    production,
-    consumption,
-    net: {
-      minerals: production.minerals - consumption.minerals,
-      energy: production.energy - consumption.energy,
-      food: production.food - consumption.food,
-      credits: production.credits - consumption.credits,
-    },
-  }
+  const { production, consumption, net } = buildEconomyLedger(
+    planets,
+    mods,
+    titheRate,
+    imperialEdict,
+    stockpile
+  ).cycle
+  return { production, consumption, net }
 }
 
 function formatCycleAmount(value: number): string {

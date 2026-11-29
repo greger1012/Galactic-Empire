@@ -49,14 +49,33 @@ import {
   planetCanStartGreatWork,
   type GreatWorkId,
 } from '../game/greatWorks'
-import type { BuildingType } from '../game/types'
-import { useGameStore, useProductionRates, useTechModifiers } from '../store/gameStore'
+import type { BuildingType, ResourceType } from '../game/types'
+import {
+  useFoundryInputRatio,
+  useGameStore,
+  useProductionRates,
+  useTechModifiers,
+} from '../store/gameStore'
 import {
   AffordabilityCostButton,
   AffordabilityHint,
   affordButtonA11y,
 } from './AffordabilityCost'
 import { EmpireNoosphereStrip } from './EmpireNoosphereStrip'
+
+const RESOURCE_ICONS: Record<ResourceType, string> = {
+  minerals: '⛏️',
+  energy: '⚡',
+  food: '🌾',
+  credits: '⚜️',
+  alloys: '🔩',
+}
+
+function formatRecipePart(amounts: Partial<Record<ResourceType, number>> | undefined): string {
+  return Object.entries(amounts ?? {})
+    .map(([resource, amount]) => `${RESOURCE_ICONS[resource as ResourceType]}${amount}`)
+    .join(' ')
+}
 
 function formatBonus(value: number): string {
   const percent = Math.round(value * 100)
@@ -82,6 +101,7 @@ export function PlanetPanel() {
   const startGreatWork = useGameStore((s) => s.startGreatWork)
   const cancelGreatWork = useGameStore((s) => s.cancelGreatWork)
   const rates = useProductionRates()
+  const foundryInputRatio = useFoundryInputRatio()
   const mods = useTechModifiers()
   const empireNet = useMemo(
     () => ({
@@ -332,6 +352,7 @@ export function PlanetPanel() {
           energy: 0,
           food: 0,
           credits: stabilizeCost,
+          alloys: 0,
         }
         const canStabilize = isAffordable(resources, stabilizeResourceCost)
         const stabilizeHint = formatAffordabilityHint(resources, stabilizeResourceCost, rates)
@@ -440,6 +461,14 @@ export function PlanetPanel() {
                 🌾{rates.food >= 0 ? '+' : ''}
                 {rates.food.toFixed(1)}
               </span>
+              <span
+                className={rates.alloys >= 0 ? 'positive' : 'negative'}
+                data-testid="planet-net-alloys"
+                aria-label={`${LORE.resourceLabels.alloys} ${rates.alloys >= 0 ? '+' : ''}${rates.alloys.toFixed(1)} per cycle`}
+              >
+                🔩{rates.alloys >= 0 ? '+' : ''}
+                {rates.alloys.toFixed(1)}
+              </span>
             </span>
           </div>
         )}
@@ -470,6 +499,24 @@ export function PlanetPanel() {
                       Level {level}
                       {maxed ? ' (MAX)' : ` / ${info.maxLevel}`}
                     </span>
+                    {info.inputLimited && (
+                      <span
+                        className="building-recipe"
+                        data-testid={`building-recipe-${type}`}
+                      >
+                        Per tier each cycle: {formatRecipePart(info.consumes)} →{' '}
+                        {formatRecipePart(info.produces)}
+                        {level > 0 && foundryInputRatio < 1 && (
+                          <span
+                            className="building-recipe-shortage"
+                            data-testid={`building-recipe-shortage-${type}`}
+                          >
+                            {' '}
+                            · Input shortage: running at {Math.round(foundryInputRatio * 100)}%
+                          </span>
+                        )}
+                      </span>
+                    )}
                   </div>
                   {!maxed && (
                     <AffordabilityCostButton

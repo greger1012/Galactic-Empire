@@ -3,7 +3,7 @@ import type { ImperialEdict } from './edicts'
 import type { TitheRate } from './tithe'
 import type { TradePriceIndices } from './tradeExchange'
 
-export type ResourceType = 'minerals' | 'energy' | 'food' | 'credits'
+export type ResourceType = 'minerals' | 'energy' | 'food' | 'credits' | 'alloys'
 
 export type Resources = Record<ResourceType, number>
 
@@ -14,6 +14,7 @@ export type BuildingType =
   | 'shipyard'
   | 'shieldGenerator'
   | 'commandCenter'
+  | 'alloyFoundry'
 
 export type ShipType = 'scout' | 'frigate' | 'destroyer' | 'carrier'
 
@@ -141,6 +142,7 @@ export interface ProductionRates {
   energy: number
   food: number
   credits: number
+  alloys: number
 }
 
 export interface ResearchState {
@@ -190,6 +192,10 @@ export interface GameState {
   empireName: string
   fleetBattleDoctrine: FleetBattleDoctrine
   fleetBattleXp: number
+  /** One-time Alloy Plating refit for the whole armada. */
+  fleetAlloyPlating: boolean
+  /** True while alloy foundries were short of inputs last cycle (warning already logged). */
+  foundryInputShortage: boolean
   titheRate: TitheRate
   imperialEdict: ImperialEdict
   edictCooldownCycles: number

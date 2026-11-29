@@ -132,7 +132,7 @@ describe('setPlanetDesignation store action', () => {
   it('charges credits, starts retooling, and skips when unchanged', () => {
     useGameStore.getState().resetGame()
     useGameStore.setState({
-      resources: { minerals: 0, energy: 0, food: 0, credits: 500 },
+      resources: { minerals: 0, energy: 0, food: 0, credits: 500, alloys: 0 },
     })
     const state = useGameStore.getState()
     const home = state.planets.find((p) => p.owner === 'player')

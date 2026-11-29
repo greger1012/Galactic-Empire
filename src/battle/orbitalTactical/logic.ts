@@ -61,7 +61,8 @@ function fireAtTarget(
   tracers: VoidTracer[],
   tracerId: number,
   fleetBattleDoctrine: OrbitalTacticalState['fleetBattleDoctrine'],
-  fleetBattleXp: OrbitalTacticalState['fleetBattleXp']
+  fleetBattleXp: OrbitalTacticalState['fleetBattleXp'],
+  fleetAlloyPlating: OrbitalTacticalState['fleetAlloyPlating']
 ): number {
   const hit = Math.random() < 0.78
   tracers.push({
@@ -79,7 +80,8 @@ function fireAtTarget(
       attacker.team,
       target.team,
       fleetBattleDoctrine,
-      fleetBattleXp
+      fleetBattleXp,
+      fleetAlloyPlating
     )
     target.health -= damage
   }
@@ -122,7 +124,8 @@ function aegisBattery(
   dt: number,
   ships: VoidShipUnit[],
   fleetBattleDoctrine: OrbitalTacticalState['fleetBattleDoctrine'],
-  fleetBattleXp: OrbitalTacticalState['fleetBattleXp']
+  fleetBattleXp: OrbitalTacticalState['fleetBattleXp'],
+  fleetAlloyPlating: OrbitalTacticalState['fleetAlloyPlating']
 ): void {
   if (state.aegisHp <= 0) return
   const interval = 2.2
@@ -148,7 +151,8 @@ function aegisBattery(
     'enemy',
     'player',
     fleetBattleDoctrine,
-    fleetBattleXp
+    fleetBattleXp,
+    fleetAlloyPlating
   )
   state.tracers.push({
     id: `aegis-${Date.now()}`,
@@ -169,7 +173,14 @@ export function updateOrbitalTactical(state: OrbitalTacticalState, dt: number): 
   let tracerId = Date.now()
   const next: OrbitalTacticalState = { ...state, ships, tracers, elapsed: state.elapsed + dt }
 
-  aegisBattery(next, dt, ships, state.fleetBattleDoctrine, state.fleetBattleXp)
+  aegisBattery(
+    next,
+    dt,
+    ships,
+    state.fleetBattleDoctrine,
+    state.fleetBattleXp,
+    state.fleetAlloyPlating
+  )
 
   for (const unit of ships) {
     if (unit.health <= 0) continue
@@ -189,7 +200,8 @@ export function updateOrbitalTactical(state: OrbitalTacticalState, dt: number): 
         tracers,
         tracerId,
         state.fleetBattleDoctrine,
-        state.fleetBattleXp
+        state.fleetBattleXp,
+        state.fleetAlloyPlating
       )
       unit.fireCooldown = unit.fireInterval
       unit.shootTargetId = target.id

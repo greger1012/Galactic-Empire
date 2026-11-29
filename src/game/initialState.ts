@@ -41,6 +41,8 @@ export function createInitialState(): GameState {
     empireName: LORE.empireDefaultName,
     fleetBattleDoctrine: DEFAULT_FLEET_BATTLE_DOCTRINE,
     fleetBattleXp: DEFAULT_FLEET_BATTLE_XP,
+    fleetAlloyPlating: false,
+    foundryInputShortage: false,
     titheRate: DEFAULT_TITHE_RATE,
     imperialEdict: DEFAULT_IMPERIAL_EDICT,
     edictCooldownCycles: 0,
@@ -51,6 +53,7 @@ export function createInitialState(): GameState {
       energy: 50,
       food: 30,
       credits: 10,
+      alloys: 0,
     },
     planets: [homePlanet, ...enemyPlanets],
     fleet: {

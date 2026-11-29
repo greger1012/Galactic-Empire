@@ -49,6 +49,7 @@ function makeBattle(overrides: Partial<BattleState>): BattleState {
     playerSuppressionMult: 1,
     fleetBattleDoctrine: 'balanced',
     fleetBattleXp: 0,
+    fleetAlloyPlating: false,
     status: 'active',
     paused: false,
     units: [],

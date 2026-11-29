@@ -6,6 +6,7 @@ import { DEFAULT_CHRONICLE_STATE } from './chronicleMandates'
 import { migratePlanetsContentment } from './contentment'
 import { normalizeFleetBattleDoctrine } from './doctrine'
 import { normalizeFleetBattleXp } from './veterancy'
+import { normalizeFleetAlloyPlating } from './alloyPlating'
 import { isImperialEdict, normalizeEdictCooldown, normalizeImperialEdict } from './edicts'
 import { isTitheRate, normalizeTitheRate } from './tithe'
 import { isGreatWorkId, migratePlanetsGreatWorks } from './greatWorks'
@@ -16,7 +17,7 @@ import {
   migratePlanetsWithSystemId,
   migrateStarSystemsForSave,
 } from './starSystems'
-import type { GameState } from './types'
+import type { GameState, Resources } from './types'
 
 export const SAVE_FILE_FORMAT = 'galactic-empire-save'
 export const SAVE_FILE_VERSION = 2
@@ -27,6 +28,8 @@ export type PersistedGameState = Pick<
   | 'empireName'
   | 'fleetBattleDoctrine'
   | 'fleetBattleXp'
+  | 'fleetAlloyPlating'
+  | 'foundryInputShortage'
   | 'titheRate'
   | 'imperialEdict'
   | 'edictCooldownCycles'
@@ -182,6 +185,12 @@ function validatePersistedState(value: unknown): { ok: true; state: PersistedGam
   if (!validateOptionalBoolean(value, 'victoryBannerDismissed')) {
     return { ok: false, error: 'Save file has invalid victory banner state.' }
   }
+  if (
+    !validateOptionalBoolean(value, 'fleetAlloyPlating') ||
+    !validateOptionalBoolean(value, 'foundryInputShortage')
+  ) {
+    return { ok: false, error: 'Save file has invalid alloy industry state.' }
+  }
   if ('titheRate' in value && value.titheRate !== undefined && !isTitheRate(value.titheRate)) {
     return { ok: false, error: 'Save file has an invalid tithe rate.' }
   }
@@ -282,6 +291,8 @@ export function extractPersistedState(state: GameState) {
     empireName: state.empireName,
     fleetBattleDoctrine: state.fleetBattleDoctrine,
     fleetBattleXp: state.fleetBattleXp,
+    fleetAlloyPlating: state.fleetAlloyPlating,
+    foundryInputShortage: state.foundryInputShortage,
     titheRate: state.titheRate,
     imperialEdict: state.imperialEdict,
     edictCooldownCycles: state.edictCooldownCycles,
@@ -305,6 +316,15 @@ export function extractPersistedState(state: GameState) {
     selectedSystemId: state.selectedSystemId,
     stellarMapView: state.stellarMapView,
     victoryBannerDismissed: state.victoryBannerDismissed,
+  }
+}
+
+/** Saves from before the alloy industry carry no alloy stockpile; every other total is kept as-is. */
+function withAlloyStockpile(resources: Resources): Resources {
+  const alloys = (resources as Partial<Resources>).alloys
+  return {
+    ...resources,
+    alloys: typeof alloys === 'number' && Number.isFinite(alloys) ? alloys : 0,
   }
 }
 
@@ -335,6 +355,7 @@ export function mergePersistedSave(
   return {
     ...current,
     ...saved,
+    resources: withAlloyStockpile(saved.resources ?? current.resources),
     planets: mergedPlanets,
     starSystems,
     selectedSystemId: saved.selectedSystemId ?? FOUNDING_SYSTEM_ID,
@@ -362,6 +383,8 @@ export function mergePersistedSave(
     victoryBannerDismissed: saved.victoryBannerDismissed ?? false,
     fleetBattleDoctrine: normalizeFleetBattleDoctrine(saved.fleetBattleDoctrine),
     fleetBattleXp: normalizeFleetBattleXp(saved.fleetBattleXp),
+    fleetAlloyPlating: normalizeFleetAlloyPlating(saved.fleetAlloyPlating),
+    foundryInputShortage: saved.foundryInputShortage === true,
     titheRate: normalizeTitheRate(saved.titheRate),
     imperialEdict: normalizeImperialEdict(saved.imperialEdict),
     edictCooldownCycles: normalizeEdictCooldown(saved.edictCooldownCycles),

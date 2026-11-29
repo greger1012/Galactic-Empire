@@ -57,7 +57,8 @@ export function throwGrenade(
       team,
       unit.team,
       state.fleetBattleDoctrine,
-      state.fleetBattleXp
+      state.fleetBattleXp,
+      state.fleetAlloyPlating
     )
     unit.health -= resolved
     if (unit.health <= 0) {
@@ -189,7 +190,8 @@ export function throwLanceVolley(
       'player',
       unit.team,
       state.fleetBattleDoctrine,
-      state.fleetBattleXp
+      state.fleetBattleXp,
+      state.fleetAlloyPlating
     )
     unit.health -= resolved
     if (unit.health <= 0) {

@@ -36,6 +36,7 @@ function makeTactical(overrides: Partial<OrbitalTacticalState>): OrbitalTactical
     doctrine: 'balanced',
     fleetBattleDoctrine: 'balanced',
     fleetBattleXp: 0,
+    fleetAlloyPlating: false,
     aegisHp: overrides.aegisHp ?? 20,
     aegisMaxHp: overrides.aegisMaxHp ?? 100,
     aegisX: 700,

@@ -110,7 +110,8 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
       mods,
       setup.enemyColor,
       game.fleetBattleDoctrine,
-      game.fleetBattleXp
+      game.fleetBattleXp,
+      game.fleetAlloyPlating
     )
 
     set({
@@ -193,6 +194,7 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
         orbitalChronicle: result.chronicle,
         fleetBattleDoctrine: game.fleetBattleDoctrine,
         fleetBattleXp: game.fleetBattleXp,
+        fleetAlloyPlating: game.fleetAlloyPlating,
       }),
       orbital: null,
       isDragging: false,

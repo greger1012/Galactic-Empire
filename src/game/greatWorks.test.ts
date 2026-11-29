@@ -33,12 +33,12 @@ describe('great work commissioning', () => {
     expect(cost.energy).toBe(150)
     expect(
       canAffordGreatWork(
-        { minerals: 300, energy: 150, food: 0, credits: 0 },
+        { minerals: 300, energy: 150, food: 0, credits: 0, alloys: 0 },
         'orbital-foundry'
       )
     ).toBe(true)
     expect(
-      canAffordGreatWork({ minerals: 299, energy: 150, food: 0, credits: 0 }, 'orbital-foundry')
+      canAffordGreatWork({ minerals: 299, energy: 150, food: 0, credits: 0, alloys: 0 }, 'orbital-foundry')
     ).toBe(false)
   })
 
@@ -46,7 +46,7 @@ describe('great work commissioning', () => {
     expect(
       getGreatWorkStartBlockReason(
         planet,
-        { minerals: 50, energy: 50, food: 0, credits: 0 },
+        { minerals: 50, energy: 50, food: 0, credits: 0, alloys: 0 },
         'orbital-foundry'
       )
     ).toMatch(/Insufficient/)
@@ -54,7 +54,7 @@ describe('great work commissioning', () => {
     expect(
       getGreatWorkStartBlockReason(
         busy,
-        { minerals: 500, energy: 500, food: 500, credits: 500 },
+        { minerals: 500, energy: 500, food: 500, credits: 500, alloys: 0 },
         'orbital-foundry'
       )
     ).toMatch(/already under construction/)
@@ -62,7 +62,7 @@ describe('great work commissioning', () => {
     expect(
       getGreatWorkStartBlockReason(
         done,
-        { minerals: 500, energy: 500, food: 500, credits: 500 },
+        { minerals: 500, energy: 500, food: 500, credits: 500, alloys: 0 },
         'orbital-foundry'
       )
     ).toMatch(/completed/)
@@ -108,6 +108,7 @@ describe('great work effects', () => {
       energy: 1,
       food: 1,
       credits: 1,
+      alloys: 1,
     })
     expect(greatWorkDefenseBonus(planet)).toBe(0)
     const baseDefense = calculatePlanetDefense(planet, mods)

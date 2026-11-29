@@ -1,3 +1,4 @@
+import { applyAlloyPlatingDamage } from './alloyPlating'
 import { applyFleetVeterancyDamage } from './veterancy'
 
 export type FleetBattleDoctrine = 'balanced' | 'aggressive' | 'defensive'
@@ -79,7 +80,8 @@ export function resolveFleetBattleDamage(
   attackerTeam: 'player' | 'enemy',
   targetTeam: 'player' | 'enemy',
   doctrine: FleetBattleDoctrine = DEFAULT_FLEET_BATTLE_DOCTRINE,
-  fleetBattleXp = 0
+  fleetBattleXp = 0,
+  fleetAlloyPlating = false
 ): number {
   if (attackerTeam === 'player' && targetTeam === 'enemy') {
     const afterDoctrine = applyFleetBattleDoctrineDamage(baseDamage, 'dealt', doctrine)
@@ -87,7 +89,8 @@ export function resolveFleetBattleDamage(
   }
   if (attackerTeam === 'enemy' && targetTeam === 'player') {
     const afterDoctrine = applyFleetBattleDoctrineDamage(baseDamage, 'taken', doctrine)
-    return applyFleetVeterancyDamage(afterDoctrine, 'taken', fleetBattleXp)
+    const afterVeterancy = applyFleetVeterancyDamage(afterDoctrine, 'taken', fleetBattleXp)
+    return applyAlloyPlatingDamage(afterVeterancy, 'taken', fleetAlloyPlating)
   }
   return baseDamage
 }

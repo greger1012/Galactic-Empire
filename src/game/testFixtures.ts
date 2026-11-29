@@ -6,6 +6,7 @@ const DEFAULT_RESOURCES: Resources = {
   energy: 0,
   food: 0,
   credits: 0,
+  alloys: 0,
 }
 
 export function makePlanet(
