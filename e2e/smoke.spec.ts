@@ -135,6 +135,29 @@ test('unaffordable commission shows Need more resource hint', async ({ page }) =
   await expect(hint).toContainText(/\(~\d+ cycles?\)|(not increasing)/i)
 })
 
+test('resource bar tooltip shows detail on hover and focus', async ({ page }) => {
+  await page.goto('/')
+  const bar = page.locator('.resource-bar')
+  await expect(bar).toBeVisible({ timeout: 15_000 })
+  const tutorial = page.locator('.tutorial-overlay')
+  if (await tutorial.isVisible()) {
+    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await expect(tutorial).toBeHidden()
+  }
+  const adamant = bar.locator('.resource-item[data-resource="minerals"]')
+  await adamant.hover()
+  const tooltip = page.locator('[data-testid="resource-bar-tooltip"]')
+  await expect(tooltip).toBeVisible()
+  await expect(tooltip).toContainText('Adamant')
+  await expect(tooltip).toContainText(/per cycle/i)
+  await page.mouse.move(0, 0)
+  await expect(tooltip).toHaveCount(0)
+  await adamant.focus()
+  await expect(tooltip).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(tooltip).toHaveCount(0)
+})
+
 test('shows warden tutorial on a fresh mandate', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.removeItem('galactic-empire-save-v2'))

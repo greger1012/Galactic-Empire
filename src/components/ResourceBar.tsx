@@ -1,15 +1,12 @@
 import { useMemo, useState } from 'react'
-import {
-  calculateResourceCycleDeltas,
-  formatResourceDelta,
-  formatResourceDeltaTooltip,
-} from '../game/engine'
+import { calculateResourceCycleDeltas } from '../game/engine'
 import { LORE } from '../game/lore'
 import { getActiveStarSystemLabel } from '../game/galacticMandate'
 import { getTechModifiers } from '../game/research'
 import type { ResourceType } from '../game/types'
 import { ConfirmDialog } from './ConfirmDialog'
 import { MandateSaveControls } from './MandateSaveControls'
+import { ResourceBarItem } from './ResourceBarItem'
 import { useGameStore } from '../store/gameStore'
 
 const RESOURCE_ICONS: Record<ResourceType, string> = {
@@ -52,33 +49,20 @@ export function ResourceBar() {
         </span>
       </div>
       <div className="resources">
-        {(Object.keys(resources) as ResourceType[]).map((key) => {
-          const net = cycleDeltas.net[key]
-          const deltaClass =
-            net > 0 ? 'positive' : net < 0 ? 'negative' : 'neutral'
-          return (
-            <div
-              key={key}
-              className="resource-item"
-              title={LORE.resourceDescriptions[key]}
-            >
-              <span className="resource-icon">{RESOURCE_ICONS[key]}</span>
-              <span className="resource-label">{LORE.resourceLabels[key]}</span>
-              <span className="resource-amounts">
-                <span className="resource-value">{Math.floor(resources[key])}</span>
-                <span
-                  className={`resource-delta ${deltaClass}`}
-                  title={formatResourceDeltaTooltip(
-                    cycleDeltas.production[key],
-                    cycleDeltas.consumption[key]
-                  )}
-                >
-                  {formatResourceDelta(net)}
-                </span>
-              </span>
-            </div>
-          )
-        })}
+        {(Object.keys(resources) as ResourceType[]).map((key) => (
+          <ResourceBarItem
+            key={key}
+            resourceKey={key}
+            fullName={LORE.resourceLabels[key]}
+            description={LORE.resourceDescriptions[key]}
+            icon={RESOURCE_ICONS[key]}
+            shortLabel={LORE.resourceLabels[key]}
+            amount={resources[key]}
+            netPerCycle={cycleDeltas.net[key]}
+            production={cycleDeltas.production[key]}
+            consumption={cycleDeltas.consumption[key]}
+          />
+        ))}
       </div>
       <div className="resource-bar-actions">
         <MandateSaveControls />
