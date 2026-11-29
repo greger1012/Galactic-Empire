@@ -34,6 +34,7 @@ function makeTactical(overrides: Partial<OrbitalTacticalState>): OrbitalTactical
     planetName: 'Siege Target',
     enemyColor: '#f44',
     doctrine: 'balanced',
+    fleetBattleDoctrine: 'balanced',
     aegisHp: overrides.aegisHp ?? 20,
     aegisMaxHp: overrides.aegisMaxHp ?? 100,
     aegisX: 700,

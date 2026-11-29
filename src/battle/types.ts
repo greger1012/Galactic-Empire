@@ -1,3 +1,4 @@
+import type { FleetBattleDoctrine } from '../game/doctrine'
 import type { PlanetType } from '../game/types'
 
 export type BattleTeam = 'player' | 'enemy'
@@ -104,6 +105,7 @@ export interface BattleState {
   enemyColor: string
   /** Multiplier on suppression duration applied to player legionnaires (tech-driven). */
   playerSuppressionMult: number
+  fleetBattleDoctrine: FleetBattleDoctrine
   status: BattleStatus
   paused: boolean
   units: BattleUnit[]

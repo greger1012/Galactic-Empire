@@ -1,3 +1,4 @@
+import type { FleetBattleDoctrine } from '../../game/doctrine'
 import type { ShipType } from '../../game/types'
 import type { OrbitalDoctrine } from '../orbitalEngagement'
 
@@ -42,6 +43,7 @@ export interface OrbitalTacticalState {
   planetName: string
   enemyColor: string
   doctrine: OrbitalDoctrine
+  fleetBattleDoctrine: FleetBattleDoctrine
   aegisHp: number
   aegisMaxHp: number
   aegisX: number

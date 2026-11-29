@@ -6,6 +6,7 @@ import { CombatBriefingCard } from './CombatBriefingCard'
 import { ConfirmDialog } from './ConfirmDialog'
 import { buildAssaultDebrief } from '../game/assaultDebrief'
 import { COMBAT_BRIEFINGS, hasSeenCombatBriefing } from '../game/combatTutorial'
+import { getFleetBattleDoctrineInfo } from '../game/doctrine'
 import { LORE } from '../game/lore'
 import { getSurvivalRatio } from '../battle/battleLogic'
 import { BIOMES } from '../battle/biomes'
@@ -152,6 +153,7 @@ function BattleOverlayActive() {
     return canvasToBattleCoords(canvas, clientX, clientY, battle.width, battle.height)
   }
 
+  const doctrineInfo = getFleetBattleDoctrineInfo(battle.fleetBattleDoctrine)
   const biome = BIOMES[battle.planetType]
   const selectedCount = battle.selectedUnitIds.length
   const hoveredUnit = battle.hoveredUnitId
@@ -198,6 +200,9 @@ function BattleOverlayActive() {
             {battle.orbitalChronicle && (
               <p className="battle-orbital-chronicle">{battle.orbitalChronicle}</p>
             )}
+            <p className="battle-doctrine-active" data-testid="battle-doctrine-active">
+              Active doctrine: {doctrineInfo.name} — {doctrineInfo.summary}
+            </p>
             <p className="battle-biome">
               <span className="battle-biome-name">{biome.name}</span>
               <span className="battle-biome-tagline"> · {biome.tagline}</span>

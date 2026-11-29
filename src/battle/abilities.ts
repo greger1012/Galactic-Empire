@@ -1,3 +1,4 @@
+import { resolveFleetBattleDamage } from '../game/doctrine'
 import { distance } from './geometry'
 import { applyCoverToDamage, hasLineOfSight } from './cover'
 import type { BattleExplosion, BattleState, BattleUnit } from './types'
@@ -50,7 +51,14 @@ export function throwGrenade(
     let damage = Math.floor(GRENADE_DAMAGE * falloff)
     if (unit.team === team) damage = Math.floor(damage * 0.25)
 
-    unit.health -= applyCoverToDamage(damage, unit)
+    const coverDamage = applyCoverToDamage(damage, unit)
+    const resolved = resolveFleetBattleDamage(
+      coverDamage,
+      team,
+      unit.team,
+      state.fleetBattleDoctrine
+    )
+    unit.health -= resolved
     if (unit.health <= 0) {
       unit.health = 0
       unit.state = 'dying'
@@ -173,7 +181,15 @@ export function throwLanceVolley(
     let damage = Math.floor(LANCE_VOLLEY_DAMAGE * falloff)
     if (unit.team === 'player') damage = Math.floor(damage * 0.2)
 
-    unit.health -= Math.max(8, Math.floor(applyCoverToDamage(damage, unit) * 1.15))
+    const coverDamage = applyCoverToDamage(damage, unit)
+    const lanceDamage = Math.max(8, Math.floor(coverDamage * 1.15))
+    const resolved = resolveFleetBattleDamage(
+      lanceDamage,
+      'player',
+      unit.team,
+      state.fleetBattleDoctrine
+    )
+    unit.health -= resolved
     if (unit.health <= 0) {
       unit.health = 0
       unit.state = 'dying'

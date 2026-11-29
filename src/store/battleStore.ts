@@ -108,7 +108,8 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
       game.fleet,
       orbital.doctrine,
       mods,
-      setup.enemyColor
+      setup.enemyColor,
+      game.fleetBattleDoctrine
     )
 
     set({
@@ -184,6 +185,7 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
         deploymentMult: result.deploymentMult,
         legionDamageMult: result.legionDamageMult,
         orbitalChronicle: result.chronicle,
+        fleetBattleDoctrine: game.fleetBattleDoctrine,
       }),
       orbital: null,
       isDragging: false,

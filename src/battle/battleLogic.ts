@@ -13,6 +13,7 @@ import {
   rollHit,
   updateUnitCoverLevels,
 } from './cover'
+import { resolveFleetBattleDamage } from '../game/doctrine'
 import { updateEnemyAI } from './enemyAI'
 import { distance, getUnitsInRect, isBlocked } from './geometry'
 import type { BattleState, BattleStatus, BattleTracer, BattleUnit } from './types'
@@ -39,7 +40,8 @@ function applyDamage(
   tracers: BattleTracer[],
   tracerId: number,
   hit: boolean,
-  playerSuppressionMult: number
+  playerSuppressionMult: number,
+  fleetBattleDoctrine: BattleState['fleetBattleDoctrine']
 ): number {
   const blocked = !hit
   tracers.push({
@@ -54,7 +56,13 @@ function applyDamage(
   })
 
   if (hit) {
-    const damage = applyCoverToDamage(attacker.damage, target)
+    const coverDamage = applyCoverToDamage(attacker.damage, target)
+    const damage = resolveFleetBattleDamage(
+      coverDamage,
+      attacker.team,
+      target.team,
+      fleetBattleDoctrine
+    )
     target.health -= damage
     if (attacker.team === 'player') {
       const suppressChance =
@@ -201,7 +209,8 @@ export function updateBattle(state: BattleState, dt: number): BattleState {
         tracers,
         tracerId,
         hit,
-        state.playerSuppressionMult
+        state.playerSuppressionMult,
+        state.fleetBattleDoctrine
       )
       unit.fireCooldown = getFireInterval(unit)
       unit.shootTargetId = shootTarget.id

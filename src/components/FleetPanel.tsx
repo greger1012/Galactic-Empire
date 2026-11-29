@@ -3,6 +3,12 @@ import { SHIP_INFO } from '../game/constants'
 import { formatAffordabilityHint } from '../game/affordability'
 import { getShipCost } from '../game/engine'
 import { getFleetCommissionAdvisory } from '../game/fleetAdvisory'
+import {
+  FLEET_BATTLE_DOCTRINE_ORDER,
+  FLEET_BATTLE_DOCTRINES,
+  formatFleetBattleDoctrineEffect,
+  type FleetBattleDoctrine,
+} from '../game/doctrine'
 import { getFleetSummary } from '../game/fleetSummary'
 import { LORE } from '../game/lore'
 import type { ShipType } from '../game/types'
@@ -12,6 +18,8 @@ import { AffordabilityCostButton } from './AffordabilityCost'
 
 export function FleetPanel() {
   const fleet = useGameStore((s) => s.fleet)
+  const fleetBattleDoctrine = useGameStore((s) => s.fleetBattleDoctrine)
+  const setFleetBattleDoctrine = useGameStore((s) => s.setFleetBattleDoctrine)
   const resources = useGameStore((s) => s.resources)
   const productionRates = useProductionRates()
   const planets = useGameStore((s) => s.planets)
@@ -40,6 +48,35 @@ export function FleetPanel() {
         ) : fleetSummary.breakdownText ? (
           <p className="fleet-summary-breakdown">{fleetSummary.breakdownText}</p>
         ) : null}
+      </div>
+
+      <div className="fleet-doctrine-control" data-testid="fleet-battle-doctrine-control">
+        <label className="fleet-doctrine-control-label" htmlFor="fleet-battle-doctrine">
+          Battle doctrine
+        </label>
+        <select
+          id="fleet-battle-doctrine"
+          className="fleet-doctrine-control-select"
+          data-testid="fleet-battle-doctrine-select"
+          aria-label="Fleet battle doctrine before the next engagement"
+          value={fleetBattleDoctrine}
+          onChange={(event) =>
+            setFleetBattleDoctrine(event.target.value as FleetBattleDoctrine)
+          }
+        >
+          {FLEET_BATTLE_DOCTRINE_ORDER.map((id) => {
+            const info = FLEET_BATTLE_DOCTRINES.find((entry) => entry.id === id)
+            if (!info) return null
+            return (
+              <option key={id} value={id}>
+                {info.name}
+              </option>
+            )
+          })}
+        </select>
+        <span className="fleet-doctrine-control-effect" data-testid="fleet-battle-doctrine-effect">
+          {formatFleetBattleDoctrineEffect(fleetBattleDoctrine)}
+        </span>
       </div>
 
       <div className="fleet-inventory">
