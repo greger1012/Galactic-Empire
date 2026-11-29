@@ -350,6 +350,23 @@
   font-size: 0.7rem;
   color: var(--text-muted);
   font-weight: 400;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+}
+
+.cost-item--short {
+  color: var(--danger);
+}
+
+.cost-shortfall {
+  font-size: 0.65rem;
+  color: var(--danger);
+  font-weight: 500;
+  line-height: 1.2;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 /* Layout */

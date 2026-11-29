@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
 import { SHIP_INFO } from '../game/constants'
+import { formatShortfallHint, getResourceShortfalls } from '../game/affordability'
 import { getShipCost } from '../game/engine'
 import { getFleetCommissionAdvisory } from '../game/fleetAdvisory'
 import { LORE } from '../game/lore'
 import type { ShipType } from '../game/types'
 import { getMandateFocus } from '../game/mandateGuide'
 import { useFleetPower, useGameStore, useTechModifiers } from '../store/gameStore'
+import { AffordabilityCostButton } from './AffordabilityCost'
 
 export function FleetPanel() {
   const fleet = useGameStore((s) => s.fleet)
@@ -50,17 +52,25 @@ export function FleetPanel() {
           <p className="fleet-advisory-headline">{advisory.headline}</p>
           {advisory.hints.length > 0 && (
             <ul className="fleet-advisory-hints">
-              {advisory.hints.map((hint) => (
-                <li
-                  key={hint.shipType}
-                  className={`fleet-advisory-hint${hint.affordable ? '' : ' unaffordable'}${hint.improvesTier ? ' tier-up' : ''}`}
-                >
-                  <span>
-                    {hint.icon} {hint.detail}
-                  </span>
-                  {!hint.affordable && <span className="fleet-advisory-tag">Insufficient stockpile</span>}
-                </li>
-              ))}
+              {advisory.hints.map((hint) => {
+                const stockHint = formatShortfallHint(
+                  getResourceShortfalls(resources, hint.cost)
+                )
+                return (
+                  <li
+                    key={hint.shipType}
+                    className={`fleet-advisory-hint${hint.affordable ? '' : ' unaffordable'}${hint.improvesTier ? ' tier-up' : ''}`}
+                    title={stockHint || undefined}
+                  >
+                    <span>
+                      {hint.icon} {hint.detail}
+                    </span>
+                    {!hint.affordable && stockHint && (
+                      <span className="fleet-advisory-tag cost-shortfall">{stockHint}</span>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           )}
         </div>
@@ -72,11 +82,6 @@ export function FleetPanel() {
           {(Object.keys(SHIP_INFO) as ShipType[]).map((type) => {
             const info = SHIP_INFO[type]
             const cost = getShipCost(type, mods)
-            const affordable =
-              resources.minerals >= cost.minerals &&
-              resources.energy >= cost.energy &&
-              resources.food >= cost.food &&
-              resources.credits >= cost.credits
 
             return (
               <div key={type} className="ship-card">
@@ -86,17 +91,13 @@ export function FleetPanel() {
                   <p>{info.description}</p>
                   <span className="ship-power">Armada Value: {info.attackPower}</span>
                 </div>
-                <button
+                <AffordabilityCostButton
                   className="btn btn-build"
-                  disabled={!affordable}
+                  cost={cost}
+                  resources={resources}
                   onClick={() => buildShip(type)}
-                >
-                  <span className="cost">
-                    ⛏️{cost.minerals} ⚡{cost.energy}
-                    {cost.credits > 0 && ` ⚜️${cost.credits}`}
-                  </span>
-                  Commission
-                </button>
+                  label="Commission"
+                />
               </div>
             )
           })}
