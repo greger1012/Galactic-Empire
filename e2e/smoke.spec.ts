@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { classifyGameEvent } from '../src/game/eventLogFilters'
 
 test('loads Ascendancy of Iron Suns shell', async ({ page }) => {
   await page.goto('/')
@@ -70,7 +71,7 @@ test('rejects garbage import and leaves mandate unchanged', async ({ page }) => 
   await expect(page.locator('.event-warning .event-message')).toContainText(/Import failed/i)
 })
 
-test('chronicle type filter shows only that type and All restores the log', async ({ page }) => {
+test('chronicle topic filter shows only that topic and All restores the log', async ({ page }) => {
   await page.goto('/')
   const bar = page.locator('.resource-bar')
   await expect(bar).toBeVisible({ timeout: 15_000 })
@@ -92,25 +93,26 @@ test('chronicle type filter shows only that type and All restores the log', asyn
   const entries = log.locator('.events .event')
   const filters = log.getByRole('group', { name: /filter chronicle/i })
   const allButton = filters.getByRole('button', { name: /^All \d+$/ })
-  const warningButton = filters.getByRole('button', { name: /^Warning \d+$/ })
+  const cartographyButton = filters.getByRole('button', { name: /^Cartography \d+$/ })
 
   await expect(allButton).toHaveAttribute('aria-pressed', 'true')
-  const total = await entries.count()
-  const warnings = await log.locator('.events .event-warning').count()
-  expect(warnings).toBeGreaterThan(0)
-  expect(total).toBeGreaterThan(warnings)
+  const allMessages = await entries.locator('.event-message').allInnerTexts()
+  const total = allMessages.length
+  const cartography = allMessages.filter((m) => classifyGameEvent(m) === 'cartography')
+  expect(cartography.length).toBeGreaterThan(0)
+  expect(total).toBeGreaterThan(cartography.length)
   await expect(allButton).toHaveText(new RegExp(`All\\s*${total}$`))
-  await expect(warningButton).toHaveText(new RegExp(`Warning\\s*${warnings}$`))
+  await expect(cartographyButton).toHaveText(new RegExp(`Cartography\\s*${cartography.length}$`))
 
-  await warningButton.click()
-  await expect(warningButton).toHaveAttribute('aria-pressed', 'true')
+  await cartographyButton.click()
+  await expect(cartographyButton).toHaveAttribute('aria-pressed', 'true')
   await expect(allButton).toHaveAttribute('aria-pressed', 'false')
-  await expect(entries).toHaveCount(warnings)
-  await expect(log.locator('.events .event:not(.event-warning)')).toHaveCount(0)
+  await expect(entries.locator('.event-message')).toHaveText(cartography)
+  await expect(log.getByText(/Import failed/i)).toHaveCount(0)
 
   await allButton.click()
   await expect(allButton).toHaveAttribute('aria-pressed', 'true')
-  await expect(entries).toHaveCount(total)
+  await expect(entries.locator('.event-message')).toHaveText(allMessages)
 })
 
 test('shows warden tutorial on a fresh mandate', async ({ page }) => {
