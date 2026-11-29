@@ -41,7 +41,8 @@ function applyDamage(
   tracerId: number,
   hit: boolean,
   playerSuppressionMult: number,
-  fleetBattleDoctrine: BattleState['fleetBattleDoctrine']
+  fleetBattleDoctrine: BattleState['fleetBattleDoctrine'],
+  fleetBattleXp: BattleState['fleetBattleXp']
 ): number {
   const blocked = !hit
   tracers.push({
@@ -61,7 +62,8 @@ function applyDamage(
       coverDamage,
       attacker.team,
       target.team,
-      fleetBattleDoctrine
+      fleetBattleDoctrine,
+      fleetBattleXp
     )
     target.health -= damage
     if (attacker.team === 'player') {
@@ -210,7 +212,8 @@ export function updateBattle(state: BattleState, dt: number): BattleState {
         tracerId,
         hit,
         state.playerSuppressionMult,
-        state.fleetBattleDoctrine
+        state.fleetBattleDoctrine,
+        state.fleetBattleXp
       )
       unit.fireCooldown = getFireInterval(unit)
       unit.shootTargetId = shootTarget.id

@@ -58,6 +58,11 @@ describe('mandate save export/import', () => {
     expect(merged.fleetBattleDoctrine).toBe(DEFAULT_FLEET_BATTLE_DOCTRINE)
   })
 
+  it('defaults missing fleet battle XP when loading older saves', () => {
+    const merged = mergePersistedSave({ tickCount: 11 } as never, createInitialState())
+    expect(merged.fleetBattleXp).toBe(0)
+  })
+
   it('defaults missing trade price indices when loading older saves', () => {
     const merged = mergePersistedSave({ tickCount: 3 } as never, createInitialState())
     expect(merged.tradePriceIndices).toEqual(createDefaultTradePriceIndices())

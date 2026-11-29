@@ -13,6 +13,7 @@ import {
 import { canvasToOrbitalCoords, renderOrbitalTactical } from '../battle/orbitalTactical/renderer'
 import type { OrbitalTacticalState } from '../battle/orbitalTactical/types'
 import { getFleetBattleDoctrineInfo } from '../game/doctrine'
+import { formatFleetVeterancyEffect, getFleetVeterancyRankInfo } from '../game/veterancy'
 import { LORE } from '../game/lore'
 import { useBattleStore } from '../store/battleStore'
 
@@ -133,6 +134,7 @@ export function OrbitalTacticalBattle({ tactical, onFinished }: Props) {
   }
 
   const doctrineInfo = getFleetBattleDoctrineInfo(tactical.fleetBattleDoctrine)
+  const veterancyInfo = getFleetVeterancyRankInfo(tactical.fleetBattleXp)
   const playersAlive = tactical.ships.filter((s) => s.team === 'player' && s.health > 0).length
   const enemiesAlive = tactical.ships.filter((s) => s.team === 'enemy' && s.health > 0).length
 
@@ -158,6 +160,9 @@ export function OrbitalTacticalBattle({ tactical, onFinished }: Props) {
       <div className="orbital-tactical-hud">
         <span className="orbital-tactical-doctrine" data-testid="battle-doctrine-active">
           Doctrine: {doctrineInfo.name}
+        </span>
+        <span className="orbital-tactical-veterancy" data-testid="battle-veterancy-active">
+          Rank: {veterancyInfo.name} — {formatFleetVeterancyEffect(tactical.fleetBattleXp)}
         </span>
         <span>Armada wings: {playersAlive}</span>
         <span style={{ color: tactical.enemyColor }}>Hostile interceptors: {enemiesAlive}</span>

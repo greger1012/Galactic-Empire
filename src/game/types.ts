@@ -189,6 +189,7 @@ export interface ChronicleState {
 export interface GameState {
   empireName: string
   fleetBattleDoctrine: FleetBattleDoctrine
+  fleetBattleXp: number
   titheRate: TitheRate
   imperialEdict: ImperialEdict
   edictCooldownCycles: number

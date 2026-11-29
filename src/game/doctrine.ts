@@ -1,3 +1,5 @@
+import { applyFleetVeterancyDamage } from './veterancy'
+
 export type FleetBattleDoctrine = 'balanced' | 'aggressive' | 'defensive'
 
 export const DEFAULT_FLEET_BATTLE_DOCTRINE: FleetBattleDoctrine = 'balanced'
@@ -76,13 +78,16 @@ export function resolveFleetBattleDamage(
   baseDamage: number,
   attackerTeam: 'player' | 'enemy',
   targetTeam: 'player' | 'enemy',
-  doctrine: FleetBattleDoctrine = DEFAULT_FLEET_BATTLE_DOCTRINE
+  doctrine: FleetBattleDoctrine = DEFAULT_FLEET_BATTLE_DOCTRINE,
+  fleetBattleXp = 0
 ): number {
   if (attackerTeam === 'player' && targetTeam === 'enemy') {
-    return applyFleetBattleDoctrineDamage(baseDamage, 'dealt', doctrine)
+    const afterDoctrine = applyFleetBattleDoctrineDamage(baseDamage, 'dealt', doctrine)
+    return applyFleetVeterancyDamage(afterDoctrine, 'dealt', fleetBattleXp)
   }
   if (attackerTeam === 'enemy' && targetTeam === 'player') {
-    return applyFleetBattleDoctrineDamage(baseDamage, 'taken', doctrine)
+    const afterDoctrine = applyFleetBattleDoctrineDamage(baseDamage, 'taken', doctrine)
+    return applyFleetVeterancyDamage(afterDoctrine, 'taken', fleetBattleXp)
   }
   return baseDamage
 }

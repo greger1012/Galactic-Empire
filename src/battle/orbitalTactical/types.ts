@@ -44,6 +44,7 @@ export interface OrbitalTacticalState {
   enemyColor: string
   doctrine: OrbitalDoctrine
   fleetBattleDoctrine: FleetBattleDoctrine
+  fleetBattleXp: number
   aegisHp: number
   aegisMaxHp: number
   aegisX: number

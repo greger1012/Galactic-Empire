@@ -72,7 +72,8 @@ describe('gameStore combat actions', () => {
         fleetLossRate: 0.1,
         chronicle: 'Test chronicle.',
       },
-      'Ashhold'
+      'Ashhold',
+      'ashhold'
     )
     const fleet = useGameStore.getState().fleet
     expect(fleet.frigate).toBe(TEST_FLEET.frigate - 2)

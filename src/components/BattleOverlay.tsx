@@ -7,6 +7,7 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { buildAssaultDebrief } from '../game/assaultDebrief'
 import { COMBAT_BRIEFINGS, hasSeenCombatBriefing } from '../game/combatTutorial'
 import { getFleetBattleDoctrineInfo } from '../game/doctrine'
+import { formatFleetVeterancyEffect, getFleetVeterancyRankInfo } from '../game/veterancy'
 import { LORE } from '../game/lore'
 import { getSurvivalRatio } from '../battle/battleLogic'
 import { BIOMES } from '../battle/biomes'
@@ -154,6 +155,7 @@ function BattleOverlayActive() {
   }
 
   const doctrineInfo = getFleetBattleDoctrineInfo(battle.fleetBattleDoctrine)
+  const veterancyInfo = getFleetVeterancyRankInfo(battle.fleetBattleXp)
   const biome = BIOMES[battle.planetType]
   const selectedCount = battle.selectedUnitIds.length
   const hoveredUnit = battle.hoveredUnitId
@@ -202,6 +204,9 @@ function BattleOverlayActive() {
             )}
             <p className="battle-doctrine-active" data-testid="battle-doctrine-active">
               Active doctrine: {doctrineInfo.name} — {doctrineInfo.summary}
+            </p>
+            <p className="battle-veterancy-active" data-testid="battle-veterancy-active">
+              Fleet rank: {veterancyInfo.name} — {formatFleetVeterancyEffect(battle.fleetBattleXp)}
             </p>
             <p className="battle-biome">
               <span className="battle-biome-name">{biome.name}</span>

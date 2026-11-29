@@ -8,6 +8,7 @@ import { LORE, OPENING_CHRONICLE } from './lore'
 import { PLANET_LORE_NAMES } from './names'
 import { INITIAL_HOME_CONTENTMENT } from './contentment'
 import { DEFAULT_FLEET_BATTLE_DOCTRINE } from './doctrine'
+import { DEFAULT_FLEET_BATTLE_XP } from './veterancy'
 import { DEFAULT_IMPERIAL_EDICT } from './edicts'
 import { DEFAULT_TITHE_RATE } from './tithe'
 import { createDefaultTradePriceIndices } from './tradeExchange'
@@ -39,6 +40,7 @@ export function createInitialState(): GameState {
   return {
     empireName: LORE.empireDefaultName,
     fleetBattleDoctrine: DEFAULT_FLEET_BATTLE_DOCTRINE,
+    fleetBattleXp: DEFAULT_FLEET_BATTLE_XP,
     titheRate: DEFAULT_TITHE_RATE,
     imperialEdict: DEFAULT_IMPERIAL_EDICT,
     edictCooldownCycles: 0,
