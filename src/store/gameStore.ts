@@ -21,10 +21,18 @@ import {
 } from '../game/engine'
 import { runFactionPulse } from '../game/factionPulse'
 import { createInitialState } from '../game/initialState'
-import { DEFAULT_CHRONICLE_STATE, syncChronicleMandates } from '../game/chronicleMandates'
+import { syncChronicleMandates } from '../game/chronicleMandates'
 import { syncFrontierChronicles } from '../game/frontierChronicles'
-import { mergeFrontierState, spawnNextFrontierWave } from '../game/frontierGeneration'
-import { DEFAULT_MANDATE_GUIDE } from '../game/mandateGuide'
+import { spawnNextFrontierWave } from '../game/frontierGeneration'
+import {
+  SAVE_STORAGE_KEY,
+  buildMandateSaveFile,
+  downloadMandateSave,
+  extractPersistedState,
+  importSuccessEvent,
+  mergePersistedSave,
+  parseMandateSaveJson,
+} from '../game/saveFile'
 import {
   PACIFICATION_STABILIZE_CYCLES,
   applyConquestReprisal,
@@ -54,8 +62,6 @@ import {
   chartAdjacentStarSystems,
   countEnemiesInSystem,
   getStarSystem,
-  migratePlanetsWithSystemId,
-  migrateStarSystemsForSave,
 } from '../game/starSystems'
 import type { BuildingType, Fleet, GameState, ShipType, StellarMapView } from '../game/types'
 import { useBattleStore } from './battleStore'
@@ -92,13 +98,11 @@ interface GameActions {
   cancelOrbitalApproach: () => void
   cancelOrbitalApproachAfterAnnihilation: (planetName: string) => void
   stabilizeOccupation: (planetId: string) => void
+  exportMandateSave: () => void
+  importMandateSave: (rawJson: string) => boolean
 }
 
 type GameStore = GameState & GameActions
-
-const DEFAULT_RESEARCH: GameState['research'] = { researched: [], current: null, progress: 0 }
-const DEFAULT_MANDATE = DEFAULT_MANDATE_GUIDE
-const DEFAULT_CHRONICLE = DEFAULT_CHRONICLE_STATE
 
 function chroniclePatch(state: GameState, partial: Partial<GameState>): Partial<GameState> {
   const merged = { ...state, ...partial } as GameState
@@ -774,77 +778,40 @@ export const useGameStore = create<GameStore>()(
         set({
           combatTutorial: { ...DEFAULT_COMBAT_TUTORIAL },
         }),
+
+      exportMandateSave: () => {
+        downloadMandateSave(buildMandateSaveFile(get()))
+      },
+
+      importMandateSave: (rawJson) => {
+        const parsed = parseMandateSaveJson(rawJson)
+        if (!parsed.ok) {
+          set({
+            events: [
+              createEvent('warning', `Import failed: ${parsed.error}`),
+              ...get().events.slice(0, 49),
+            ],
+          })
+          return false
+        }
+
+        useBattleStore.setState({ battle: null, orbital: null, isDragging: false })
+        const merged = mergePersistedSave(parsed.file.state, get())
+        set({
+          ...merged,
+          events: [importSuccessEvent(merged.empireName), ...merged.events].slice(0, 50),
+        })
+        return true
+      },
     }),
     {
-      name: 'galactic-empire-save-v2',
-      partialize: (state) => ({
-        empireName: state.empireName,
-        tickCount: state.tickCount,
-        resources: state.resources,
-        planets: state.planets,
-        fleet: state.fleet,
-        selectedPlanetId: state.selectedPlanetId,
-        events: state.events,
-        research: state.research,
-        mandateGuide: state.mandateGuide,
-        tutorial: state.tutorial,
-        combatTutorial: state.combatTutorial,
-        chronicle: state.chronicle,
-        victoryKind: state.victoryKind,
-        gameWon: state.gameWon,
-        gameOver: state.gameOver,
-        frontier: state.frontier,
-        starSystems: state.starSystems,
-        selectedSystemId: state.selectedSystemId,
-        stellarMapView: state.stellarMapView,
-        victoryBannerDismissed: state.victoryBannerDismissed,
-      }),
-      merge: (persisted, current) => {
-        if (persisted == null) return current
-        const saved = persisted as Partial<GameState>
-        let planets = migratePlanetsWithSystemId(saved.planets ?? current.planets)
-        const starSystems = migrateStarSystemsForSave(saved.starSystems)
-        const frontier = mergeFrontierState(saved.frontier)
-        let mergedPlanets = planets
-        let mergedFrontier = frontier
-        let extraEvents: GameState['events'] = []
-
-        if (planets.filter((p) => p.owner === 'enemy').length === 0) {
-          const spawned = spawnNextFrontierWave(planets, frontier, FOUNDING_SYSTEM_ID)
-          mergedPlanets = spawned.planets
-          mergedFrontier = spawned.frontier
-          extraEvents = spawned.events
-        }
-
-        return {
+      name: SAVE_STORAGE_KEY,
+      partialize: (state) => extractPersistedState(state),
+      merge: (persisted, current) =>
+        ({
           ...current,
-          ...saved,
-          planets: mergedPlanets,
-          starSystems,
-          selectedSystemId: saved.selectedSystemId ?? FOUNDING_SYSTEM_ID,
-          stellarMapView: saved.stellarMapView ?? 'galaxy',
-          frontier: mergedFrontier,
-          events: extraEvents.length > 0
-            ? [...extraEvents, ...(saved.events ?? current.events)].slice(0, 50)
-            : (saved.events ?? current.events),
-          research: saved.research ?? DEFAULT_RESEARCH,
-          mandateGuide: saved.mandateGuide ?? DEFAULT_MANDATE,
-          tutorial: saved.tutorial ?? { completed: true, stepIndex: 0 },
-          combatTutorial:
-            saved.combatTutorial ??
-            (saved.mandateGuide?.invasionIssued
-              ? { orbitalDoctrine: true, orbitalTactical: true, groundAssault: true }
-              : { ...DEFAULT_COMBAT_TUTORIAL }),
-          chronicle: {
-            completed: saved.chronicle?.completed ?? [...DEFAULT_CHRONICLE.completed],
-            frontierCompleted:
-              saved.chronicle?.frontierCompleted ?? [...DEFAULT_CHRONICLE.frontierCompleted],
-            bossesDefeated: saved.chronicle?.bossesDefeated ?? DEFAULT_CHRONICLE.bossesDefeated,
-          },
-          victoryKind: saved.victoryKind ?? null,
-          victoryBannerDismissed: saved.victoryBannerDismissed ?? false,
-        }
-      },
+          ...mergePersistedSave(persisted as Partial<GameState> | null, current),
+        }) as GameStore,
     }
   )
 )

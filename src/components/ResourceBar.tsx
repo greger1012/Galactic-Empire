@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { LORE } from '../game/lore'
 import { getActiveStarSystemLabel } from '../game/galacticMandate'
 import type { ResourceType } from '../game/types'
+import { MandateSaveControls } from './MandateSaveControls'
 import { useGameStore } from '../store/gameStore'
 
 const RESOURCE_ICONS: Record<ResourceType, string> = {
@@ -49,9 +50,12 @@ export function ResourceBar() {
           </div>
         ))}
       </div>
-      <button className="btn btn-ghost" onClick={resetGame} title="Begin a new mandate">
-        New Mandate
-      </button>
+      <div className="resource-bar-actions">
+        <MandateSaveControls />
+        <button className="btn btn-ghost" onClick={resetGame} title="Begin a new mandate">
+          New Mandate
+        </button>
+      </div>
     </header>
   )
 }

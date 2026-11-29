@@ -29,7 +29,7 @@ npm run dev
 npm run test:e2e   # Playwright smoke test (builds + preview)
 ```
 
-Open the URL shown in the terminal (usually `http://localhost:5173`). Use **New Mandate** to reset progress. Saves use browser local storage (`galactic-empire-save-v2`).
+Open the URL shown in the terminal (usually `http://localhost:5173`). Use **New Mandate** to reset progress. Saves use browser local storage (`galactic-empire-save-v2`). **Export** / **Import** in the top bar write or load a `.json` mandate file for backups or moving between browsers.
 
 ## Resources
 
