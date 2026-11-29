@@ -1,5 +1,9 @@
 import { useEffect, useId, useRef } from 'react'
-import { GAME_PANEL_SHORTCUTS, MAP_VIEW_SHORTCUTS } from '../keyboard/keyboardShortcuts'
+import {
+  GAME_PANEL_SHORTCUTS,
+  GENERAL_SHORTCUTS,
+  MAP_VIEW_SHORTCUTS,
+} from '../keyboard/keyboardShortcuts'
 
 export interface KeyboardShortcutsOverlayProps {
   onClose: () => void
@@ -75,6 +79,12 @@ export function KeyboardShortcutsOverlay({ onClose }: KeyboardShortcutsOverlayPr
         <section className="keyboard-shortcuts-section" aria-label="General">
           <h4>General</h4>
           <ul className="keyboard-shortcuts-list">
+            {GENERAL_SHORTCUTS.map((entry) => (
+              <li key={entry.key}>
+                <kbd>{entry.key}</kbd>
+                <span>{entry.label}</span>
+              </li>
+            ))}
             <li>
               <kbd>?</kbd>
               <span>Open this shortcuts reference</span>

@@ -46,4 +46,9 @@ describe('resolveKeyboardShortcutKey', () => {
     expect(resolveKeyboardShortcutKey('Enter', false)).toEqual({ type: 'ignore' })
     expect(resolveKeyboardShortcutKey('a', false)).toEqual({ type: 'ignore' })
   })
+
+  it('toggles pause on P', () => {
+    expect(resolveKeyboardShortcutKey('p', false)).toEqual({ type: 'toggle-pause' })
+    expect(resolveKeyboardShortcutKey('P', false)).toEqual({ type: 'toggle-pause' })
+  })
 })

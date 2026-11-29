@@ -65,6 +65,11 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
         openShortcuts()
         return
       }
+      if (action.type === 'toggle-pause') {
+        event.preventDefault()
+        useGameStore.getState().togglePause()
+        return
+      }
       if (action.type === 'focus-panel') {
         event.preventDefault()
         scrollToPanelShortcut(action.digit)

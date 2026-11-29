@@ -40,6 +40,8 @@ export function ResourceBar() {
   const [showNewMandateConfirm, setShowNewMandateConfirm] = useState(false)
   const { openShortcuts } = useKeyboardShortcuts()
   const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
+  const clockPaused = useGameStore((s) => s.paused)
+  const togglePause = useGameStore((s) => s.togglePause)
 
   return (
     <header className="resource-bar" data-tutorial-id="resource-bar">
@@ -70,8 +72,23 @@ export function ResourceBar() {
         ))}
       </div>
       <div className="resource-bar-actions">
+        {clockPaused && (
+          <span className="mandate-clock-paused" data-testid="mandate-clock-paused">
+            Paused
+          </span>
+        )}
         <LastSavedIndicator />
         <MandateSaveControls />
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={togglePause}
+          aria-pressed={clockPaused}
+          aria-label={clockPaused ? 'Resume mandate clock' : 'Pause mandate clock'}
+          title={clockPaused ? 'Resume mandate clock (P)' : 'Pause mandate clock (P)'}
+        >
+          {clockPaused ? 'Resume' : 'Pause'}
+        </button>
         <button
           type="button"
           className="btn btn-ghost"
