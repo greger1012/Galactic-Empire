@@ -16,6 +16,22 @@ describe('fleet battle doctrine damage', () => {
     expect(resolveFleetBattleDamage(sample, 'enemy', 'player', 'balanced')).toBe(sample)
   })
 
+  it('returns the exact input for balanced doctrine at zero, fractional, and integer damage', () => {
+    for (const value of [0, 0.25, 3.7, 14]) {
+      expect(applyFleetBattleDoctrineDamage(value, 'dealt', 'balanced')).toBe(value)
+      expect(applyFleetBattleDoctrineDamage(value, 'taken', 'balanced')).toBe(value)
+    }
+  })
+
+  it('keeps zero damage at zero for aggressive and defensive doctrines', () => {
+    expect(applyFleetBattleDoctrineDamage(0, 'dealt', 'aggressive')).toBe(0)
+    expect(applyFleetBattleDoctrineDamage(0, 'taken', 'aggressive')).toBe(0)
+    expect(applyFleetBattleDoctrineDamage(0, 'dealt', 'defensive')).toBe(0)
+    expect(applyFleetBattleDoctrineDamage(0, 'taken', 'defensive')).toBe(0)
+    expect(resolveFleetBattleDamage(0, 'player', 'enemy', 'aggressive')).toBe(0)
+    expect(resolveFleetBattleDamage(0, 'enemy', 'player', 'defensive')).toBe(0)
+  })
+
   it('boosts dealt and taken damage for aggressive doctrine', () => {
     expect(applyFleetBattleDoctrineDamage(sample, 'dealt', 'aggressive')).toBe(115)
     expect(applyFleetBattleDoctrineDamage(sample, 'taken', 'aggressive')).toBe(115)

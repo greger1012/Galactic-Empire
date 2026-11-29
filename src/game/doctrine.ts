@@ -67,7 +67,9 @@ export function applyFleetBattleDoctrineDamage(
 ): number {
   const info = getFleetBattleDoctrineInfo(doctrine)
   const mult = role === 'dealt' ? info.damageDealtMult : info.damageTakenMult
-  return Math.max(1, Math.floor(baseDamage * mult + 1e-9))
+  if (mult === 1) return baseDamage
+  if (baseDamage <= 0) return baseDamage
+  return Math.floor(baseDamage * mult + 1e-9)
 }
 
 export function resolveFleetBattleDamage(
