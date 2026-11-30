@@ -1,4 +1,5 @@
 import type { FleetBattleDoctrine } from './doctrine'
+import type { ShipyardBuildState } from './shipyardQueue'
 import type { ImperialEdict } from './edicts'
 import type { TitheRate } from './tithe'
 import type { TreasuryActiveLoan } from './treasuryLoans'
@@ -221,6 +222,7 @@ export interface GameState {
   resources: Resources
   planets: Planet[]
   fleet: Fleet
+  shipyardBuild: ShipyardBuildState
   selectedPlanetId: string
   events: GameEvent[]
   research: ResearchState

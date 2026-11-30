@@ -17,7 +17,6 @@ import {
   getShipCost,
   getThroneNodeLevels,
   getTotalShips,
-  meetsShipyardRequirement,
   subtractResources,
 } from '../game/engine'
 import { computeFoundryInputRatio, foundryInputShortageMessage } from '../game/economyLedger'
@@ -153,6 +152,17 @@ import {
   type TradeBatchSize,
   type TradableResource,
 } from '../game/tradeExchange'
+import {
+  addResources,
+  cancelQueuedShipyardOrder,
+  enqueueShipyardOrder,
+  formatShipyardEnqueueBlock,
+  getShipyardEnqueueBlockReason,
+  shipyardBuildStartMessage,
+  shipyardCancelRefundMessage,
+  shipyardQueuedMessage,
+  tickShipyardBuild,
+} from '../game/shipyardQueue'
 import type { BuildingType, Fleet, GameState, ShipType, StellarMapView } from '../game/types'
 import { useBattleStore } from './battleStore'
 
@@ -175,6 +185,7 @@ interface GameActions {
   setStellarMapView: (view: StellarMapView) => void
   upgradeBuilding: (planetId: string, buildingType: BuildingType) => void
   buildShip: (shipType: ShipType) => void
+  cancelQueuedShip: (orderId: string) => void
   startResearch: (techId: TechId) => void
   initiateInvasion: (planetId: string) => void
   completeBattle: (planetId: string, survivalRatio: number) => void
@@ -359,46 +370,73 @@ export const useGameStore = create<GameStore>()(
 
       buildShip: (shipType) => {
         const state = get()
-        const shipyards = state.planets
-          .filter((p) => p.owner === 'player')
-          .reduce((sum, p) => sum + getBuildingLevel(p, 'shipyard'), 0)
+        const block = getShipyardEnqueueBlockReason(
+          state.planets,
+          state.resources,
+          state.shipyardBuild,
+          shipType,
+          state.research.researched
+        )
 
-        if (shipyards === 0) {
-          set({
-            events: [
-              createEvent(
-                'warning',
-                'No Void Forge Annexe detected. Construct one before commissioning voidships.'
-              ),
-              ...state.events.slice(0, 49),
-            ],
-          })
-          return
-        }
-
-        if (!meetsShipyardRequirement(shipType, state.planets)) {
-          const hint = formatShipyardRequirementHint(shipType, state.planets)
-          set({
-            events: [
-              createEvent(
-                'warning',
-                `${SHIP_INFO[shipType].name} requires a higher Void Forge tier. ${hint}`
-              ),
-              ...state.events.slice(0, 49),
-            ],
-          })
+        if (block) {
+          const message = formatShipyardEnqueueBlock(block, shipType)
+          if (block === 'tier') {
+            const hint = formatShipyardRequirementHint(shipType, state.planets)
+            set({
+              events: [
+                createEvent(
+                  'warning',
+                  `${SHIP_INFO[shipType].name} requires a higher Void Forge tier. ${hint || message}`
+                ),
+                ...state.events.slice(0, 49),
+              ],
+            })
+          } else if (block === 'no_shipyard' || block === 'queue_full') {
+            set({
+              events: [
+                createEvent('warning', message),
+                ...state.events.slice(0, 49),
+              ],
+            })
+          }
           return
         }
 
         const cost = getShipCost(shipType, getTechModifiers(state.research.researched))
-        if (!canAfford(state.resources, cost)) return
+        const nextBuild = enqueueShipyardOrder(state.shipyardBuild, shipType, cost)
+        const startedNow =
+          nextBuild.current?.shipType === shipType &&
+          state.shipyardBuild.current == null &&
+          state.shipyardBuild.pendingStart == null
+
+        const newEvents = [
+          createEvent(
+            'success',
+            startedNow ? shipyardBuildStartMessage(shipType) : shipyardQueuedMessage(shipType)
+          ),
+          ...state.events.slice(0, 49),
+        ]
 
         set(
           chroniclePatch(state, {
             resources: subtractResources(state.resources, cost),
-            fleet: { ...state.fleet, [shipType]: state.fleet[shipType] + 1 },
+            shipyardBuild: nextBuild,
+            events: newEvents,
+          })
+        )
+      },
+
+      cancelQueuedShip: (orderId) => {
+        const state = get()
+        const { build, cancelled } = cancelQueuedShipyardOrder(state.shipyardBuild, orderId)
+        if (!cancelled) return
+
+        set(
+          chroniclePatch(state, {
+            resources: addResources(state.resources, cancelled.paidCost),
+            shipyardBuild: build,
             events: [
-              createEvent('success', `${SHIP_INFO[shipType].name} commissioned into the armada.`),
+              createEvent('info', shipyardCancelRefundMessage(cancelled.shipType)),
               ...state.events.slice(0, 49),
             ],
           })
@@ -1265,11 +1303,19 @@ export const useGameStore = create<GameStore>()(
         treasuryLoanLockoutCycles = Math.max(0, treasuryLoanLockoutCycles - 1)
         treasuryDefaultContentmentCycles = Math.max(0, treasuryDefaultContentmentCycles - 1)
 
+        const shipyardTick = tickShipyardBuild(state.shipyardBuild, state.fleet)
+        const fleetAfterShipyard = shipyardTick.fleet
+        if (shipyardTick.events.length > 0) {
+          events = [...shipyardTick.events, ...events].slice(0, 50)
+        }
+
         set(
           chroniclePatch(state, {
             tickCount: state.tickCount + 1,
             resources: tickResources,
             planets: tickPlanets,
+            fleet: fleetAfterShipyard,
+            shipyardBuild: shipyardTick.build,
             research,
             events,
             tradePriceIndices,

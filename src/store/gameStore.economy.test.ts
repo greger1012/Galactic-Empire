@@ -61,12 +61,14 @@ describe('gameStore ship commissioning', () => {
   it('deducts hull cost and adds the ship to the armada', () => {
     const cost = getShipCost('scout', getTechModifiers([]))
     const before = { ...useGameStore.getState().resources }
+    useGameStore.setState({ paused: false })
     useGameStore.getState().buildShip('scout')
-    const after = useGameStore.getState()
-    expect(after.fleet.scout).toBe(1)
-    expect(after.resources.minerals).toBe(before.minerals - cost.minerals)
-    expect(after.resources.energy).toBe(before.energy - cost.energy)
-    expect(after.resources.credits).toBe(before.credits - cost.credits)
+    const afterOrder = useGameStore.getState()
+    expect(afterOrder.resources.minerals).toBe(before.minerals - cost.minerals)
+    expect(afterOrder.resources.energy).toBe(before.energy - cost.energy)
+    expect(afterOrder.resources.credits).toBe(before.credits - cost.credits)
+    useGameStore.getState().advanceTick()
+    expect(useGameStore.getState().fleet.scout).toBe(1)
   })
 
   it('aborts when stockpiles cannot cover the hull cost', () => {

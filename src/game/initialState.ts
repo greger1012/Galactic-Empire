@@ -13,6 +13,7 @@ import { DEFAULT_IMPERIAL_EDICT } from './edicts'
 import { DEFAULT_TITHE_RATE } from './tithe'
 import { createDefaultTradePriceIndices } from './tradeExchange'
 import { FOUNDING_SYSTEM_ID, createInitialStarSystems } from './starSystems'
+import { DEFAULT_SHIPYARD_BUILD } from './shipyardQueue'
 import type { GameState } from './types'
 
 export function createInitialState(): GameState {
@@ -66,6 +67,7 @@ export function createInitialState(): GameState {
       carrier: 0,
       battleship: 0,
     },
+    shipyardBuild: { ...DEFAULT_SHIPYARD_BUILD },
     selectedPlanetId: 'terra-prime',
     events: [
       {

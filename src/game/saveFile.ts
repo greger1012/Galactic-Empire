@@ -24,10 +24,11 @@ import {
   migratePlanetsWithSystemId,
   migrateStarSystemsForSave,
 } from './starSystems'
+import { normalizeShipyardBuild } from './shipyardQueue'
 import type { GameState, Resources } from './types'
 
 export const SAVE_FILE_FORMAT = 'galactic-empire-save'
-export const SAVE_FILE_VERSION = 4
+export const SAVE_FILE_VERSION = 5
 export const SAVE_STORAGE_KEY = 'galactic-empire-save-v2'
 
 export type PersistedGameState = Pick<
@@ -48,6 +49,7 @@ export type PersistedGameState = Pick<
   | 'resources'
   | 'planets'
   | 'fleet'
+  | 'shipyardBuild'
   | 'selectedPlanetId'
   | 'events'
   | 'research'
@@ -314,6 +316,7 @@ export function extractPersistedState(state: GameState) {
     resources: state.resources,
     planets: state.planets,
     fleet: state.fleet,
+    shipyardBuild: state.shipyardBuild,
     selectedPlanetId: state.selectedPlanetId,
     events: state.events,
     research: state.research,
@@ -412,6 +415,7 @@ export function mergePersistedSave(
     treasuryDefaultContentmentCycles: normalizeDefaultContentmentCycles(
       saved.treasuryDefaultContentmentCycles
     ),
+    shipyardBuild: normalizeShipyardBuild(saved.shipyardBuild),
   }
 }
 
