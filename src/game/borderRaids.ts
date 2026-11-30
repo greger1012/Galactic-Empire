@@ -140,6 +140,8 @@ export interface BorderRaidsTickResult {
   planets: Planet[]
   resources: Resources
   events: GameEvent[]
+  /** Worlds whose defenses were overrun this cycle. */
+  breachedCount: number
 }
 
 export function tickBorderRaids(
@@ -149,6 +151,7 @@ export function tickBorderRaids(
 ): BorderRaidsTickResult {
   const events: GameEvent[] = []
   let nextResources = resources
+  let breachedCount = 0
 
   const nextPlanets = planets.map((planet) => {
     if (planet.owner !== 'player') return planet
@@ -182,6 +185,7 @@ export function tickBorderRaids(
           raidCooldownCycles: RAID_COOLDOWN_CYCLES,
           lastRaidTick: tickCount,
         }
+        breachedCount += 1
         events.push(createEvent('danger', raidBreachedMessage(updated.name, shortName)))
       } else {
         updated = {
@@ -219,7 +223,7 @@ export function tickBorderRaids(
     return updated
   })
 
-  return { planets: nextPlanets, resources: nextResources, events }
+  return { planets: nextPlanets, resources: nextResources, events, breachedCount }
 }
 
 export function migratePlanetsBorderRaids(planets: Planet[]): Planet[] {

@@ -217,6 +217,10 @@ export interface GameState {
   treasuryLoan?: TreasuryActiveLoan | null
   treasuryLoanLockoutCycles?: number
   treasuryDefaultContentmentCycles?: number
+  /** Empire-wide mandate fatigue from sustained warfare (0–100). */
+  warWeariness?: number
+  /** Mandate cycles since the last assault launch; accelerates weariness decay. */
+  warWearinessQuietCycles?: number
   tradePriceIndices: TradePriceIndices
   tickCount: number
   resources: Resources

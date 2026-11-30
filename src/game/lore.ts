@@ -77,6 +77,12 @@ export const LORE = {
       'Each tier hardens lattices against border raids and stacks with garrison legions.',
   },
 
+  warWeariness: {
+    shortName: 'War weariness',
+    flavor:
+      'How long the commons will cheer unbroken mandate campaigns — golden-age idealists still count the void dead.',
+  },
+
   battle: {
     assaultTitle: 'Mandate Ground Assault',
     assaultSubtitle: 'Ascendancy legions engage planetary hostiles',

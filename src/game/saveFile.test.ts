@@ -79,6 +79,12 @@ describe('mandate save export/import', () => {
     expect(merged.tradePriceIndices).toEqual(createDefaultTradePriceIndices())
   })
 
+  it('defaults missing war weariness when loading older saves', () => {
+    const merged = mergePersistedSave({ tickCount: 3 } as never, createInitialState())
+    expect(merged.warWeariness).toBe(0)
+    expect(merged.warWearinessQuietCycles).toBe(0)
+  })
+
   it('fills missing planet contentment when loading older saves', () => {
     const home = createInitialState().planets.find((p) => p.id === 'terra-prime')
     if (!home) throw new Error('missing home')

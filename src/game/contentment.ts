@@ -16,6 +16,7 @@ import {
 import { greatWorkContentmentFactor } from './greatWorks'
 import { treasuryDefaultContentmentFactor } from './treasuryLoans'
 import { designationContentmentFactor, designationPopulationCapMult } from './worldDesignation'
+import { warWearinessContentmentFactor } from './warWeariness'
 
 export const DEFAULT_CONTENTMENT = 60
 export const INITIAL_HOME_CONTENTMENT = 68
@@ -59,6 +60,7 @@ export interface ContentmentTickContext {
   imperialEdict?: ImperialEdict
   breadAndCircusesActive?: boolean
   treasuryDefaultContentmentCycles?: number
+  warWeariness?: number
 }
 
 export function clampContentment(value: number): number {
@@ -174,6 +176,11 @@ export function getContentmentFactors(
   )
   if (treasuryDefaultFactor) {
     factors.push(treasuryDefaultFactor)
+  }
+
+  const wearinessFactor = warWearinessContentmentFactor(ctx.warWeariness)
+  if (wearinessFactor) {
+    factors.push(wearinessFactor)
   }
 
   return factors

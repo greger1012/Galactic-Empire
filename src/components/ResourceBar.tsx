@@ -16,6 +16,12 @@ import {
   formatTitheEffectSummary,
 } from '../game/tithe'
 import { LORE } from '../game/lore'
+import {
+  formatWarWearinessTooltip,
+  resolveWarWeariness,
+  resolveWarWearinessQuietCycles,
+  warWearinessTrendLabel,
+} from '../game/warWeariness'
 import { getActiveStarSystemLabel } from '../game/galacticMandate'
 import {
   countPlanetsWithAlerts,
@@ -85,6 +91,20 @@ export function ResourceBar() {
   const togglePause = useGameStore((s) => s.togglePause)
   const selectPlanet = useGameStore((s) => s.selectPlanet)
   const troubleSpotCount = useMemo(() => countPlanetsWithAlerts(planets), [planets])
+  const warWeariness = useGameStore((s) => s.warWeariness)
+  const warWearinessQuietCycles = useGameStore((s) => s.warWearinessQuietCycles)
+  const wearinessValue = resolveWarWeariness({ warWeariness })
+  const wearinessTrend = warWearinessTrendLabel(resolveWarWearinessQuietCycles({ warWearinessQuietCycles }))
+  const wearinessTooltip = formatWarWearinessTooltip(
+    wearinessValue,
+    resolveWarWearinessQuietCycles({ warWearinessQuietCycles })
+  )
+  const wearinessDeltaClass =
+    warWearinessQuietCycles != null && warWearinessQuietCycles <= 1
+      ? 'negative'
+      : wearinessValue > 0
+        ? 'positive'
+        : 'neutral'
 
   return (
     <header className="resource-bar" data-tutorial-id="resource-bar">
@@ -154,6 +174,23 @@ export function ResourceBar() {
         </div>
       </div>
       <div className="resources">
+        <div
+          className="resource-item war-weariness-indicator"
+          data-testid="war-weariness-indicator"
+          title={wearinessTooltip}
+          aria-label={`War weariness ${wearinessValue} out of 100. ${wearinessTrend}.`}
+        >
+          <span className="resource-icon" aria-hidden="true">
+            ⚔️
+          </span>
+          <span className="resource-label">Weariness</span>
+          <span className="resource-amounts">
+            <span className="resource-value">{wearinessValue}</span>
+            <span className={`resource-delta ${wearinessDeltaClass}`} data-testid="war-weariness-trend">
+              {wearinessTrend}
+            </span>
+          </span>
+        </div>
         {RESOURCE_TYPES.map((key) => (
           <ResourceBarItem
             key={key}
