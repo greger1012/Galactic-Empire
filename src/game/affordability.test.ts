@@ -6,15 +6,15 @@ import {
   getResourceShortfalls,
   isAffordable,
 } from './affordability'
+import { makeResources } from './testFixtures'
 import type { Resources } from './types'
 
-const stock: Resources = {
+const stock: Resources = makeResources({
   minerals: 100,
   energy: 50,
   food: 30,
   credits: 10,
-  alloys: 0,
-}
+})
 
 describe('getResourceShortfalls', () => {
   it('returns empty when affordable', () => {

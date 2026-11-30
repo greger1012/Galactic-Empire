@@ -22,20 +22,27 @@ import {
   TRADE_PRICE_INDEX_MIN,
   TRADABLE_RESOURCES,
 } from './tradeExchange'
-import { makeEnemySibling, makePlanet, playerPlanetWithBuildings } from './testFixtures'
+import {
+  makeEnemySibling,
+  makeFleet,
+  makePlanet,
+  makeResources,
+  playerPlanetWithBuildings,
+} from './testFixtures'
 import type { GameState, ProductionRates, Resources } from './types'
+import { loanDefaultMessage } from './treasuryLoans'
 import { useBattleStore } from '../store/battleStore'
 import { useGameStore } from '../store/gameStore'
 
 const SIM_CYCLES = 220
+const SYSTEMS_SIM_CYCLES = 320
 
-const RICH_STOCK: Resources = {
+const RICH_STOCK: Resources = makeResources({
   minerals: 50_000,
   energy: 50_000,
   food: 50_000,
   credits: 50_000,
-  alloys: 0,
-}
+})
 
 function stressPlanets() {
   const baseBuildings = [
@@ -117,13 +124,21 @@ function assertEconomyInvariants(state: GameState) {
     mods,
     titheRate,
     imperialEdict,
-    state.resources
+    state.resources,
+    state.treasuryLoan
   )
   assertFiniteResourceRecord(cycle.production, 'production')
   assertFiniteResourceRecord(cycle.consumption, 'consumption')
   assertFiniteResourceRecord(cycle.net, 'net')
 
-  const ledger = buildEconomyLedger(state.planets, mods, titheRate, imperialEdict, state.resources)
+  const ledger = buildEconomyLedger(
+    state.planets,
+    mods,
+    titheRate,
+    imperialEdict,
+    state.resources,
+    state.treasuryLoan
+  )
   for (const resource of LEDGER_RESOURCES) {
     expect(ledger.totals.finalOutput[resource]).toBe(cycle.production[resource])
     expect(ledger.totals.consumption[resource]).toBe(cycle.consumption[resource])
@@ -159,6 +174,7 @@ function assertEconomyInvariants(state: GameState) {
     if (planet.owner !== 'player') continue
 
     const contentment = resolvePlanetContentment(planet)
+    expect(Number.isFinite(contentment)).toBe(true)
     expect(contentment).toBeGreaterThanOrEqual(0)
     expect(contentment).toBeLessThanOrEqual(100)
 
@@ -176,11 +192,21 @@ function assertEconomyInvariants(state: GameState) {
     }
     if (planet.occupationUnrest != null) {
       expect(planet.occupationUnrest).toBeGreaterThanOrEqual(0)
+      expect(Number.isFinite(planet.occupationUnrest)).toBe(true)
     }
+    if (planet.insurrection != null) {
+      expect(Number.isFinite(planet.insurrection)).toBe(true)
+    }
+    if (planet.garrison != null) {
+      expect(Number.isFinite(planet.garrison)).toBe(true)
+    }
+    expect(Number.isFinite(planet.population)).toBe(true)
+    expect(Number.isFinite(planet.maxPopulation)).toBe(true)
+    expect(Number.isFinite(planet.defenseRating)).toBe(true)
 
     const insurrection = resolvePlanetInsurrection(planet)
     expect(insurrection).toBeGreaterThanOrEqual(0)
-    expect(insurrection).toBeLessThan(100)
+    expect(insurrection).toBeLessThanOrEqual(100)
     if (isHomeworld(planet)) {
       expect(insurrection).toBeLessThanOrEqual(HOMEWORLD_INSURRECTION_CAP)
     }
@@ -308,7 +334,7 @@ describe('economy long-run simulation with a foundry-heavy empire', () => {
       useGameStore.setState({
         ...simulationBaseState('standard', imperialEdict),
         planets: foundryHeavyPlanets(),
-        resources: { minerals: 120, energy: 90, food: 5_000, credits: 5_000, alloys: 0 },
+        resources: makeResources({ minerals: 120, energy: 90, food: 5_000, credits: 5_000 }),
         paused: false,
       })
 
@@ -344,4 +370,152 @@ describe('economy long-run simulation with a foundry-heavy empire', () => {
       expect(useGameStore.getState().resources.alloys).toBeGreaterThan(0)
     })
   }
+})
+
+function systemsStressPlanets() {
+  return [
+    playerPlanetWithBuildings(
+      [
+        { type: 'commandCenter', level: 2 },
+        { type: 'extractionHub', level: 1 },
+        { type: 'hydroponics', level: 1 },
+      ],
+      { id: 'terra-prime', name: 'Helios Prime', contentment: 62 }
+    ),
+    playerPlanetWithBuildings(
+      [
+        { type: 'alloyFoundry', level: 7 },
+        { type: 'extractionHub', level: 1 },
+      ],
+      { id: 'forge-starved', name: 'Starved Forge', worldDesignation: 'forge', type: 'volcanic' }
+    ),
+    playerPlanetWithBuildings([], {
+      id: 'riot-colony',
+      name: 'Dim Reach',
+      contentment: 2,
+      insurrection: 92,
+      type: 'desert',
+    }),
+    playerPlanetWithBuildings([{ type: 'shieldGenerator', level: 1 }], {
+      id: 'loyal-bastion',
+      name: 'Ash Bastion',
+      contentment: 4,
+      insurrection: 35,
+      garrison: 3,
+      type: 'volcanic',
+    }),
+    makeEnemySibling('rival-node', 'kryll', 22),
+  ]
+}
+
+function systemsIntegrationBaseState(): GameState {
+  return {
+    ...simulationBaseState('standard', 'none'),
+    planets: systemsStressPlanets(),
+    fleet: makeFleet({ scout: 2, destroyer: 1, battleship: 1 }),
+    resources: makeResources({ minerals: 60, energy: 40, food: 8_000, credits: 300, alloys: 12 }),
+    treasuryLoan: null,
+    treasuryLoanLockoutCycles: 0,
+    treasuryDefaultContentmentCycles: 0,
+    foundryInputShortage: false,
+    fleetAlloyPlating: true,
+  }
+}
+
+describe('economy long-run simulation — alloys, insurrection, garrisons, and treasury loans', () => {
+  const shortageMessage = /Alloy foundries are short/
+  const revoltMessage = /Revolt! Dim Reach/
+
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: () => {},
+      removeItem: () => {},
+    })
+    useBattleStore.getState().endBattle()
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it(`exercises new systems for ${SYSTEMS_SIM_CYCLES} deterministic cycles`, () => {
+    useGameStore.setState({ ...systemsIntegrationBaseState(), paused: false })
+
+    const defaultText = loanDefaultMessage()
+
+    let sawFoundryShortage = false
+    let sawRevolt = false
+    let sawLoanRepaid = false
+    let sawLoanDefault = false
+    let defaultPhase = false
+
+    for (let cycle = 0; cycle < SYSTEMS_SIM_CYCLES; cycle++) {
+      const store = useGameStore.getState()
+
+      if (cycle === 2) {
+        store.takeTreasuryLoan(200)
+      }
+
+      if (cycle === 12) {
+        const loan = useGameStore.getState().treasuryLoan
+        if (loan) {
+          useGameStore.setState({
+            resources: makeResources({
+              ...useGameStore.getState().resources,
+              credits: loan.remainingBalance + 80,
+            }),
+          })
+          useGameStore.getState().repayTreasuryLoanEarly()
+        }
+      }
+
+      if (cycle === 14) {
+        useGameStore.getState().takeTreasuryLoan(200)
+        defaultPhase = true
+        const brokePlanets = useGameStore.getState().planets.map((planet) => ({
+          ...planet,
+          buildings: planet.buildings.filter((b) => b.type !== 'commandCenter'),
+        }))
+        useGameStore.setState({
+          planets: brokePlanets,
+          resources: makeResources({ ...useGameStore.getState().resources, credits: 0 }),
+        })
+      }
+
+      if (defaultPhase) {
+        const s = useGameStore.getState()
+        useGameStore.setState({
+          resources: makeResources({ ...s.resources, credits: 0 }),
+        })
+      }
+
+      useGameStore.getState().advanceTick()
+      const after = useGameStore.getState()
+      assertEconomyInvariants(after)
+
+      if (after.foundryInputShortage) sawFoundryShortage = true
+
+      const riot = after.planets.find((p) => p.id === 'riot-colony')
+      if (riot?.owner === 'enemy') sawRevolt = true
+
+      const loyal = after.planets.find((p) => p.id === 'loyal-bastion')
+      expect(loyal?.owner).toBe('player')
+
+      if (after.events.some((e) => /Treasury loan settled early/.test(e.message))) {
+        sawLoanRepaid = true
+      }
+      if (after.events.some((e) => e.message === defaultText)) sawLoanDefault = true
+    }
+
+    expect(sawFoundryShortage).toBe(true)
+    expect(sawRevolt).toBe(true)
+    expect(sawLoanRepaid).toBe(true)
+    expect(sawLoanDefault).toBe(true)
+    expect(useGameStore.getState().events.some((e) => shortageMessage.test(e.message))).toBe(true)
+    expect(useGameStore.getState().events.some((e) => revoltMessage.test(e.message))).toBe(true)
+    expect(useGameStore.getState().planets.find((p) => isHomeworld(p))?.owner).toBe('player')
+    expect(useGameStore.getState().treasuryLoan).toBeNull()
+  })
 })

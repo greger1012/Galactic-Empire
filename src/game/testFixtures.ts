@@ -1,5 +1,7 @@
+import { EMPTY_FLEET } from './engine'
+import { createInitialState } from './initialState'
 import { FOUNDING_SYSTEM_ID } from './starSystems'
-import type { Building, Planet, Resources } from './types'
+import type { Building, Fleet, GameState, Planet, Resources } from './types'
 
 const DEFAULT_RESOURCES: Resources = {
   minerals: 0,
@@ -7,6 +9,29 @@ const DEFAULT_RESOURCES: Resources = {
   food: 0,
   credits: 0,
   alloys: 0,
+}
+
+export { EMPTY_FLEET }
+
+export function makeResources(overrides: Partial<Resources> = {}): Resources {
+  return { ...DEFAULT_RESOURCES, ...overrides }
+}
+
+export function makeFleet(overrides: Partial<Fleet> = {}): Fleet {
+  return { ...EMPTY_FLEET, ...overrides }
+}
+
+/** Store-ready mandate with tutorial cleared; pass `paused` via store setState when needed. */
+export function makeMinimalGameState(overrides: Partial<GameState> = {}): GameState {
+  const initial = createInitialState()
+  return {
+    ...initial,
+    tutorial: { completed: true, stepIndex: 0 },
+    gameOver: false,
+    gameWon: false,
+    events: [],
+    ...overrides,
+  }
 }
 
 export function makePlanet(
