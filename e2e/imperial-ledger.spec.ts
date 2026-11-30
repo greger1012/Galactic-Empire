@@ -19,6 +19,9 @@ test('imperial ledger shows home world and empire totals', async ({ page }) => {
   await expect(homeRow).toBeVisible()
   await expect(homeRow).toContainText('Helios Prime')
 
+  await expect(page.getByTestId('imperial-ledger-forecast')).toBeVisible()
+  await expect(page.getByTestId('imperial-ledger-forecast-row-food')).toBeVisible()
+
   await expect(page.getByTestId('imperial-ledger-totals-row')).toBeVisible()
   await expect(page.getByTestId('imperial-ledger-totals-row')).toContainText('Empire total')
 
