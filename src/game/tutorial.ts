@@ -47,7 +47,8 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     title: 'Armada & inquiry',
     highlight: 'fleet-research',
     body:
-      'Commission voidships in the Void Forge panel. Direct Noospheric inquiry in the research panel — insight flows from Throne Node tiers and tech.',
+      'Order voidships in the Void Forge panel — each hull assembles over mandate cycles, and up to five keels may wait in the forge queue. ' +
+      'Direct Noospheric inquiry in the research panel — insight flows from Throne Node tiers and tech.',
   },
   {
     id: 'stellarCartograph',
@@ -62,8 +63,8 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     title: 'First Mandate Briefing',
     highlight: 'mandate-guide',
     body:
-      'The checklist below tracks your opening objectives: infrastructure, a voidship beyond your scouts, your first assault, and research. ' +
-      'Highlighted panels match the current objective.',
+      'The checklist below tracks your opening objectives: infrastructure, a voidship order beyond your scouts, your first assault, and research. ' +
+      'Forge orders count before the hull joins the armada. Highlighted panels match the current objective.',
   },
   {
     id: 'ready',

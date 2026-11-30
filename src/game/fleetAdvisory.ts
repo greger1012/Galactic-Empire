@@ -1,6 +1,7 @@
 import { SHIP_INFO } from './constants'
 import { isAffordable } from './affordability'
 import { getShipCost } from './engine'
+import { formatShipyardAssemblyAdvisory, hasShipyardOrders } from './shipyardQueue'
 import type { Resources } from './types'
 import {
   buildConquestDossier,
@@ -44,6 +45,8 @@ export interface FleetCommissionAdvisory {
   currentTier?: ConquestThreatTier
   currentLabel?: string
   headline?: string
+  /** Void Forge hulls already ordered — ETAs when advising further commissions. */
+  assemblyNote?: string
   hints: ShipCommissionHint[]
 }
 
@@ -132,7 +135,12 @@ export function getFleetCommissionAdvisory(
     bestHeadline ??
     (current.threatTier === 'favorable' || current.threatTier === 'apex'
       ? `Assault on ${planet.name}: ${current.threatLabel}. Reinforce to blunt losses.`
-      : `Assault on ${planet.name}: ${current.threatLabel}. Commission hulls below to shift the dossier.`)
+      : `Assault on ${planet.name}: ${current.threatLabel}. Order hulls below — keels assemble over mandate cycles.`)
+  const visibleHints = hints.filter((h) => h.improvesTier || h.improvesProjection).slice(0, 4)
+  const assemblyNote =
+    hasShipyardOrders(state.shipyardBuild) && visibleHints.length > 0
+      ? formatShipyardAssemblyAdvisory(state.shipyardBuild)
+      : undefined
 
   return {
     hasTarget: true,
@@ -140,6 +148,7 @@ export function getFleetCommissionAdvisory(
     currentTier: current.threatTier,
     currentLabel: current.threatLabel,
     headline,
-    hints: hints.filter((h) => h.improvesTier || h.improvesProjection).slice(0, 4),
+    assemblyNote,
+    hints: visibleHints,
   }
 }

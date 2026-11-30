@@ -120,6 +120,38 @@ export function shipyardCancelRefundMessage(shipType: ShipType): string {
   return `Queued ${SHIP_INFO[shipType].name} struck from the forge manifest; reserves returned in full.`
 }
 
+export function hasShipyardOrders(build: ShipyardBuildState): boolean {
+  return build.current != null || build.pendingStart != null || build.queue.length > 0
+}
+
+export function formatShipyardAssemblyAdvisory(build: ShipyardBuildState): string | undefined {
+  if (!hasShipyardOrders(build)) return undefined
+
+  const { currentEta, queueEtas } = computeShipyardQueueEtas(build)
+  const segments: string[] = []
+
+  if (build.current) {
+    const name = SHIP_INFO[build.current.shipType].name
+    const eta = currentEta ?? build.current.cyclesRemaining
+    const cycleWord = eta === 1 ? 'cycle' : 'cycles'
+    segments.push(`${name} on the slips (${eta} ${cycleWord} to berth)`)
+  }
+
+  if (build.pendingStart && !build.current) {
+    const name = SHIP_INFO[build.pendingStart.shipType].name
+    segments.push(`${name} turns keel on the next mandate cycle`)
+  }
+
+  build.queue.forEach((order, index) => {
+    const name = SHIP_INFO[order.shipType].name
+    const eta = queueEtas[index] ?? getShipBuildTime(order.shipType)
+    const cycleWord = eta === 1 ? 'cycle' : 'cycles'
+    segments.push(`queued ${name} (ETA ${eta} ${cycleWord})`)
+  })
+
+  return `Void Forge assembly: ${segments.join('; ')}.`
+}
+
 export function computeShipyardQueueEtas(build: ShipyardBuildState): {
   currentEta: number | null
   queueEtas: number[]
