@@ -1,7 +1,13 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { buildEconomyLedger, LEDGER_RESOURCES } from '../game/economyLedger'
-import { formatReadableResourceDelta } from '../game/readableResourceNumber'
+import { LORE } from '../game/lore'
+import { formatReadableResourceDelta, formatReadableResourceNumber } from '../game/readableResourceNumber'
 import { getTechModifiers } from '../game/research'
+import {
+  buildStockpileForecast,
+  forecastSnapshotAt,
+  STOCKPILE_FORECAST_CYCLES,
+} from '../game/stockpileForecast'
 import type { ProductionRates, ResourceType } from '../game/types'
 import { useGameStore } from '../store/gameStore'
 import { TreasuryLoansPanel } from './TreasuryLoansPanel'
@@ -99,17 +105,32 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
   const treasuryLoan = useGameStore((s) => s.treasuryLoan)
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
+  const mods = useMemo(() => getTechModifiers(researched), [researched])
+
   const ledger = useMemo(
     () =>
       buildEconomyLedger(
         planets,
-        getTechModifiers(researched),
+        mods,
         titheRate,
         imperialEdict,
         resources,
         treasuryLoan
       ),
-    [planets, researched, titheRate, imperialEdict, resources, treasuryLoan]
+    [planets, mods, titheRate, imperialEdict, resources, treasuryLoan]
+  )
+
+  const stockpileForecast = useMemo(
+    () =>
+      buildStockpileForecast({
+        planets,
+        stockpile: resources,
+        treasuryLoan,
+        mods,
+        titheRate,
+        imperialEdict,
+      }),
+    [planets, resources, treasuryLoan, mods, titheRate, imperialEdict]
   )
 
   useEffect(() => {
@@ -209,7 +230,88 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
           )}
         </header>
 
+        <div className="imperial-ledger-body">
         <TreasuryLoansPanel />
+
+        <section
+          className="imperial-ledger-forecast"
+          aria-labelledby="imperial-ledger-forecast-title"
+          data-testid="imperial-ledger-forecast"
+        >
+          <h3 id="imperial-ledger-forecast-title">Ten-cycle stockpile outlook</h3>
+          <p className="imperial-ledger-forecast-note">{stockpileForecast.disclaimer}</p>
+          {stockpileForecast.warnings.length > 0 && (
+            <ul className="imperial-ledger-forecast-warnings" data-testid="imperial-ledger-forecast-warnings">
+              {stockpileForecast.warnings.map((warning) => (
+                <li key={warning.resource}>{warning.message}</li>
+              ))}
+            </ul>
+          )}
+          <div className="imperial-ledger-forecast-table-wrap">
+            <table className="imperial-ledger-forecast-table">
+              <thead>
+                <tr>
+                  <th scope="col">Lane</th>
+                  <th scope="col">Now</th>
+                  <th scope="col">+5</th>
+                  <th scope="col">+10</th>
+                  <th scope="col">
+                    <span className="imperial-ledger-sr-only">Mandate trend</span>
+                    <span aria-hidden="true">Trend</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {LEDGER_RESOURCES.map((resource) => {
+                  const now = stockpileForecast.snapshots[0].stockpile[resource]
+                  const at5 =
+                    forecastSnapshotAt(stockpileForecast, 5)?.stockpile[resource] ?? now
+                  const at10 =
+                    forecastSnapshotAt(stockpileForecast, STOCKPILE_FORECAST_CYCLES)
+                      ?.stockpile[resource] ?? now
+                  const runway = stockpileForecast.warnings.find((w) => w.resource === resource)
+                  const peak = Math.max(
+                    now,
+                    at5,
+                    at10,
+                    ...stockpileForecast.snapshots.map((s) => s.stockpile[resource]),
+                    1
+                  )
+                  return (
+                    <tr
+                      key={resource}
+                      data-testid={`imperial-ledger-forecast-row-${resource}`}
+                      className={runway ? 'imperial-ledger-forecast-row--warn' : undefined}
+                    >
+                      <th scope="row">
+                        <span aria-hidden="true">{RESOURCE_ICONS[resource]}</span>{' '}
+                        {LORE.resourceLabels[resource]}
+                      </th>
+                      <td>{formatReadableResourceNumber(now)}</td>
+                      <td>{formatReadableResourceNumber(at5)}</td>
+                      <td>{formatReadableResourceNumber(at10)}</td>
+                      <td>
+                        <div className="imperial-ledger-forecast-spark" aria-hidden="true">
+                          {stockpileForecast.snapshots.map((snap) => {
+                            const value = snap.stockpile[resource]
+                            const height = Math.max(4, Math.round((value / peak) * 100))
+                            return (
+                              <span
+                                key={snap.cycleOffset}
+                                className="imperial-ledger-forecast-bar"
+                                style={{ height: `${height}%` }}
+                              />
+                            )
+                          })}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
         <div className="imperial-ledger-table-wrap">
           <table className="imperial-ledger-table">
@@ -289,6 +391,7 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
               </tr>
             </tfoot>
           </table>
+        </div>
         </div>
 
         <footer className="imperial-ledger-footer">

@@ -3604,6 +3604,15 @@
   color: var(--text);
 }
 
+.imperial-ledger-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
 .imperial-ledger-table-wrap {
   overflow: auto;
   flex: 1;
@@ -3681,6 +3690,87 @@
   padding-left: 1.1rem;
   font-size: 0.8rem;
   color: var(--text-muted);
+}
+
+.imperial-ledger-forecast {
+  margin: 1rem 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.imperial-ledger-forecast h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.imperial-ledger-forecast-note {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.imperial-ledger-forecast-warnings {
+  margin: 0 0 0.6rem;
+  padding-left: 1.1rem;
+  font-size: 0.78rem;
+  color: var(--color-warning, #e8b84a);
+}
+
+.imperial-ledger-forecast-table-wrap {
+  overflow-x: auto;
+}
+
+.imperial-ledger-forecast-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.imperial-ledger-forecast-table th,
+.imperial-ledger-forecast-table td {
+  padding: 0.35rem 0.5rem;
+  text-align: right;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.imperial-ledger-forecast-table th:first-child,
+.imperial-ledger-forecast-table td:first-child {
+  text-align: left;
+}
+
+.imperial-ledger-forecast-row--warn th,
+.imperial-ledger-forecast-row--warn td {
+  color: var(--color-warning, #e8b84a);
+}
+
+.imperial-ledger-forecast-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 1.75rem;
+  min-width: 5.5rem;
+  justify-content: flex-end;
+}
+
+.imperial-ledger-forecast-bar {
+  flex: 1;
+  max-width: 0.45rem;
+  min-height: 2px;
+  background: linear-gradient(
+    180deg,
+    var(--color-accent, #7eb8ff) 0%,
+    rgba(126, 184, 255, 0.35) 100%
+  );
+  border-radius: 1px 1px 0 0;
+  opacity: 0.85;
+}
+
+.imperial-ledger-forecast-row--warn .imperial-ledger-forecast-bar {
+  background: linear-gradient(
+    180deg,
+    var(--color-warning, #e8b84a) 0%,
+    rgba(232, 184, 74, 0.35) 100%
+  );
 }
 
 .treasury-loans-panel {
