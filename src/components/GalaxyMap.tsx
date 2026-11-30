@@ -17,7 +17,11 @@ import {
 import type { Planet, StarSystem } from '../game/types'
 import { getGalacticMapCallout, getGalacticMandateFocus } from '../game/galacticMandate'
 import { getMandateFocus } from '../game/mandateGuide'
-import { getPlanetAlertSeverity, getPlanetAlerts } from '../game/planetAlerts'
+import {
+  buildPlanetAlertIndex,
+  getPlanetAlertSeverity,
+  type PlanetAlert,
+} from '../game/planetAlerts'
 import { useBattleStore } from '../store/battleStore'
 import { useFleetPower, useGameStore } from '../store/gameStore'
 
@@ -248,12 +252,14 @@ function SystemChart({
   selectedPlanetId,
   onSelectPlanet,
   onRegisterFit,
+  alertIndex,
 }: {
   system: StarSystem
   planets: Planet[]
   selectedPlanetId: string
   onSelectPlanet: (id: string) => void
   onRegisterFit: (fit: (() => void) | null) => void
+  alertIndex: Map<string, PlanetAlert[]>
 }) {
   const bounds = useMemo(() => getGalaxyMapBounds(planets), [planets])
   const viewport = useMapViewport(bounds.widthPx, bounds.heightPx, system.id)
@@ -296,7 +302,7 @@ function SystemChart({
             const faction = ENEMY_FACTIONS.find((f) => f.id === planet.enemyFaction)
             const isSelected = planet.id === selectedPlanetId
             const { x, y } = getPlanetMapPosition(planet)
-            const alerts = getPlanetAlerts(planet)
+            const alerts = alertIndex.get(planet.id) ?? []
             const alertSeverity = getPlanetAlertSeverity(alerts)
             const alertSummary =
               alerts.length > 0 ? alerts.map((a) => a.ariaLabel).join(' · ') : undefined
@@ -368,6 +374,7 @@ export function GalaxyMap() {
   const enemyPlanets = planets.filter((p) => p.owner === 'enemy')
   const activeSystem = getStarSystem({ starSystems }, selectedSystemId)
   const systemPlanets = planetsInSystem(planets, selectedSystemId)
+  const planetAlertIndex = useMemo(() => buildPlanetAlertIndex(planets), [planets])
 
   const selectedPlanet = planets.find((p) => p.id === selectedPlanetId)
   const selectedFaction = selectedPlanet?.enemyFaction
@@ -468,6 +475,7 @@ export function GalaxyMap() {
           selectedPlanetId={selectedPlanetId}
           onSelectPlanet={selectPlanet}
           onRegisterFit={registerFit}
+          alertIndex={planetAlertIndex}
         />
       ) : (
         <p className="galaxy-map-hint">Chart a star system from the galactic view to inspect worlds.</p>

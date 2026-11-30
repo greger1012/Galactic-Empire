@@ -61,6 +61,26 @@ export interface ContentmentTickContext {
   breadAndCircusesActive?: boolean
   treasuryDefaultContentmentCycles?: number
   warWeariness?: number
+  /** Optional precompute for mandate-cycle ticks (skips per-world system scans). */
+  enemiesInSystemBySystemId?: ReadonlyMap<string, number>
+  empireAtWar?: boolean
+}
+
+export function buildContentmentEnemyContext(
+  planets: Planet[]
+): Pick<ContentmentTickContext, 'enemiesInSystemBySystemId' | 'empireAtWar'> {
+  const enemiesInSystemBySystemId = new Map<string, number>()
+  let empireAtWar = false
+  for (const planet of planets) {
+    if (planet.owner !== 'enemy') continue
+    empireAtWar = true
+    const systemId = planet.systemId ?? FOUNDING_SYSTEM_ID
+    enemiesInSystemBySystemId.set(
+      systemId,
+      (enemiesInSystemBySystemId.get(systemId) ?? 0) + 1
+    )
+  }
+  return { enemiesInSystemBySystemId, empireAtWar }
 }
 
 export function clampContentment(value: number): number {
@@ -94,10 +114,10 @@ export function getContentmentFactors(
 ): ContentmentFactor[] {
   const factors: ContentmentFactor[] = []
   const systemId = planet.systemId ?? FOUNDING_SYSTEM_ID
-  const enemiesInSystem = planetsInSystem(ctx.planets, systemId).filter(
-    (p) => p.owner === 'enemy'
-  ).length
-  const empireAtWar = ctx.planets.some((p) => p.owner === 'enemy')
+  const enemiesInSystem =
+    ctx.enemiesInSystemBySystemId?.get(systemId) ??
+    planetsInSystem(ctx.planets, systemId).filter((p) => p.owner === 'enemy').length
+  const empireAtWar = ctx.empireAtWar ?? ctx.planets.some((p) => p.owner === 'enemy')
 
   if (ctx.empireNetFood < 0) {
     factors.push({ id: 'food', label: 'Empire food deficit', delta: -FOOD_SHORTAGE_PENALTY })

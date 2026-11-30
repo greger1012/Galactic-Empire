@@ -62,14 +62,27 @@ export function getPlanetAlertSeverity(alerts: PlanetAlert[]): PlanetAlertSeveri
   return alerts.some((a) => a.severity === 'danger') ? 'danger' : 'warning'
 }
 
+export function buildPlanetAlertIndex(planets: Planet[]): Map<string, PlanetAlert[]> {
+  const index = new Map<string, PlanetAlert[]>()
+  for (const planet of planets) {
+    if (planet.owner !== 'player') continue
+    const alerts = getPlanetAlerts(planet)
+    if (alerts.length > 0) {
+      index.set(planet.id, alerts)
+    }
+  }
+  return index
+}
+
 export function countPlanetsWithAlerts(planets: Planet[]): number {
-  return planets.filter((p) => getPlanetAlerts(p).length > 0).length
+  return buildPlanetAlertIndex(planets).size
 }
 
 /** Player worlds with alerts, highest insurrection first (then contentment ascending for riots pressure). */
 export function sortPlanetsByUrgency(planets: Planet[]): Planet[] {
+  const alertIndex = buildPlanetAlertIndex(planets)
   return planets
-    .filter((p) => getPlanetAlerts(p).length > 0)
+    .filter((p) => alertIndex.has(p.id))
     .sort((a, b) => {
       if (a.raidIncoming && !b.raidIncoming) return -1
       if (b.raidIncoming && !a.raidIncoming) return 1
@@ -82,4 +95,24 @@ export function sortPlanetsByUrgency(planets: Planet[]): Planet[] {
 export function getMostUrgentPlanetId(planets: Planet[]): string | null {
   const sorted = sortPlanetsByUrgency(planets)
   return sorted[0]?.id ?? null
+}
+
+export function summarizePlanetTroubleSpots(planets: Planet[]): {
+  troubleSpotCount: number
+  mostUrgentPlanetId: string | null
+} {
+  const alertIndex = buildPlanetAlertIndex(planets)
+  if (alertIndex.size === 0) {
+    return { troubleSpotCount: 0, mostUrgentPlanetId: null }
+  }
+  const urgent = planets
+    .filter((planet) => alertIndex.has(planet.id))
+    .sort((a, b) => {
+      if (a.raidIncoming && !b.raidIncoming) return -1
+      if (b.raidIncoming && !a.raidIncoming) return 1
+      const insDiff = resolvePlanetInsurrection(b) - resolvePlanetInsurrection(a)
+      if (insDiff !== 0) return insDiff
+      return resolvePlanetContentment(a) - resolvePlanetContentment(b)
+    })
+  return { troubleSpotCount: alertIndex.size, mostUrgentPlanetId: urgent[0]?.id ?? null }
 }
