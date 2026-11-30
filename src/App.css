@@ -1139,6 +1139,12 @@
   color: var(--text-primary);
 }
 
+.fleet-advisory-assembly {
+  margin: 0 0 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
 .fleet-advisory-hints {
   margin: 0;
   padding-left: 1.1rem;

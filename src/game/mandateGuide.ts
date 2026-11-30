@@ -1,6 +1,7 @@
 import { BUILDING_INFO } from './constants'
 import { getBuildingLevel, getThroneNodeLevels, getTotalShips } from './engine'
 import { LORE } from './lore'
+import { hasShipyardOrders } from './shipyardQueue'
 import { BUILDING_LORE } from './names'
 import { calculateResearchRate, getTechModifiers } from './research'
 import { getGalacticMandateFocus, isGalacticMandateComplete } from './galacticMandate'
@@ -61,8 +62,10 @@ export function getMandateSteps(state: GameState): MandateStep[] {
     {
       id: 'commissionShip',
       title: 'Commission a voidship',
-      hint: `Use the Void Forge Commission panel to add hulls beyond your starting ${INITIAL_SCOUT_COUNT} Spectre Corvettes.`,
-      done: ships > INITIAL_SCOUT_COUNT,
+      hint:
+        `Open Void Forge Commission and order a hull beyond your ${INITIAL_SCOUT_COUNT} starting Spectre Corvettes. ` +
+        `Keels claim the slips for one or more ${LORE.cycleLabel.toLowerCase()}s; up to five waiting hulls may queue while earlier keels finish assembly.`,
+      done: ships > INITIAL_SCOUT_COUNT || hasShipyardOrders(state.shipyardBuild),
     },
     {
       id: 'firstAssault',

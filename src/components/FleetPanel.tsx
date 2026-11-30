@@ -168,6 +168,11 @@ export function FleetPanel() {
       {advisory.hasTarget && (
         <div className="fleet-advisory" data-tutorial-id="fleet-advisory">
           <p className="fleet-advisory-headline">{advisory.headline}</p>
+          {advisory.assemblyNote && (
+            <p className="fleet-advisory-assembly" data-testid="fleet-advisory-assembly">
+              {advisory.assemblyNote}
+            </p>
+          )}
           {advisory.hints.length > 0 && (
             <ul className="fleet-advisory-hints">
               {advisory.hints.map((hint) => {

@@ -16,6 +16,8 @@ import {
   enqueueShipyardOrder,
   getShipyardEnqueueBlockReason,
   normalizeShipyardBuild,
+  formatShipyardAssemblyAdvisory,
+  hasShipyardOrders,
   resetShipyardOrderIdsForTests,
   tickShipyardBuild,
 } from './shipyardQueue'
@@ -166,5 +168,29 @@ describe('shipyard queue saves', () => {
   it('normalizes malformed queue payloads to empty slips', () => {
     expect(normalizeShipyardBuild(null)).toEqual(DEFAULT_SHIPYARD_BUILD)
     expect(normalizeShipyardBuild({ queue: [{ id: 'x', shipType: 'nope' }] }).queue).toHaveLength(0)
+  })
+})
+
+describe('shipyard assembly advisory helpers', () => {
+  beforeEach(() => {
+    resetShipyardOrderIdsForTests()
+  })
+
+  it('detects idle vs active forge orders', () => {
+    expect(hasShipyardOrders(DEFAULT_SHIPYARD_BUILD)).toBe(false)
+    const cost = getShipCost('scout', getTechModifiers([]))
+    const build = enqueueShipyardOrder(DEFAULT_SHIPYARD_BUILD, 'scout', cost)
+    expect(hasShipyardOrders(build)).toBe(true)
+  })
+
+  it('formats ETAs for slips and queued keels', () => {
+    const scoutCost = getShipCost('scout', getTechModifiers([]))
+    const frigateCost = getShipCost('frigate', getTechModifiers([]))
+    let build = enqueueShipyardOrder(DEFAULT_SHIPYARD_BUILD, 'scout', scoutCost)
+    build = enqueueShipyardOrder(build, 'frigate', frigateCost)
+    const note = formatShipyardAssemblyAdvisory(build)
+    expect(note).toMatch(/Void Forge assembly/)
+    expect(note).toMatch(/slips/)
+    expect(note).toMatch(/queued.*ETA/i)
   })
 })
