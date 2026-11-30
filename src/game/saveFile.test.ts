@@ -6,6 +6,7 @@ import { DEFAULT_TITHE_RATE } from './tithe'
 import { createDefaultTradePriceIndices } from './tradeExchange'
 import { FOUNDING_SYSTEM_ID } from './starSystems'
 import { DEFAULT_WORLD_DESIGNATION } from './worldDesignation'
+import { migratePlanetsBorderRaids } from './borderRaids'
 import { computeLoanOffer, createActiveLoan } from './treasuryLoans'
 import { makeEnemySibling, makeFleet, makeResources, playerPlanetWithBuildings } from './testFixtures'
 import type { PersistedGameState } from './saveFile'
@@ -364,7 +365,7 @@ describe('new systems mid-game save', () => {
       treasuryLoan: activeLoan,
       treasuryLoanLockoutCycles: 0,
       treasuryDefaultContentmentCycles: 0,
-      planets: [home, colony, makeEnemySibling('void-rival')],
+      planets: migratePlanetsBorderRaids([home, colony, makeEnemySibling('void-rival')]),
       selectedPlanetId: 'terra-prime',
     }
 

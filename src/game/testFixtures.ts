@@ -37,7 +37,7 @@ export function makeMinimalGameState(overrides: Partial<GameState> = {}): GameSt
 export function makePlanet(
   overrides: Partial<Planet> & Pick<Planet, 'id' | 'owner'>
 ): Planet {
-  return {
+  const planet: Planet = {
     name: overrides.name ?? overrides.id,
     type: overrides.type ?? 'terran',
     population: overrides.population ?? 1000,
@@ -47,6 +47,10 @@ export function makePlanet(
     systemId: overrides.systemId ?? FOUNDING_SYSTEM_ID,
     ...overrides,
   }
+  if (planet.owner === 'player' && planet.defenseGrid === undefined) {
+    planet.defenseGrid = 0
+  }
+  return planet
 }
 
 export function makeEnemySibling(
