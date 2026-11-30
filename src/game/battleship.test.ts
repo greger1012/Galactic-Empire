@@ -77,6 +77,9 @@ describe('commissioning a battleship', () => {
     })
 
     useGameStore.getState().buildShip('battleship')
+    for (let i = 0; i < SHIP_INFO.battleship.buildTime; i++) {
+      useGameStore.getState().advanceTick()
+    }
     expect(useGameStore.getState().fleet.battleship).toBe(1)
     expect(useGameStore.getState().resources.alloys).toBe(10)
   })

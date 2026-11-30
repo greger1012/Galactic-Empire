@@ -3,6 +3,13 @@ import { SHIP_INFO } from '../game/constants'
 import { formatAffordabilityHint } from '../game/affordability'
 import { formatShipyardRequirementHint, getShipCost } from '../game/engine'
 import {
+  SHIPYARD_QUEUE_MAX,
+  computeShipyardQueueEtas,
+  formatShipyardEnqueueBlock,
+  getShipyardEnqueueBlockReason,
+} from '../game/shipyardQueue'
+import { LORE } from '../game/lore'
+import {
   ALLOY_PLATING_NAME,
   ALLOY_PLATING_SUMMARY,
   getAlloyPlatingCost,
@@ -20,7 +27,6 @@ import {
   getFleetVeterancyRankInfo,
 } from '../game/veterancy'
 import { getFleetSummary } from '../game/fleetSummary'
-import { LORE } from '../game/lore'
 import type { ShipType } from '../game/types'
 import { getMandateFocus } from '../game/mandateGuide'
 import { useFleetPower, useGameStore, useProductionRates, useTechModifiers } from '../store/gameStore'
@@ -39,6 +45,9 @@ export function FleetPanel() {
   const planets = useGameStore((s) => s.planets)
   const selectedPlanetId = useGameStore((s) => s.selectedPlanetId)
   const buildShip = useGameStore((s) => s.buildShip)
+  const cancelQueuedShip = useGameStore((s) => s.cancelQueuedShip)
+  const shipyardBuild = useGameStore((s) => s.shipyardBuild)
+  const researched = useGameStore((s) => s.research.researched)
   const fleetPower = useFleetPower()
   const mods = useTechModifiers()
   const fleetSummary = useMemo(() => getFleetSummary(fleet, mods), [fleet, mods])
@@ -49,6 +58,7 @@ export function FleetPanel() {
       getFleetCommissionAdvisory(useGameStore.getState(), fleet, resources, mods),
     [fleet, resources, planets, selectedPlanetId, mods]
   )
+  const queueEtas = useMemo(() => computeShipyardQueueEtas(shipyardBuild), [shipyardBuild])
 
   return (
     <section className={`panel fleet-panel${mandateFocus === 'fleet' ? ' mandate-focus' : ''}`}>
@@ -182,13 +192,104 @@ export function FleetPanel() {
         </div>
       )}
 
-      <div className="shipyard">
+      <div className="shipyard" data-testid="void-forge-shipyard">
         <h3>Void Forge Commission</h3>
+
+        {(shipyardBuild.current || shipyardBuild.pendingStart || shipyardBuild.queue.length > 0) && (
+          <div className="shipyard-build-status" data-testid="shipyard-build-status">
+            {shipyardBuild.current && (
+              <div className="shipyard-active-build" data-testid="shipyard-active-build">
+                <div className="shipyard-active-build-header">
+                  <span>
+                    {SHIP_INFO[shipyardBuild.current.shipType].icon}{' '}
+                    {SHIP_INFO[shipyardBuild.current.shipType].name}
+                  </span>
+                  <span className="shipyard-eta">
+                    {queueEtas.currentEta ?? 0} {LORE.cycleLabel}
+                    {queueEtas.currentEta === 1 ? '' : 's'} remaining
+                  </span>
+                </div>
+                <div
+                  className="shipyard-progress-track"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={shipyardBuild.current.totalCycles}
+                  aria-valuenow={
+                    shipyardBuild.current.totalCycles - shipyardBuild.current.cyclesRemaining
+                  }
+                  aria-label={`${SHIP_INFO[shipyardBuild.current.shipType].name} assembly progress`}
+                >
+                  <div
+                    className="shipyard-progress-fill"
+                    style={{
+                      width: `${
+                        ((shipyardBuild.current.totalCycles -
+                          shipyardBuild.current.cyclesRemaining) /
+                          shipyardBuild.current.totalCycles) *
+                        100
+                      }%`,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {shipyardBuild.pendingStart && !shipyardBuild.current && (
+              <p className="shipyard-pending-start" data-testid="shipyard-pending-start">
+                {SHIP_INFO[shipyardBuild.pendingStart.shipType].icon}{' '}
+                {SHIP_INFO[shipyardBuild.pendingStart.shipType].name} — keel turnover next{' '}
+                {LORE.cycleLabel.toLowerCase()}
+              </p>
+            )}
+
+            {shipyardBuild.queue.length > 0 && (
+              <ol className="shipyard-queue" data-testid="shipyard-queue">
+                {shipyardBuild.queue.map((order, index) => (
+                  <li key={order.id} className="shipyard-queue-item">
+                    <span>
+                      {SHIP_INFO[order.shipType].icon} {SHIP_INFO[order.shipType].name}
+                    </span>
+                    <span className="shipyard-eta">
+                      ETA {queueEtas.queueEtas[index]} {LORE.cycleLabel.toLowerCase()}
+                      {queueEtas.queueEtas[index] === 1 ? '' : 's'}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-compact"
+                      onClick={() => cancelQueuedShip(order.id)}
+                      aria-label={`Cancel queued ${SHIP_INFO[order.shipType].name}`}
+                    >
+                      Cancel
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
+
+            <p className="shipyard-queue-cap">
+              Queue {shipyardBuild.queue.length}/{SHIPYARD_QUEUE_MAX}
+            </p>
+          </div>
+        )}
+
         <div className="ship-grid">
           {(Object.keys(SHIP_INFO) as ShipType[]).map((type) => {
             const info = SHIP_INFO[type]
             const cost = getShipCost(type, mods)
-            const shipyardHint = formatShipyardRequirementHint(type, planets)
+            const tierHint = formatShipyardRequirementHint(type, planets)
+            const block = getShipyardEnqueueBlockReason(
+              planets,
+              resources,
+              shipyardBuild,
+              type,
+              researched
+            )
+            const blockHint =
+              block === 'queue_full'
+                ? formatShipyardEnqueueBlock(block, type)
+                : block === 'tier'
+                  ? tierHint || formatShipyardEnqueueBlock(block, type)
+                  : tierHint || undefined
 
             return (
               <div key={type} className="ship-card" data-ship-type={type}>
@@ -197,15 +298,19 @@ export function FleetPanel() {
                   <h4>{info.name}</h4>
                   <p>{info.description}</p>
                   <span className="ship-power">Armada Value: {info.attackPower}</span>
+                  <span className="ship-build-time">
+                    Assembly: {info.buildTime} {LORE.cycleLabel.toLowerCase()}
+                    {info.buildTime === 1 ? '' : 's'}
+                  </span>
                 </div>
                 <AffordabilityCostButton
                   className="btn btn-build"
                   cost={cost}
                   resources={resources}
                   ratesPerCycle={productionRates}
-                  blockHint={shipyardHint || undefined}
+                  blockHint={blockHint}
                   onClick={() => buildShip(type)}
-                  label="Commission"
+                  label={shipyardBuild.current || shipyardBuild.pendingStart ? 'Queue' : 'Commission'}
                 />
               </div>
             )

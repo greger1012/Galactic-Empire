@@ -65,6 +65,15 @@ describe('mandate save export/import', () => {
     expect(merged.fleetBattleXp).toBe(0)
   })
 
+  it('defaults missing void forge queue when loading older saves', () => {
+    const merged = mergePersistedSave({ tickCount: 2 } as never, createInitialState())
+    expect(merged.shipyardBuild).toEqual({
+      current: null,
+      queue: [],
+      pendingStart: null,
+    })
+  })
+
   it('defaults missing trade price indices when loading older saves', () => {
     const merged = mergePersistedSave({ tickCount: 3 } as never, createInitialState())
     expect(merged.tradePriceIndices).toEqual(createDefaultTradePriceIndices())
