@@ -103,6 +103,8 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
   const imperialEdict = useGameStore((s) => s.imperialEdict)
   const resources = useGameStore((s) => s.resources)
   const treasuryLoan = useGameStore((s) => s.treasuryLoan)
+  const warWeariness = useGameStore((s) => s.warWeariness)
+  const treasuryDefaultContentmentCycles = useGameStore((s) => s.treasuryDefaultContentmentCycles)
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
   const mods = useMemo(() => getTechModifiers(researched), [researched])
@@ -115,9 +117,10 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
         titheRate,
         imperialEdict,
         resources,
-        treasuryLoan
+        treasuryLoan,
+        { warWeariness, treasuryDefaultContentmentCycles }
       ),
-    [planets, mods, titheRate, imperialEdict, resources, treasuryLoan]
+    [planets, mods, titheRate, imperialEdict, resources, treasuryLoan, warWeariness, treasuryDefaultContentmentCycles]
   )
 
   const stockpileForecast = useMemo(
@@ -228,6 +231,30 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
               ))}
             </ul>
           )}
+          <section
+            className="imperial-ledger-contentment-drift"
+            aria-labelledby="imperial-ledger-contentment-drift-title"
+            data-testid="imperial-ledger-contentment-drift"
+          >
+            <h3 id="imperial-ledger-contentment-drift-title">Empire contentment drift</h3>
+            <p className="imperial-ledger-contentment-weariness">
+              War weariness {ledger.warWeariness}/100
+            </p>
+            {ledger.empireContentmentDrift.length > 0 ? (
+              <ul className="imperial-ledger-contentment-factors">
+                {ledger.empireContentmentDrift.map((factor) => (
+                  <li key={factor.id}>
+                    {factor.label}: {factor.delta >= 0 ? '+' : ''}
+                    {factor.delta}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="imperial-ledger-contentment-quiet">
+                No empire-wide drift pressures on the homeworld sample this cycle.
+              </p>
+            )}
+          </section>
         </header>
 
         <div className="imperial-ledger-body">

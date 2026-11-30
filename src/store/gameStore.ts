@@ -163,6 +163,15 @@ import {
   shipyardQueuedMessage,
   tickShipyardBuild,
 } from '../game/shipyardQueue'
+import {
+  applyAssaultLaunchWeariness,
+  applyFailedAssaultWeariness,
+  applyHullLossWeariness,
+  applyRaidBreachWeariness,
+  resolveWarWeariness,
+  resolveWarWearinessQuietCycles,
+  tickWarWearinessDecay,
+} from '../game/warWeariness'
 import type { BuildingType, Fleet, GameState, ShipType, StellarMapView } from '../game/types'
 import { useBattleStore } from './battleStore'
 
@@ -494,8 +503,16 @@ export const useGameStore = create<GameStore>()(
           mods
         )
 
+        const wearinessLaunch = applyAssaultLaunchWeariness(state)
+
         set({
           mandateGuide: { ...state.mandateGuide, invasionIssued: true },
+          warWeariness: wearinessLaunch.warWeariness,
+          warWearinessQuietCycles: wearinessLaunch.warWearinessQuietCycles,
+          events: [
+            ...wearinessLaunch.events,
+            ...state.events.slice(0, 49 - wearinessLaunch.events.length),
+          ].slice(0, 50),
         })
 
         useBattleStore.getState().startOrbital(
@@ -519,7 +536,9 @@ export const useGameStore = create<GameStore>()(
 
       applyOrbitalEngagementResult: (losses, result, planetName, planetId) => {
         const state = get()
+        const fleetBefore = state.fleet
         const newFleet = applyFleetCasualtiesFromPartial(state.fleet, losses)
+        const hullWeariness = applyHullLossWeariness(state, fleetBefore, newFleet)
         const outcomeLabel =
           result.outcome === 'decisive'
             ? 'Decisive void victory'
@@ -538,47 +557,58 @@ export const useGameStore = create<GameStore>()(
         set({
           fleet: newFleet,
           fleetBattleXp: veterancyPatch.fleetBattleXp,
+          warWeariness: hullWeariness.warWeariness,
           events: [
             createEvent(
               'info',
               `${outcomeLabel} at ${planetName}. ${result.chronicle} Aegis erosion ${Math.round(result.defenseSuppression * 100)}%.`
             ),
+            ...hullWeariness.events,
             ...veterancyEvents,
             ...state.events.slice(0, 49),
-          ],
+          ].slice(0, 50),
         })
       },
 
       cancelOrbitalApproach: () => {
         const state = get()
+        const fleetBefore = state.fleet
         const newFleet = applyFleetCasualties(state.fleet, 0.12)
+        const hullWeariness = applyHullLossWeariness(state, fleetBefore, newFleet)
         set({
           fleet: newFleet,
+          warWeariness: hullWeariness.warWeariness,
           events: [
             createEvent(
               'warning',
               'Orbital approach broken off. Escort screens lost in the withdrawal.'
             ),
+            ...hullWeariness.events,
             ...state.events.slice(0, 49),
-          ],
+          ].slice(0, 50),
         })
       },
 
       cancelOrbitalApproachAfterAnnihilation: (planetName) => {
         const state = get()
+        const fleetBefore = state.fleet
+        const emptyFleet = { scout: 0, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 }
+        const hullWeariness = applyHullLossWeariness(state, fleetBefore, emptyFleet)
         const veterancyPatch = fleetAnnihilationVeterancyPatch(state.fleetBattleXp)
         const veterancyEvents = fleetVeterancyEvents(veterancyPatch)
         set({
-          fleet: { scout: 0, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 },
+          fleet: emptyFleet,
           fleetBattleXp: veterancyPatch.fleetBattleXp,
+          warWeariness: hullWeariness.warWeariness,
           events: [
             createEvent(
               'danger',
               `The void armada was annihilated in orbit above ${planetName}. Mandate assault aborted.`
             ),
+            ...hullWeariness.events,
             ...veterancyEvents,
             ...state.events.slice(0, 49),
-          ],
+          ].slice(0, 50),
         })
       },
 
@@ -836,7 +866,9 @@ export const useGameStore = create<GameStore>()(
         const bossDefeated = target.isFrontierBoss === true
         const conqueredFaction = target.enemyFaction
         const casualtyRate = Math.min(0.7, Math.max(0.1, 1 - survivalRatio * 0.85))
+        const fleetBefore = state.fleet
         const newFleet = applyFleetCasualties(state.fleet, casualtyRate)
+        const hullWeariness = applyHullLossWeariness(state, fleetBefore, newFleet)
         const highDefense = isHighDefenseConquestTarget(state, planetId)
         const veterancyPatch = computeFleetVeterancyPatch(
           state.fleetBattleXp,
@@ -945,10 +977,11 @@ export const useGameStore = create<GameStore>()(
             {
               fleet: newFleet,
               fleetBattleXp: veterancyPatch.fleetBattleXp,
+              warWeariness: hullWeariness.warWeariness,
               planets,
               starSystems,
               frontier,
-              events,
+              events: [...hullWeariness.events, ...events].slice(0, 50),
               gameWon,
               victoryKind,
               chronicle,
@@ -965,18 +998,22 @@ export const useGameStore = create<GameStore>()(
         const target = state.planets.find((p) => p.id === planetId)
         const planetName = target?.name ?? 'the planet'
 
+        const fleetBefore = state.fleet
         const newFleet = applyFleetCasualties(state.fleet, 0.35)
+        const hullWeariness = applyHullLossWeariness(state, fleetBefore, newFleet)
         useBattleStore.getState().endBattle()
 
         set({
           fleet: newFleet,
+          warWeariness: hullWeariness.warWeariness,
           events: [
             createEvent(
               'warning',
               `Strategic withdrawal from ${planetName}. Ground legions recalled to the void.`
             ),
+            ...hullWeariness.events,
             ...state.events.slice(0, 49),
-          ],
+          ].slice(0, 50),
         })
       },
 
@@ -985,7 +1022,13 @@ export const useGameStore = create<GameStore>()(
         const target = state.planets.find((p) => p.id === planetId)
         const planetName = target?.name ?? 'the planet'
 
+        const fleetBefore = state.fleet
         const newFleet = applyFleetCasualties(state.fleet, 0.75)
+        const hullWeariness = applyHullLossWeariness(state, fleetBefore, newFleet)
+        const failedWeariness = applyFailedAssaultWeariness({
+          ...state,
+          warWeariness: hullWeariness.warWeariness,
+        })
         const veterancyPatch = computeFleetVeterancyPatch(
           state.fleetBattleXp,
           'defeat',
@@ -997,14 +1040,17 @@ export const useGameStore = create<GameStore>()(
         set({
           fleet: newFleet,
           fleetBattleXp: veterancyPatch.fleetBattleXp,
+          warWeariness: failedWeariness.warWeariness,
           events: [
             createEvent(
               'danger',
               `Mandate broken at ${planetName}. The assault cadre has been annihilated.`
             ),
+            ...hullWeariness.events,
+            ...failedWeariness.events,
             ...veterancyEvents,
             ...state.events.slice(0, 49),
-          ],
+          ].slice(0, 50),
         })
       },
 
@@ -1098,6 +1144,10 @@ export const useGameStore = create<GameStore>()(
           value: number
           alert: 'warning' | 'danger'
         }[] = []
+        let warWeariness = resolveWarWeariness(state)
+        let warWearinessQuietCycles = resolveWarWearinessQuietCycles(state)
+        let wearinessEvents: GameState['events'] = []
+
         const contentmentCtx = {
           planets: state.planets,
           empireNetFood: netProduction.food,
@@ -1107,6 +1157,7 @@ export const useGameStore = create<GameStore>()(
           imperialEdict,
           breadAndCircusesActive,
           treasuryDefaultContentmentCycles,
+          warWeariness,
         }
         const planets = state.planets.map((p) => {
           if (p.owner !== 'player') return p
@@ -1269,6 +1320,14 @@ export const useGameStore = create<GameStore>()(
         if (raids.events.length > 0) {
           events = [...raids.events, ...events].slice(0, 50)
         }
+        for (let breach = 0; breach < raids.breachedCount; breach++) {
+          const raidWeariness = applyRaidBreachWeariness({
+            warWeariness,
+            warWearinessQuietCycles,
+          })
+          warWeariness = raidWeariness.warWeariness
+          wearinessEvents = [...raidWeariness.events, ...wearinessEvents]
+        }
 
         if (research.current) {
           const tech = TECHS[research.current as TechId]
@@ -1309,6 +1368,18 @@ export const useGameStore = create<GameStore>()(
           events = [...shipyardTick.events, ...events].slice(0, 50)
         }
 
+        const wearinessDecay = tickWarWearinessDecay({
+          warWeariness,
+          warWearinessQuietCycles,
+        })
+        warWeariness = wearinessDecay.warWeariness
+        warWearinessQuietCycles = wearinessDecay.warWearinessQuietCycles
+        wearinessEvents = [...wearinessDecay.events, ...wearinessEvents]
+
+        if (wearinessEvents.length > 0) {
+          events = [...wearinessEvents, ...events].slice(0, 50)
+        }
+
         set(
           chroniclePatch(state, {
             tickCount: state.tickCount + 1,
@@ -1324,6 +1395,8 @@ export const useGameStore = create<GameStore>()(
             treasuryLoan,
             treasuryLoanLockoutCycles,
             treasuryDefaultContentmentCycles,
+            warWeariness,
+            warWearinessQuietCycles,
           })
         )
       },

@@ -31,6 +31,7 @@ import {
 } from './testFixtures'
 import type { GameState, ProductionRates, Resources } from './types'
 import { loanDefaultMessage } from './treasuryLoans'
+import { clampWarWeariness, resolveWarWearinessQuietCycles } from './warWeariness'
 import { useBattleStore } from '../store/battleStore'
 import { useGameStore } from '../store/gameStore'
 
@@ -168,7 +169,12 @@ function assertEconomyInvariants(state: GameState) {
     titheRate,
     imperialEdict,
     breadAndCircusesActive,
+    warWeariness: state.warWeariness,
   }
+
+  expect(clampWarWeariness(state.warWeariness ?? 0)).toBeGreaterThanOrEqual(0)
+  expect(clampWarWeariness(state.warWeariness ?? 0)).toBeLessThanOrEqual(100)
+  expect(resolveWarWearinessQuietCycles(state)).toBeGreaterThanOrEqual(0)
 
   for (const planet of state.planets) {
     if (planet.owner !== 'player') continue

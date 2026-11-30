@@ -3698,6 +3698,44 @@
   color: var(--text-muted);
 }
 
+.imperial-ledger-contentment-drift {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.imperial-ledger-contentment-drift h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.imperial-ledger-contentment-weariness {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.imperial-ledger-contentment-factors {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.imperial-ledger-contentment-quiet {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.war-weariness-indicator .resource-delta {
+  font-size: 0.55rem;
+  max-width: 5.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .imperial-ledger-forecast {
   margin: 1rem 0;
   padding: 0.75rem 0;

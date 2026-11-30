@@ -4,13 +4,18 @@ import {
 } from './constants'
 import {
   contentmentProductionMult,
+  getContentmentFactors,
   getContentmentLabel,
   resolvePlanetContentment,
+  type ContentmentFactor,
   type ContentmentLabel,
 } from './contentment'
+import { isHomeworld } from './insurrection'
+import { resolveWarWeariness } from './warWeariness'
 import { occupationProductionMult } from './conquestReprisal'
 import { getTechModifiers, type TechModifiers } from './research'
 import {
+  breadAndCircusesAffordable,
   DEFAULT_IMPERIAL_EDICT,
   edictEmpireResourceMult,
   type ImperialEdict,
@@ -104,6 +109,26 @@ export interface EconomyLedgerEmpireOverhead {
   consumption: ProductionRates
 }
 
+export interface EconomyLedgerContentmentOptions {
+  warWeariness?: number
+  treasuryDefaultContentmentCycles?: number
+}
+
+const EMPIRE_WIDE_CONTENTMENT_FACTOR_IDS = new Set([
+  'food',
+  'food-surplus',
+  'credits',
+  'credits-surplus',
+  'war',
+  'tithe',
+  'treasury-default',
+  'war-weariness',
+])
+
+export function filterEmpireWideContentmentFactors(factors: ContentmentFactor[]): ContentmentFactor[] {
+  return factors.filter((factor) => EMPIRE_WIDE_CONTENTMENT_FACTOR_IDS.has(factor.id))
+}
+
 export interface EconomyLedger {
   rows: EconomyLedgerPlanetRow[]
   empireMultipliers: EconomyLedgerEmpireMultipliers
@@ -111,6 +136,9 @@ export interface EconomyLedger {
   highlights: EconomyLedgerHighlights
   cycle: EconomyLedgerCycle
   empireOverheads: EconomyLedgerEmpireOverhead[]
+  /** Empire-wide populace drift pressures (homeworld sample). */
+  empireContentmentDrift: ContentmentFactor[]
+  warWeariness: number
   /** Share (0–1) of alloy foundry inputs the stockpile can cover this cycle. */
   foundryInputRatio: number
 }
@@ -290,7 +318,8 @@ export function buildEconomyLedger(
   titheRate: TitheRate = DEFAULT_TITHE_RATE,
   imperialEdict: ImperialEdict = DEFAULT_IMPERIAL_EDICT,
   stockpile?: Resources,
-  treasuryLoan?: TreasuryActiveLoan | null
+  treasuryLoan?: TreasuryActiveLoan | null,
+  contentmentOptions?: EconomyLedgerContentmentOptions
 ): EconomyLedger {
   const foundryInputRatio = computeFoundryInputRatio(
     planets,
@@ -415,6 +444,29 @@ export function buildEconomyLedger(
     if (bestDrainId != null && bestDrain > 0) highlights.topDrainId[resource] = bestDrainId
   }
 
+  const warWeariness = resolveWarWeariness({ warWeariness: contentmentOptions?.warWeariness })
+  const referencePlanet =
+    planets.find((planet) => isHomeworld(planet)) ?? planets.find((planet) => planet.owner === 'player')
+  const breadAndCircusesActive =
+    imperialEdict === 'bread-and-circuses' &&
+    breadAndCircusesAffordable(stockpile?.credits ?? 0)
+  let empireContentmentDrift: ContentmentFactor[] = []
+  if (referencePlanet) {
+    empireContentmentDrift = filterEmpireWideContentmentFactors(
+      getContentmentFactors(referencePlanet, {
+        planets,
+        empireNetFood: cycle.net.food,
+        empireNetCredits: cycle.net.credits,
+        mods,
+        titheRate,
+        imperialEdict: imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
+        breadAndCircusesActive,
+        treasuryDefaultContentmentCycles: contentmentOptions?.treasuryDefaultContentmentCycles,
+        warWeariness,
+      })
+    )
+  }
+
   return {
     rows,
     empireMultipliers,
@@ -422,6 +474,8 @@ export function buildEconomyLedger(
     highlights,
     cycle,
     empireOverheads,
+    empireContentmentDrift,
+    warWeariness,
     foundryInputRatio,
   }
 }

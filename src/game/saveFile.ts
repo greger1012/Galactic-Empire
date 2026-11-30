@@ -16,6 +16,10 @@ import {
 } from './treasuryLoans'
 import { isGreatWorkId, migratePlanetsGreatWorks } from './greatWorks'
 import { migratePlanetsBorderRaids } from './borderRaids'
+import {
+  normalizeWarWeariness,
+  normalizeWarWearinessQuietCycles,
+} from './warWeariness'
 import { migratePlanetsInsurrection } from './insurrection'
 import { isWorldDesignationId, migratePlanetsWorldDesignation } from './worldDesignation'
 import { normalizeTradePriceIndices, validateTradePriceIndices } from './tradeExchange'
@@ -28,7 +32,7 @@ import { normalizeShipyardBuild } from './shipyardQueue'
 import type { GameState, Resources } from './types'
 
 export const SAVE_FILE_FORMAT = 'galactic-empire-save'
-export const SAVE_FILE_VERSION = 5
+export const SAVE_FILE_VERSION = 6
 export const SAVE_STORAGE_KEY = 'galactic-empire-save-v2'
 
 export type PersistedGameState = Pick<
@@ -44,6 +48,8 @@ export type PersistedGameState = Pick<
   | 'treasuryLoan'
   | 'treasuryLoanLockoutCycles'
   | 'treasuryDefaultContentmentCycles'
+  | 'warWeariness'
+  | 'warWearinessQuietCycles'
   | 'tradePriceIndices'
   | 'tickCount'
   | 'resources'
@@ -311,6 +317,8 @@ export function extractPersistedState(state: GameState) {
     treasuryLoan: state.treasuryLoan ?? null,
     treasuryLoanLockoutCycles: state.treasuryLoanLockoutCycles ?? 0,
     treasuryDefaultContentmentCycles: state.treasuryDefaultContentmentCycles ?? 0,
+    warWeariness: state.warWeariness ?? 0,
+    warWearinessQuietCycles: state.warWearinessQuietCycles ?? 0,
     tradePriceIndices: state.tradePriceIndices,
     tickCount: state.tickCount,
     resources: state.resources,
@@ -415,6 +423,8 @@ export function mergePersistedSave(
     treasuryDefaultContentmentCycles: normalizeDefaultContentmentCycles(
       saved.treasuryDefaultContentmentCycles
     ),
+    warWeariness: normalizeWarWeariness(saved.warWeariness),
+    warWearinessQuietCycles: normalizeWarWearinessQuietCycles(saved.warWearinessQuietCycles),
     shipyardBuild: normalizeShipyardBuild(saved.shipyardBuild),
   }
 }

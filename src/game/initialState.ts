@@ -50,6 +50,8 @@ export function createInitialState(): GameState {
     treasuryLoan: null,
     treasuryLoanLockoutCycles: 0,
     treasuryDefaultContentmentCycles: 0,
+    warWeariness: 0,
+    warWearinessQuietCycles: 0,
     tradePriceIndices: createDefaultTradePriceIndices(),
     tickCount: 0,
     resources: {
