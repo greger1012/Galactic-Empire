@@ -10,6 +10,8 @@
   "treasuryLoan": null,
   "treasuryLoanLockoutCycles": 0,
   "treasuryDefaultContentmentCycles": 0,
+  "warWeariness": 98,
+  "warWearinessQuietCycles": 200,
   "tradePriceIndices": {
     "minerals": 1.0000002111255162,
     "energy": 0.9999996621991741,
@@ -18,9 +20,9 @@
   },
   "tickCount": 200,
   "resources": {
-    "minerals": 4083.725751999973,
+    "minerals": 3645.5219920000122,
     "energy": 0,
-    "food": 1608.32040000001,
+    "food": 2115.9815199999957,
     "credits": 0,
     "alloys": 4728.118
   },
@@ -110,7 +112,7 @@
       "owner": "player",
       "garrison": 1,
       "defenseGrid": 1,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "agri",
       "lastRaidTick": 138
@@ -118,7 +120,7 @@
     {
       "name": "Bench Throne 3",
       "type": "volcanic",
-      "population": 1440,
+      "population": 1310,
       "maxPopulation": 5600,
       "buildings": [
         {
@@ -150,17 +152,14 @@
           "level": 3
         }
       ],
-      "defenseRating": 30,
+      "defenseRating": 135,
       "systemId": "founding",
       "id": "bench-throne-2",
-      "owner": "player",
-      "garrison": 2,
+      "owner": "enemy",
       "defenseGrid": 2,
-      "contentment": 31,
-      "insurrection": 0,
       "worldDesignation": "hive",
       "raidCooldownCycles": 11,
-      "lastRaidTick": 196
+      "lastRaidTick": 65
     },
     {
       "name": "Bench Throne 4",
@@ -203,7 +202,7 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 0,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "trade",
       "raidCooldownCycles": 12,
@@ -250,7 +249,7 @@
       "owner": "player",
       "garrison": 0,
       "defenseGrid": 1,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "fortress",
       "raidCooldownCycles": 7,
@@ -291,16 +290,14 @@
           "level": 3
         }
       ],
-      "defenseRating": 42,
+      "defenseRating": 174,
       "systemId": "founding",
       "id": "bench-throne-5",
-      "owner": "player",
-      "garrison": 1,
+      "owner": "enemy",
       "defenseGrid": 2,
-      "contentment": 33,
-      "insurrection": 0,
       "worldDesignation": "forge",
-      "lastRaidTick": 163
+      "raidCooldownCycles": 3,
+      "lastRaidTick": 69
     },
     {
       "name": "Bench Throne 7",
@@ -343,7 +340,7 @@
       "owner": "player",
       "garrison": 2,
       "defenseGrid": 0,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 2,
       "worldDesignation": "agri",
       "raidCooldownCycles": 14,
@@ -390,7 +387,7 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 1,
-      "contentment": 31,
+      "contentment": 27,
       "insurrection": 0,
       "worldDesignation": "hive",
       "raidCooldownCycles": 6,
@@ -437,7 +434,7 @@
       "owner": "player",
       "garrison": 0,
       "defenseGrid": 2,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 2,
       "worldDesignation": "trade",
       "raidCooldownCycles": 14,
@@ -484,7 +481,7 @@
       "owner": "player",
       "garrison": 1,
       "defenseGrid": 0,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "fortress",
       "raidCooldownCycles": 5,
@@ -493,7 +490,7 @@
     {
       "name": "Bench Throne 11",
       "type": "volcanic",
-      "population": 1220,
+      "population": 1113,
       "maxPopulation": 4800,
       "buildings": [
         {
@@ -525,16 +522,14 @@
           "level": 2
         }
       ],
-      "defenseRating": 38,
+      "defenseRating": 95,
       "systemId": "founding",
       "id": "bench-throne-10",
-      "owner": "player",
-      "garrison": 2,
+      "owner": "enemy",
       "defenseGrid": 1,
-      "contentment": 33,
-      "insurrection": 0,
       "worldDesignation": "forge",
-      "lastRaidTick": 106
+      "raidCooldownCycles": 2,
+      "lastRaidTick": 79
     },
     {
       "name": "Bench Throne 12",
@@ -577,7 +572,7 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 2,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "agri",
       "raidCooldownCycles": 10,
@@ -586,7 +581,7 @@
     {
       "name": "Bench Throne 13",
       "type": "oceanic",
-      "population": 1660,
+      "population": 1505,
       "maxPopulation": 5600,
       "buildings": [
         {
@@ -618,17 +613,13 @@
           "level": 1
         }
       ],
-      "defenseRating": 22,
+      "defenseRating": 123,
       "systemId": "founding",
       "id": "bench-throne-12",
-      "owner": "player",
-      "garrison": 0,
+      "owner": "enemy",
       "defenseGrid": 0,
-      "contentment": 31,
-      "insurrection": 0,
       "worldDesignation": "hive",
-      "raidCooldownCycles": 13,
-      "lastRaidTick": 198
+      "lastRaidTick": 10
     },
     {
       "name": "Bench Throne 14",
@@ -671,7 +662,7 @@
       "owner": "player",
       "garrison": 1,
       "defenseGrid": 1,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "trade",
       "raidCooldownCycles": 7,
@@ -718,7 +709,7 @@
       "owner": "player",
       "garrison": 2,
       "defenseGrid": 2,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "fortress",
       "raidCooldownCycles": 13,
@@ -765,7 +756,7 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 0,
-      "contentment": 33,
+      "contentment": 29,
       "insurrection": 0,
       "worldDesignation": "forge",
       "lastRaidTick": 110
@@ -811,7 +802,7 @@
       "owner": "player",
       "garrison": 0,
       "defenseGrid": 1,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "agri",
       "raidCooldownCycles": 9,
@@ -820,7 +811,7 @@
     {
       "name": "Bench Throne 18",
       "type": "desert",
-      "population": 2760,
+      "population": 2614,
       "maxPopulation": 5600,
       "buildings": [
         {
@@ -852,16 +843,13 @@
           "level": 3
         }
       ],
-      "defenseRating": 42,
+      "defenseRating": 132,
       "systemId": "founding",
       "id": "bench-throne-17",
-      "owner": "player",
-      "garrison": 1,
+      "owner": "enemy",
       "defenseGrid": 2,
-      "contentment": 31,
-      "insurrection": 0,
       "worldDesignation": "hive",
-      "lastRaidTick": 147
+      "lastRaidTick": 28
     },
     {
       "name": "Bench Throne 19",
@@ -904,7 +892,7 @@
       "owner": "player",
       "garrison": 2,
       "defenseGrid": 0,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "trade",
       "lastRaidTick": 182
@@ -950,7 +938,7 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 1,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "fortress",
       "raidCooldownCycles": 14,
@@ -960,7 +948,7 @@
     {
       "name": "Bench Throne 21",
       "type": "oceanic",
-      "population": 1440,
+      "population": 1313,
       "maxPopulation": 4800,
       "buildings": [
         {
@@ -992,16 +980,13 @@
           "level": 3
         }
       ],
-      "defenseRating": 30,
+      "defenseRating": 127,
       "systemId": "founding",
       "id": "bench-throne-20",
-      "owner": "player",
-      "garrison": 0,
+      "owner": "enemy",
       "defenseGrid": 2,
-      "contentment": 33,
-      "insurrection": 0,
       "worldDesignation": "forge",
-      "lastRaidTick": 184
+      "lastRaidTick": 30
     },
     {
       "name": "Bench Throne 22",
@@ -1044,7 +1029,7 @@
       "owner": "player",
       "garrison": 1,
       "defenseGrid": 0,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "agri",
       "lastRaidTick": 181
@@ -1052,7 +1037,7 @@
     {
       "name": "Bench Throne 23",
       "type": "ice",
-      "population": 1880,
+      "population": 1746,
       "maxPopulation": 5600,
       "buildings": [
         {
@@ -1084,16 +1069,14 @@
           "level": 2
         }
       ],
-      "defenseRating": 38,
+      "defenseRating": 93,
       "systemId": "founding",
       "id": "bench-throne-22",
-      "owner": "player",
-      "garrison": 2,
+      "owner": "enemy",
       "defenseGrid": 1,
-      "contentment": 31,
-      "insurrection": 0,
       "worldDesignation": "hive",
-      "lastRaidTick": 160
+      "raidCooldownCycles": 15,
+      "lastRaidTick": 65
     },
     {
       "name": "Bench Throne 24",
@@ -1136,7 +1119,7 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 2,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "trade",
       "lastRaidTick": 149
@@ -1182,7 +1165,7 @@
       "owner": "player",
       "garrison": 0,
       "defenseGrid": 0,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "fortress",
       "lastRaidTick": 170
@@ -1190,7 +1173,7 @@
     {
       "name": "Bench Throne 26",
       "type": "desert",
-      "population": 2540,
+      "population": 2422,
       "maxPopulation": 4800,
       "buildings": [
         {
@@ -1222,17 +1205,13 @@
           "level": 2
         }
       ],
-      "defenseRating": 26,
+      "defenseRating": 91,
       "systemId": "founding",
       "id": "bench-throne-25",
-      "owner": "player",
-      "garrison": 1,
+      "owner": "enemy",
       "defenseGrid": 1,
-      "contentment": 33,
-      "insurrection": 0,
       "worldDesignation": "forge",
-      "raidCooldownCycles": 9,
-      "lastRaidTick": 194
+      "lastRaidTick": 8
     },
     {
       "name": "Bench Throne 27",
@@ -1275,7 +1254,7 @@
       "owner": "player",
       "garrison": 2,
       "defenseGrid": 2,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "agri",
       "lastRaidTick": 167
@@ -1321,8 +1300,8 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 0,
-      "contentment": 31,
-      "insurrection": 0,
+      "contentment": 27,
+      "insurrection": 40,
       "worldDesignation": "hive",
       "lastRaidTick": 162
     },
@@ -1367,7 +1346,7 @@
       "owner": "player",
       "garrison": 0,
       "defenseGrid": 1,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "trade",
       "lastRaidTick": 150
@@ -1413,7 +1392,7 @@
       "owner": "player",
       "garrison": 1,
       "defenseGrid": 2,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "fortress",
       "lastRaidTick": 109
@@ -1421,7 +1400,7 @@
     {
       "name": "Bench Throne 31",
       "type": "ice",
-      "population": 1660,
+      "population": 1553,
       "maxPopulation": 4800,
       "buildings": [
         {
@@ -1453,16 +1432,14 @@
           "level": 1
         }
       ],
-      "defenseRating": 22,
+      "defenseRating": 128,
       "systemId": "founding",
       "id": "bench-throne-30",
-      "owner": "player",
-      "garrison": 2,
+      "owner": "enemy",
       "defenseGrid": 0,
-      "contentment": 33,
-      "insurrection": 0,
       "worldDesignation": "forge",
-      "lastRaidTick": 169
+      "raidIncoming": true,
+      "lastRaidTick": 50
     },
     {
       "name": "Bench Throne 32",
@@ -1505,7 +1482,7 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 1,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "agri",
       "lastRaidTick": 145
@@ -1513,7 +1490,7 @@
     {
       "name": "Bench Throne 33",
       "type": "terran",
-      "population": 2100,
+      "population": 1945,
       "maxPopulation": 5600,
       "buildings": [
         {
@@ -1545,16 +1522,14 @@
           "level": 3
         }
       ],
-      "defenseRating": 30,
+      "defenseRating": 128,
       "systemId": "founding",
       "id": "bench-throne-32",
-      "owner": "player",
-      "garrison": 0,
+      "owner": "enemy",
       "defenseGrid": 2,
-      "contentment": 31,
-      "insurrection": 0,
       "worldDesignation": "hive",
-      "lastRaidTick": 157
+      "raidCooldownCycles": 0,
+      "raidIncoming": false
     },
     {
       "name": "Bench Throne 34",
@@ -1597,7 +1572,7 @@
       "owner": "player",
       "garrison": 1,
       "defenseGrid": 0,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "trade",
       "lastRaidTick": 171
@@ -1643,7 +1618,7 @@
       "owner": "player",
       "garrison": 2,
       "defenseGrid": 1,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "fortress",
       "lastRaidTick": 167
@@ -1689,7 +1664,7 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 2,
-      "contentment": 27,
+      "contentment": 23,
       "insurrection": 0,
       "worldDesignation": "forge",
       "raidCooldownCycles": 14,
@@ -1736,7 +1711,7 @@
       "owner": "player",
       "garrison": 0,
       "defenseGrid": 0,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "agri",
       "lastRaidTick": 119
@@ -1776,16 +1751,13 @@
           "level": 2
         }
       ],
-      "defenseRating": 26,
+      "defenseRating": 133,
       "systemId": "founding",
       "id": "bench-throne-37",
-      "owner": "player",
-      "garrison": 1,
+      "owner": "enemy",
       "defenseGrid": 1,
-      "contentment": 31,
-      "insurrection": 0,
       "worldDesignation": "hive",
-      "lastRaidTick": 160
+      "lastRaidTick": 29
     },
     {
       "name": "Bench Throne 39",
@@ -1828,7 +1800,7 @@
       "owner": "player",
       "garrison": 2,
       "defenseGrid": 2,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "trade",
       "greatWorkId": "orbital-foundry",
@@ -1875,7 +1847,7 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 0,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "fortress",
       "lastRaidTick": 160
@@ -1883,7 +1855,7 @@
     {
       "name": "Bench Throne 41",
       "type": "terran",
-      "population": 1880,
+      "population": 1751,
       "maxPopulation": 4800,
       "buildings": [
         {
@@ -1915,16 +1887,13 @@
           "level": 2
         }
       ],
-      "defenseRating": 38,
+      "defenseRating": 88,
       "systemId": "founding",
       "id": "bench-throne-40",
-      "owner": "player",
-      "garrison": 0,
+      "owner": "enemy",
       "defenseGrid": 1,
-      "contentment": 33,
-      "insurrection": 0,
       "worldDesignation": "forge",
-      "lastRaidTick": 178
+      "lastRaidTick": 49
     },
     {
       "name": "Bench Throne 42",
@@ -1967,7 +1936,7 @@
       "owner": "player",
       "garrison": 1,
       "defenseGrid": 2,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "agri",
       "lastRaidTick": 184
@@ -1975,7 +1944,7 @@
     {
       "name": "Bench Throne 43",
       "type": "volcanic",
-      "population": 2320,
+      "population": 2199,
       "maxPopulation": 5600,
       "buildings": [
         {
@@ -2007,17 +1976,13 @@
           "level": 1
         }
       ],
-      "defenseRating": 22,
+      "defenseRating": 132,
       "systemId": "founding",
       "id": "bench-throne-42",
-      "owner": "player",
-      "garrison": 2,
+      "owner": "enemy",
       "defenseGrid": 0,
-      "contentment": 31,
-      "insurrection": 0,
       "worldDesignation": "hive",
-      "raidCooldownCycles": 5,
-      "lastRaidTick": 190
+      "lastRaidTick": 29
     },
     {
       "name": "Bench Throne 44",
@@ -2060,7 +2025,7 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 1,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "trade",
       "lastRaidTick": 164
@@ -2106,7 +2071,7 @@
       "owner": "player",
       "garrison": 0,
       "defenseGrid": 2,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "fortress",
       "lastRaidTick": 121
@@ -2146,16 +2111,14 @@
           "level": 1
         }
       ],
-      "defenseRating": 34,
+      "defenseRating": 167,
       "systemId": "founding",
       "id": "bench-throne-45",
-      "owner": "player",
-      "garrison": 1,
+      "owner": "enemy",
       "defenseGrid": 0,
-      "contentment": 33,
-      "insurrection": 0,
       "worldDesignation": "forge",
-      "lastRaidTick": 105
+      "raidCooldownCycles": 8,
+      "lastRaidTick": 70
     },
     {
       "name": "Bench Throne 47",
@@ -2198,7 +2161,7 @@
       "owner": "player",
       "garrison": 2,
       "defenseGrid": 1,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "agri",
       "lastRaidTick": 114
@@ -2244,7 +2207,7 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 2,
-      "contentment": 31,
+      "contentment": 27,
       "insurrection": 0,
       "worldDesignation": "hive",
       "lastRaidTick": 185
@@ -2290,7 +2253,7 @@
       "owner": "player",
       "garrison": 0,
       "defenseGrid": 0,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "trade",
       "lastRaidTick": 120
@@ -2336,7 +2299,7 @@
       "owner": "player",
       "garrison": 1,
       "defenseGrid": 1,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 0,
       "worldDesignation": "fortress",
       "raidCooldownCycles": 10,
@@ -2345,7 +2308,7 @@
     {
       "name": "Bench Throne 51",
       "type": "volcanic",
-      "population": 2100,
+      "population": 1998,
       "maxPopulation": 4800,
       "buildings": [
         {
@@ -2377,17 +2340,13 @@
           "level": 3
         }
       ],
-      "defenseRating": 30,
+      "defenseRating": 136,
       "systemId": "founding",
       "id": "bench-throne-50",
-      "owner": "player",
-      "garrison": 2,
+      "owner": "enemy",
       "defenseGrid": 2,
-      "contentment": 33,
-      "insurrection": 0,
       "worldDesignation": "forge",
-      "raidCooldownCycles": 8,
-      "lastRaidTick": 193
+      "lastRaidTick": 79
     },
     {
       "name": "Bench Throne 52",
@@ -2430,7 +2389,7 @@
       "owner": "player",
       "garrison": 3,
       "defenseGrid": 0,
-      "contentment": 37,
+      "contentment": 33,
       "insurrection": 10,
       "worldDesignation": "agri",
       "raidCooldownCycles": 15,
@@ -2700,10 +2659,6 @@
       "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 9 next cycle."
     },
     {
-      "type": "danger",
-      "message": "Kryll strike elements breached Bench Throne 13; stockpiles raided and unrest spikes."
-    },
-    {
       "type": "success",
       "message": "Planetary Defense Grid and garrisons repelled a Kryll border raid on Bench Throne 15—no losses."
     },
@@ -2721,23 +2676,11 @@
     },
     {
       "type": "warning",
-      "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 13 next cycle."
-    },
-    {
-      "type": "warning",
       "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 15 next cycle."
-    },
-    {
-      "type": "success",
-      "message": "Planetary Defense Grid and garrisons repelled a Kryll border raid on Bench Throne 3—no losses."
     },
     {
       "type": "warning",
       "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 4 next cycle."
-    },
-    {
-      "type": "warning",
-      "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 3 next cycle."
     },
     {
       "type": "success",
@@ -2756,10 +2699,6 @@
       "message": "Kryll strike elements breached Bench Throne 17; stockpiles raided and unrest spikes."
     },
     {
-      "type": "danger",
-      "message": "Kryll strike elements breached Bench Throne 26; stockpiles raided and unrest spikes."
-    },
-    {
       "type": "warning",
       "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 50 next cycle."
     },
@@ -2768,24 +2707,12 @@
       "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 17 next cycle."
     },
     {
-      "type": "warning",
-      "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 26 next cycle."
-    },
-    {
-      "type": "success",
-      "message": "Planetary Defense Grid and garrisons repelled a Kryll border raid on Bench Throne 51—no losses."
-    },
-    {
       "type": "danger",
       "message": "Kryll strike elements breached Bench Throne 5; stockpiles raided and unrest spikes."
     },
     {
       "type": "danger",
       "message": "Kryll strike elements breached Bench Throne 14; stockpiles raided and unrest spikes."
-    },
-    {
-      "type": "warning",
-      "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 51 next cycle."
     },
     {
       "type": "warning",
@@ -2808,24 +2735,12 @@
       "message": "Kryll strike elements breached Bench Throne 10; stockpiles raided and unrest spikes."
     },
     {
-      "type": "danger",
-      "message": "Kryll strike elements breached Bench Throne 43; stockpiles raided and unrest spikes."
-    },
-    {
       "type": "warning",
       "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 10 next cycle."
     },
     {
-      "type": "warning",
-      "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 43 next cycle."
-    },
-    {
       "type": "success",
       "message": "Planetary Defense Grid and garrisons repelled a Kryll border raid on Bench Throne 48—no losses."
-    },
-    {
-      "type": "danger",
-      "message": "Kryll strike elements breached Bench Throne 21; stockpiles raided and unrest spikes."
     },
     {
       "type": "danger",
@@ -2834,10 +2749,6 @@
     {
       "type": "warning",
       "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 48 next cycle."
-    },
-    {
-      "type": "warning",
-      "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 21 next cycle."
     },
     {
       "type": "warning",
@@ -2866,6 +2777,54 @@
     {
       "type": "warning",
       "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 22 next cycle."
+    },
+    {
+      "type": "success",
+      "message": "Planetary Defense Grid and garrisons repelled a Kryll border raid on Bench Throne 20—no losses."
+    },
+    {
+      "type": "warning",
+      "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 20 next cycle."
+    },
+    {
+      "type": "danger",
+      "message": "Kryll strike elements breached Bench Throne 34; stockpiles raided and unrest spikes."
+    },
+    {
+      "type": "danger",
+      "message": "Kryll strike elements breached Bench Throne 25; stockpiles raided and unrest spikes."
+    },
+    {
+      "type": "warning",
+      "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 34 next cycle."
+    },
+    {
+      "type": "success",
+      "message": "Planetary Defense Grid and garrisons repelled a Kryll border raid on Bench Throne 12—no losses."
+    },
+    {
+      "type": "warning",
+      "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 25 next cycle."
+    },
+    {
+      "type": "danger",
+      "message": "Kryll strike elements breached Bench Throne 9; stockpiles raided and unrest spikes."
+    },
+    {
+      "type": "warning",
+      "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 12 next cycle."
+    },
+    {
+      "type": "danger",
+      "message": "Kryll strike elements breached Bench Throne 14; stockpiles raided and unrest spikes."
+    },
+    {
+      "type": "warning",
+      "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 9 next cycle."
+    },
+    {
+      "type": "warning",
+      "message": "Kryll void-craft massing at the hyperlane—border raid inbound on Bench Throne 14 next cycle."
     }
   ],
   "research": {
@@ -2875,7 +2834,7 @@
       "alloyMetallurgy"
     ],
     "current": "orbitalDoctrine",
-    "progress": 12354.400000000032
+    "progress": 9872.200000000012
   },
   "mandateGuide": {
     "dismissed": false,
