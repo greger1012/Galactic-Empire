@@ -68,6 +68,15 @@ export const LORE = {
     shipRolesTitle: 'Hull roles this phase',
   },
 
+  defenseGrid: {
+    shortName: 'Planetary Defense Grid',
+    flavor:
+      'Golden-age phased lattices and hyperlane interdictors woven through orbital bastions—' +
+      'the Throne’s answer to rival void-craft slipping between charted systems.',
+    tierHint:
+      'Each tier hardens lattices against border raids and stacks with garrison legions.',
+  },
+
   battle: {
     assaultTitle: 'Mandate Ground Assault',
     assaultSubtitle: 'Ascendancy legions engage planetary hostiles',

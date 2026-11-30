@@ -11,7 +11,7 @@ import {
 } from './insurrection'
 import type { Planet } from './types'
 
-export type PlanetAlertKind = 'insurrection' | 'riots'
+export type PlanetAlertKind = 'insurrection' | 'riots' | 'raid'
 export type PlanetAlertSeverity = 'warning' | 'danger'
 
 export interface PlanetAlert {
@@ -24,6 +24,15 @@ export function getPlanetAlerts(planet: Planet): PlanetAlert[] {
   if (planet.owner !== 'player') return []
 
   const alerts: PlanetAlert[] = []
+
+  if (planet.raidIncoming) {
+    alerts.push({
+      kind: 'raid',
+      severity: 'danger',
+      ariaLabel: 'Raid incoming next mandate cycle',
+    })
+  }
+
   const insurrection = resolvePlanetInsurrection(planet)
 
   if (insurrection >= INSURRECTION_WARNING_THRESHOLD) {
@@ -62,6 +71,8 @@ export function sortPlanetsByUrgency(planets: Planet[]): Planet[] {
   return planets
     .filter((p) => getPlanetAlerts(p).length > 0)
     .sort((a, b) => {
+      if (a.raidIncoming && !b.raidIncoming) return -1
+      if (b.raidIncoming && !a.raidIncoming) return 1
       const insDiff = resolvePlanetInsurrection(b) - resolvePlanetInsurrection(a)
       if (insDiff !== 0) return insDiff
       return resolvePlanetContentment(a) - resolvePlanetContentment(b)

@@ -50,6 +50,14 @@ import {
   type GreatWorkId,
 } from '../game/greatWorks'
 import {
+  DEFENSE_GRID_MAX_LEVEL,
+  DEFENSE_GRID_UPKEEP_CREDITS_PER_LEVEL,
+  formatRaidRiskSummary,
+  getDefenseGridUpgradeCost,
+  isBorderWorld,
+  resolvePlanetDefenseGrid,
+} from '../game/borderRaids'
+import {
   GARRISON_MAX_LEVEL,
   GARRISON_UPKEEP_CREDITS_PER_LEVEL,
   HOMEWORLD_INSURRECTION_CAP,
@@ -101,6 +109,7 @@ function formatBonus(value: number): string {
 export function PlanetPanel() {
   const stabilizeHintId = useId()
   const garrisonHintId = useId()
+  const defenseGridHintId = useId()
   const designationSelectId = useId()
   const selectedPlanetId = useGameStore((s) => s.selectedPlanetId)
   const planets = useGameStore((s) => s.planets)
@@ -113,6 +122,7 @@ export function PlanetPanel() {
   const upgradeBuilding = useGameStore((s) => s.upgradeBuilding)
   const stabilizeOccupation = useGameStore((s) => s.stabilizeOccupation)
   const raiseGarrison = useGameStore((s) => s.raiseGarrison)
+  const raiseDefenseGrid = useGameStore((s) => s.raiseDefenseGrid)
   const setPlanetDesignation = useGameStore((s) => s.setPlanetDesignation)
   const startGreatWork = useGameStore((s) => s.startGreatWork)
   const cancelGreatWork = useGameStore((s) => s.cancelGreatWork)
@@ -454,6 +464,68 @@ export function PlanetPanel() {
                   </span>
                   , +⚜️{GARRISON_UPKEEP_CREDITS_PER_LEVEL}/cycle)
                   <AffordabilityHint hint={raiseHint} id={garrisonHintId} />
+                </>
+              )}
+            </button>
+          </div>
+        )
+      })()}
+
+      {isPlayer && (() => {
+        const grid = resolvePlanetDefenseGrid(planet)
+        const upgradeCost = getDefenseGridUpgradeCost(grid)
+        const gridMaxed = upgradeCost === null
+        const gridResourceCost = {
+          minerals: upgradeCost?.minerals ?? 0,
+          energy: 0,
+          food: 0,
+          credits: 0,
+          alloys: upgradeCost?.alloys ?? 0,
+        }
+        const canUpgradeGrid = !gridMaxed && isAffordable(resources, gridResourceCost)
+        const gridHint = gridMaxed
+          ? ''
+          : formatAffordabilityHint(resources, gridResourceCost, rates)
+        const gridA11y = affordButtonA11y(gridHint, defenseGridHintId)
+        const border = isBorderWorld(planet, planets)
+        const raidSummary = formatRaidRiskSummary(planet, planets)
+        const lastRaid =
+          planet.lastRaidTick != null && planet.lastRaidTick > 0
+            ? `Last raid: mandate cycle ${planet.lastRaidTick}.`
+            : 'No recorded border raids.'
+        return (
+          <div className="planet-defense-grid" data-testid="planet-defense-grid">
+            <h3 className="planet-subsection-title">{LORE.defenseGrid.shortName}</h3>
+            <p className="planet-defense-grid-flavor">{LORE.defenseGrid.flavor}</p>
+            <p className="planet-defense-grid-tier" data-testid="defense-grid-level">
+              Tier {grid}/{DEFENSE_GRID_MAX_LEVEL} · Upkeep ⚜️
+              {grid * DEFENSE_GRID_UPKEEP_CREDITS_PER_LEVEL}/cycle
+            </p>
+            <p className="planet-defense-grid-hint">{LORE.defenseGrid.tierHint}</p>
+            <p
+              className={`planet-raid-status${planet.raidIncoming ? ' planet-raid-status--incoming' : ''}`}
+              data-testid="planet-raid-status"
+            >
+              {border ? raidSummary : 'Interior throne holding—hyperlane raids do not apply.'}{' '}
+              {border && lastRaid}
+            </p>
+            <button
+              type="button"
+              className="btn btn-ghost btn-compact defense-grid-raise"
+              data-testid="defense-grid-raise"
+              disabled={!canUpgradeGrid}
+              onClick={() => raiseDefenseGrid(planet.id)}
+              {...gridA11y}
+            >
+              {gridMaxed ? (
+                'Defense grid at full lattice depth'
+              ) : (
+                <>
+                  Raise defense grid (
+                  <span className="cost-item">⛏️{upgradeCost.minerals}</span>,{' '}
+                  <span className="cost-item">🔩{upgradeCost.alloys}</span>, +⚜️
+                  {DEFENSE_GRID_UPKEEP_CREDITS_PER_LEVEL}/tier/cycle)
+                  <AffordabilityHint hint={gridHint} id={defenseGridHintId} />
                 </>
               )}
             </button>

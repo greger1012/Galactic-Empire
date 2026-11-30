@@ -128,6 +128,13 @@ import {
   type GreatWorkId,
 } from '../game/greatWorks'
 import {
+  DEFENSE_GRID_MAX_LEVEL,
+  defenseGridRaisedMessage,
+  getDefenseGridUpgradeCost,
+  resolvePlanetDefenseGrid,
+  tickBorderRaids,
+} from '../game/borderRaids'
+import {
   GARRISON_MAX_LEVEL,
   garrisonRaisedMessage,
   getGarrisonRaiseCost,
@@ -203,6 +210,7 @@ interface GameActions {
   cancelOrbitalApproachAfterAnnihilation: (planetName: string) => void
   stabilizeOccupation: (planetId: string) => void
   raiseGarrison: (planetId: string) => void
+  raiseDefenseGrid: (planetId: string) => void
   setPlanetDesignation: (planetId: string, designation: WorldDesignationId) => void
   startGreatWork: (planetId: string, workId: GreatWorkId) => void
   cancelGreatWork: (planetId: string) => void
@@ -618,6 +626,47 @@ export const useGameStore = create<GameStore>()(
         }
         const events = [
           createEvent('success', garrisonRaisedMessage(planet.name, nextLevel, cost)),
+          ...state.events.slice(0, 49),
+        ]
+        set(chroniclePatch(state, { planets, resources, events }))
+      },
+
+      raiseDefenseGrid: (planetId) => {
+        const state = get()
+        const planet = state.planets.find((p) => p.id === planetId)
+        if (!planet || planet.owner !== 'player') return
+
+        const level = resolvePlanetDefenseGrid(planet)
+        const cost = getDefenseGridUpgradeCost(level)
+        if (cost === null) return
+
+        const resourceCost = {
+          minerals: cost.minerals,
+          energy: 0,
+          food: 0,
+          credits: 0,
+          alloys: cost.alloys,
+        }
+        if (!canAfford(state.resources, resourceCost)) {
+          set({
+            events: [
+              createEvent(
+                'warning',
+                `Insufficient strata stock to raise the Planetary Defense Grid on ${planet.name} (need ⛏️${cost.minerals}, 🔩${cost.alloys}).`
+              ),
+              ...state.events.slice(0, 49),
+            ],
+          })
+          return
+        }
+
+        const nextLevel = Math.min(DEFENSE_GRID_MAX_LEVEL, level + 1)
+        const planets = state.planets.map((p) =>
+          p.id === planetId ? { ...p, defenseGrid: nextLevel } : p
+        )
+        const resources = subtractResources(state.resources, resourceCost)
+        const events = [
+          createEvent('success', defenseGridRaisedMessage(planet.name, nextLevel)),
           ...state.events.slice(0, 49),
         ]
         set(chroniclePatch(state, { planets, resources, events }))
@@ -1175,6 +1224,14 @@ export const useGameStore = create<GameStore>()(
         if (pulse.events.length > 0) {
           events = [...pulse.events, ...events].slice(0, 50)
         }
+
+        const raids = tickBorderRaids(tickPlanets, tickResources, state.tickCount + 1)
+        tickPlanets = raids.planets
+        tickResources = raids.resources
+        if (raids.events.length > 0) {
+          events = [...raids.events, ...events].slice(0, 50)
+        }
+
         if (research.current) {
           const tech = TECHS[research.current as TechId]
           const rate = calculateResearchRate(getThroneNodeLevels(tickPlanets), mods)

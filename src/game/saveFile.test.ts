@@ -6,6 +6,7 @@ import { DEFAULT_TITHE_RATE } from './tithe'
 import { createDefaultTradePriceIndices } from './tradeExchange'
 import { FOUNDING_SYSTEM_ID } from './starSystems'
 import { DEFAULT_WORLD_DESIGNATION } from './worldDesignation'
+import { migratePlanetsBorderRaids } from './borderRaids'
 import { computeLoanOffer, createActiveLoan } from './treasuryLoans'
 import { makeEnemySibling, makeFleet, makeResources, playerPlanetWithBuildings } from './testFixtures'
 import type { PersistedGameState } from './saveFile'
@@ -116,6 +117,7 @@ describe('mandate save export/import', () => {
         greatWorkCyclesRemaining: 3,
         insurrection: 0,
         garrison: 0,
+        defenseGrid: 0,
         systemId: FOUNDING_SYSTEM_ID,
       }
     )
@@ -128,6 +130,7 @@ describe('mandate save export/import', () => {
       occupationUnrest: 2,
       insurrection: 64,
       garrison: 2,
+      defenseGrid: 0,
       systemId: FOUNDING_SYSTEM_ID,
     })
 
@@ -209,8 +212,30 @@ describe('mandate save export/import', () => {
     expect(restored?.greatWorkCyclesRemaining).toBeUndefined()
     expect(restored?.insurrection).toBe(0)
     expect(restored?.garrison).toBe(0)
+    expect(restored?.defenseGrid).toBe(0)
+    expect(restored?.raidCooldownCycles).toBeUndefined()
+    expect(restored?.raidIncoming).toBeUndefined()
     const rival = merged.planets.find((p) => p.id === 'legacy-rival')
     expect(rival?.insurrection).toBeUndefined()
+  })
+
+  it('round-trips defense grid and raid metadata', () => {
+    const border = playerPlanetWithBuildings([], {
+      id: 'save-border',
+      systemId: FOUNDING_SYSTEM_ID,
+      defenseGrid: 2,
+      raidCooldownCycles: 6,
+      lastRaidTick: 42,
+    })
+    const state = {
+      ...createInitialState(),
+      planets: [border, makeEnemySibling('save-enemy')],
+    }
+    const merged = mergePersistedSave(extractPersistedState(state), createInitialState())
+    const restored = merged.planets.find((p) => p.id === 'save-border')
+    expect(restored?.defenseGrid).toBe(2)
+    expect(restored?.raidCooldownCycles).toBe(6)
+    expect(restored?.lastRaidTick).toBe(42)
   })
 })
 
@@ -340,7 +365,7 @@ describe('new systems mid-game save', () => {
       treasuryLoan: activeLoan,
       treasuryLoanLockoutCycles: 0,
       treasuryDefaultContentmentCycles: 0,
-      planets: [home, colony, makeEnemySibling('void-rival')],
+      planets: migratePlanetsBorderRaids([home, colony, makeEnemySibling('void-rival')]),
       selectedPlanetId: 'terra-prime',
     }
 

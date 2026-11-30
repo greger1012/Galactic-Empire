@@ -15,6 +15,7 @@ import {
   normalizeTreasuryLoan,
 } from './treasuryLoans'
 import { isGreatWorkId, migratePlanetsGreatWorks } from './greatWorks'
+import { migratePlanetsBorderRaids } from './borderRaids'
 import { migratePlanetsInsurrection } from './insurrection'
 import { isWorldDesignationId, migratePlanetsWorldDesignation } from './worldDesignation'
 import { normalizeTradePriceIndices, validateTradePriceIndices } from './tradeExchange'
@@ -26,7 +27,7 @@ import {
 import type { GameState, Resources } from './types'
 
 export const SAVE_FILE_FORMAT = 'galactic-empire-save'
-export const SAVE_FILE_VERSION = 3
+export const SAVE_FILE_VERSION = 4
 export const SAVE_STORAGE_KEY = 'galactic-empire-save-v2'
 
 export type PersistedGameState = Pick<
@@ -346,10 +347,12 @@ export function mergePersistedSave(
 ): GameState {
   if (persisted == null) return current
   const saved = persisted
-  let planets = migratePlanetsInsurrection(
-    migratePlanetsGreatWorks(
-      migratePlanetsWorldDesignation(
-        migratePlanetsContentment(migratePlanetsWithSystemId(saved.planets ?? current.planets))
+  let planets = migratePlanetsBorderRaids(
+    migratePlanetsInsurrection(
+      migratePlanetsGreatWorks(
+        migratePlanetsWorldDesignation(
+          migratePlanetsContentment(migratePlanetsWithSystemId(saved.planets ?? current.planets))
+        )
       )
     )
   )
