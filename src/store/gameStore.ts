@@ -4,7 +4,6 @@ import { persist } from 'zustand/middleware'
 import { BUILDING_INFO, ENEMY_FACTIONS, PLANET_TYPE_INFO, SHIP_INFO, getPlanetMaxPopulation } from '../game/constants'
 import {
   calculatePlanetDefense,
-  calculateResourceCycleDeltas,
   canAfford,
   createEvent,
   getBuildingCost,
@@ -19,7 +18,9 @@ import {
   getTotalShips,
   subtractResources,
 } from '../game/engine'
-import { computeFoundryInputRatio, foundryInputShortageMessage } from '../game/economyLedger'
+import { buildEconomyLedger, foundryInputShortageMessage } from '../game/economyLedger'
+import { buildContentmentEnemyContext } from '../game/contentment'
+import { getEconomyCycleSnapshot } from '../game/economyCycleSnapshot'
 import {
   alloyPlatingRefitMessage,
   canRefitAlloyPlating,
@@ -1065,7 +1066,7 @@ export const useGameStore = create<GameStore>()(
 
         const mods = getTechModifiers(state.research.researched)
         const imperialEdict = state.imperialEdict ?? DEFAULT_IMPERIAL_EDICT
-        const { net: netProduction } = calculateResourceCycleDeltas(
+        const cycleLedger = buildEconomyLedger(
           state.planets,
           mods,
           state.titheRate,
@@ -1073,13 +1074,8 @@ export const useGameStore = create<GameStore>()(
           state.resources,
           null
         )
-        const foundryInputRatio = computeFoundryInputRatio(
-          state.planets,
-          mods,
-          state.titheRate,
-          imperialEdict,
-          state.resources
-        )
+        const netProduction = cycleLedger.cycle.net
+        const foundryInputRatio = cycleLedger.foundryInputRatio
         const foundryInputShortage = foundryInputRatio < 1
         let tickEvents = [...state.events]
 
@@ -1158,6 +1154,7 @@ export const useGameStore = create<GameStore>()(
           breadAndCircusesActive,
           treasuryDefaultContentmentCycles,
           warWeariness,
+          ...buildContentmentEnemyContext(state.planets),
         }
         const planets = state.planets.map((p) => {
           if (p.owner !== 'player') return p
@@ -1658,43 +1655,33 @@ export function useTechModifiers() {
   return getTechModifiers(researched)
 }
 
-export function useProductionRates() {
+export function useEconomyCycleSnapshot() {
   const planets = useGameStore((s) => s.planets)
   const researched = useGameStore((s) => s.research.researched)
   const titheRate = useGameStore((s) => s.titheRate)
   const imperialEdict = useGameStore((s) => s.imperialEdict)
   const resources = useGameStore((s) => s.resources)
   const treasuryLoan = useGameStore((s) => s.treasuryLoan)
-  return useMemo(() => {
-    const mods = getTechModifiers(researched)
-    return calculateResourceCycleDeltas(
-      planets,
-      mods,
-      titheRate,
-      imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
-      resources,
-      treasuryLoan
-    ).net
-  }, [planets, researched, titheRate, imperialEdict, resources, treasuryLoan])
+  return useMemo(
+    () =>
+      getEconomyCycleSnapshot(
+        planets,
+        researched,
+        titheRate,
+        imperialEdict,
+        resources,
+        treasuryLoan
+      ),
+    [planets, researched, titheRate, imperialEdict, resources, treasuryLoan]
+  )
+}
+
+export function useProductionRates() {
+  return useEconomyCycleSnapshot().net
 }
 
 export function useFoundryInputRatio() {
-  const planets = useGameStore((s) => s.planets)
-  const researched = useGameStore((s) => s.research.researched)
-  const titheRate = useGameStore((s) => s.titheRate)
-  const imperialEdict = useGameStore((s) => s.imperialEdict)
-  const resources = useGameStore((s) => s.resources)
-  return useMemo(
-    () =>
-      computeFoundryInputRatio(
-        planets,
-        getTechModifiers(researched),
-        titheRate,
-        imperialEdict ?? DEFAULT_IMPERIAL_EDICT,
-        resources
-      ),
-    [planets, researched, titheRate, imperialEdict, resources]
-  )
+  return useEconomyCycleSnapshot().foundryInputRatio
 }
 
 export function useFleetPower() {
