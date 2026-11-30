@@ -22,6 +22,7 @@ import {
   loanRepaymentLedgerCredits,
 } from './treasuryLoans'
 import { greatWorkProductionMults } from './greatWorks'
+import { defenseGridUpkeepCredits } from './borderRaids'
 import { garrisonUpkeepCredits } from './insurrection'
 import {
   designationResourceMult,
@@ -147,6 +148,7 @@ export function computePlanetConsumption(planet: Planet, foundryInputRatio = 1):
 
   consumption.food += Math.ceil((planet.population / 1000) * foodDemandMultiplier)
   consumption.credits += garrisonUpkeepCredits(planet)
+  consumption.credits += defenseGridUpkeepCredits(planet)
   return consumption
 }
 

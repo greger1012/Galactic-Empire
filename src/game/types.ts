@@ -97,6 +97,14 @@ export interface Planet {
   insurrection?: number
   /** Garrison level 0–3; dampens insurrection at a credit upkeep. */
   garrison?: number
+  /** Planetary Defense Grid tier 0–3; resists border raids. */
+  defenseGrid?: number
+  /** Mandate cycles until another border raid may be scheduled. */
+  raidCooldownCycles?: number
+  /** Rival strike inbound next mandate cycle (warning phase). */
+  raidIncoming?: boolean
+  /** Last mandate cycle when a border raid resolved on this world. */
+  lastRaidTick?: number
 }
 
 export interface StarSystem {

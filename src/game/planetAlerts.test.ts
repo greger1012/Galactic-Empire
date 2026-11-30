@@ -60,6 +60,13 @@ describe('getPlanetAlerts', () => {
     expect(alerts[0]?.severity).toBe('warning')
   })
 
+  it('flags an incoming border raid as danger', () => {
+    const raided = playerPlanetWithBuildings([], { raidIncoming: true })
+    const alerts = getPlanetAlerts(raided)
+    expect(alerts.some((a) => a.kind === 'raid' && a.severity === 'danger')).toBe(true)
+    expect(getPlanetAlertSeverity(alerts)).toBe('danger')
+  })
+
   it('can surface both insurrection and riots', () => {
     const both = playerPlanetWithBuildings([], {
       contentment: 5,

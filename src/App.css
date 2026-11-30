@@ -2631,6 +2631,30 @@
   background: rgba(201, 74, 74, 0.1);
 }
 
+.planet-defense-grid {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.planet-defense-grid-flavor,
+.planet-defense-grid-hint,
+.planet-raid-status {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 0.35rem 0;
+}
+
+.planet-raid-status--incoming {
+  color: var(--accent-warning);
+  font-weight: 600;
+}
+
+.planet-defense-grid-tier {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
 .insurrection-header,
 .insurrection-garrison {
   display: flex;
