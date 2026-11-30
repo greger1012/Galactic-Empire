@@ -15,7 +15,7 @@ import { calculateResourceCycleDeltas, getBuildingCost } from './engine'
 import { GREAT_WORK_PRODUCTION_MULT, greatWorkResourceMult } from './greatWorks'
 import { createInitialState } from './initialState'
 import { getTechModifiers } from './research'
-import { playerPlanetWithBuildings } from './testFixtures'
+import { makeResources, playerPlanetWithBuildings } from './testFixtures'
 import { TITHE_ORDER } from './tithe'
 import type { Building, Planet, Resources } from './types'
 import { DESIGNATION_RETOOLING_OUTPUT_MULT, designationResourceMult } from './worldDesignation'
@@ -28,9 +28,7 @@ function foundryWorld(level: number, extra?: Partial<Planet>, others: Building[]
   return playerPlanetWithBuildings([{ type: 'alloyFoundry', level }, ...others], extra)
 }
 
-function stock(partial: Partial<Resources>): Resources {
-  return { minerals: 0, energy: 0, food: 0, credits: 0, alloys: 0, ...partial }
-}
+const stock = makeResources
 
 function expectLedgerEqualsCycle(planets: Planet[], stockpile?: Resources, edict: ImperialEdict = 'none') {
   const ledger = buildEconomyLedger(planets, NO_TECH, 'standard', edict, stockpile)

@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { OCCUPATION_UNREST_CYCLES } from '../game/conquestReprisal'
 import { getTotalShips } from '../game/engine'
-import { makePlanet } from '../game/testFixtures'
+import { makeFleet, makePlanet } from '../game/testFixtures'
 import type { Fleet } from '../game/types'
 import { useBattleStore } from './battleStore'
 import { useGameStore } from './gameStore'
 
-const TEST_FLEET: Fleet = { scout: 10, frigate: 4, destroyer: 2, carrier: 0, battleship: 0 }
+const TEST_FLEET: Fleet = makeFleet({ scout: 10, frigate: 4, destroyer: 2 })
 
 describe('gameStore combat actions', () => {
   beforeEach(() => {

@@ -14,6 +14,7 @@ import {
 } from './doctrine'
 import { createInitialState } from './initialState'
 import { applyFleetVeterancyDamage } from './veterancy'
+import { makeResources } from './testFixtures'
 import type { Resources } from './types'
 import { useGameStore } from '../store/gameStore'
 
@@ -96,7 +97,7 @@ describe('alloy plating damage', () => {
 })
 
 describe('alloy plating refit', () => {
-  const rich: Resources = { minerals: 10, energy: 10, food: 10, credits: 10, alloys: 400 }
+  const rich: Resources = makeResources({ minerals: 10, energy: 10, food: 10, credits: 10, alloys: 400 })
 
   beforeEach(() => {
     vi.stubGlobal('localStorage', {

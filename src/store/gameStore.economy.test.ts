@@ -1,18 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { calculateResourceCycleDeltas, getShipCost } from '../game/engine'
-import { createInitialState } from '../game/initialState'
 import { TECHS, getTechModifiers } from '../game/research'
-import { makeEnemySibling, playerPlanetWithBuildings } from '../game/testFixtures'
+import {
+  makeEnemySibling,
+  makeFleet,
+  makeMinimalGameState,
+  makeResources,
+  playerPlanetWithBuildings,
+} from '../game/testFixtures'
 import type { Resources } from '../game/types'
 import { useBattleStore } from './battleStore'
 import { useGameStore } from './gameStore'
 
 function economyBaseState() {
-  const initial = createInitialState()
-  initial.tutorial.completed = true
-  return {
-    ...initial,
-    paused: false,
+  return makeMinimalGameState({
     planets: [
       playerPlanetWithBuildings(
         [
@@ -24,20 +25,18 @@ function economyBaseState() {
         { id: 'home', name: 'Test Home' }
       ),
     ],
-    fleet: { scout: 0, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 },
-    events: [],
+    fleet: makeFleet(),
     tickCount: 0,
     research: { researched: [], current: null, progress: 0 },
-  }
+  })
 }
 
-const RICH_STOCK: Resources = {
+const RICH_STOCK: Resources = makeResources({
   minerals: 10_000,
   energy: 10_000,
   food: 10_000,
   credits: 10_000,
-  alloys: 0,
-}
+})
 
 describe('gameStore ship commissioning', () => {
   beforeEach(() => {
@@ -72,7 +71,7 @@ describe('gameStore ship commissioning', () => {
 
   it('aborts when stockpiles cannot cover the hull cost', () => {
     useGameStore.setState({
-      resources: { minerals: 0, energy: 0, food: 0, credits: 0, alloys: 0 },
+      resources: makeResources(),
     })
     useGameStore.getState().buildShip('destroyer')
     expect(useGameStore.getState().fleet.destroyer).toBe(0)
@@ -110,7 +109,7 @@ describe('gameStore infrastructure upgrades', () => {
   it('skips upgrades when stockpiles are insufficient', () => {
     useGameStore.setState({
       planets: [playerPlanetWithBuildings([], { id: 'home' })],
-      resources: { minerals: 0, energy: 0, food: 0, credits: 0, alloys: 0 },
+      resources: makeResources(),
     })
     useGameStore.getState().upgradeBuilding('home', 'extractionHub')
     expect(useGameStore.getState().planets[0].buildings).toEqual([])
@@ -214,7 +213,7 @@ describe('gameStore conquest colonization', () => {
     useGameStore.setState({
       ...base,
       planets: [base.planets[0], target],
-      fleet: { scout: 5, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 },
+      fleet: makeFleet({ scout: 5 }),
     })
     useGameStore.getState().completeBattle('ash-colony', 1)
     const conquered = useGameStore.getState().planets.find((p) => p.id === 'ash-colony')
