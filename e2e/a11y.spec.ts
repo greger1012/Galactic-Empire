@@ -1,0 +1,132 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+async function dismissTutorial(page: import('@playwright/test').Page) {
+  const tutorial = page.locator('.tutorial-overlay')
+  if (await tutorial.isVisible()) {
+    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await expect(tutorial).toBeHidden()
+  }
+}
+
+async function expectNoSeriousViolations(
+  results: Awaited<ReturnType<AxeBuilder['analyze']>>,
+  context: string,
+) {
+  const violations = results.violations.filter(
+    (v) => v.impact === 'serious' || v.impact === 'critical',
+  )
+  expect(violations, `axe ${context}`).toEqual([])
+}
+
+test.describe('accessibility', () => {
+  test('main screen passes axe', async ({ page }) => {
+    await page.goto('/')
+    const bar = page.locator('.resource-bar')
+    await expect(bar).toBeVisible({ timeout: 15_000 })
+    await dismissTutorial(page)
+
+    const results = await new AxeBuilder({ page }).include('.game').analyze()
+    await expectNoSeriousViolations(results, 'main screen')
+  })
+
+  test('planet panel passes axe', async ({ page }) => {
+    await page.goto('/')
+    const bar = page.locator('.resource-bar')
+    await expect(bar).toBeVisible({ timeout: 15_000 })
+    await dismissTutorial(page)
+
+    const panel = page.locator('.planet-panel')
+    await expect(panel).toBeVisible()
+
+    const results = await new AxeBuilder({ page }).include('.planet-panel').analyze()
+    await expectNoSeriousViolations(results, 'planet panel')
+  })
+
+  test('imperial ledger modal passes axe', async ({ page }) => {
+    await page.goto('/')
+    const bar = page.locator('.resource-bar')
+    await expect(bar).toBeVisible({ timeout: 15_000 })
+    await dismissTutorial(page)
+
+    await bar.getByTestId('imperial-ledger-open').click()
+    const modal = page.getByTestId('imperial-ledger-modal')
+    await expect(modal).toBeVisible()
+
+    const results = await new AxeBuilder({ page })
+      .include('[data-testid="imperial-ledger-modal"]')
+      .analyze()
+    await expectNoSeriousViolations(results, 'imperial ledger modal')
+  })
+
+  test('assault forecast passes axe', async ({ page }) => {
+    await page.goto('/')
+    const bar = page.locator('.resource-bar')
+    await expect(bar).toBeVisible({ timeout: 15_000 })
+    await dismissTutorial(page)
+
+    await page.evaluate(() => {
+      const key = 'galactic-empire-save-v2'
+      const raw = localStorage.getItem(key)
+      if (!raw) return
+      const data = JSON.parse(raw) as {
+        state?: { selectedPlanetId?: string; stellarMapView?: string }
+      }
+      if (!data.state) return
+      data.state.selectedPlanetId = 'kryll-prime'
+      data.state.stellarMapView = 'system'
+      localStorage.setItem(key, JSON.stringify(data))
+    })
+    await page.reload()
+    await expect(bar).toBeVisible({ timeout: 15_000 })
+    await dismissTutorial(page)
+
+    const forecast = page.getByTestId('assault-forecast')
+    await expect(forecast).toBeVisible({ timeout: 15_000 })
+
+    const results = await new AxeBuilder({ page }).include('[data-testid="assault-forecast"]').analyze()
+    await expectNoSeriousViolations(results, 'assault forecast')
+  })
+
+  test('shipyard queue passes axe', async ({ page }) => {
+    await page.goto('/')
+    const bar = page.locator('.resource-bar')
+    await expect(bar).toBeVisible({ timeout: 15_000 })
+    await dismissTutorial(page)
+
+    const shipyard = page.getByTestId('void-forge-shipyard')
+    await expect(shipyard).toBeVisible()
+
+    const results = await new AxeBuilder({ page }).include('[data-testid="void-forge-shipyard"]').analyze()
+    await expectNoSeriousViolations(results, 'shipyard')
+  })
+
+  test('keyboard: tab opens and closes imperial ledger with focus return', async ({ page }) => {
+    await page.goto('/')
+    const bar = page.locator('.resource-bar')
+    await expect(bar).toBeVisible({ timeout: 15_000 })
+    await dismissTutorial(page)
+
+    const ledgerOpen = bar.getByTestId('imperial-ledger-open')
+    await ledgerOpen.focus()
+    await expect(ledgerOpen).toBeFocused()
+
+    await page.keyboard.press('Enter')
+    const modal = page.getByTestId('imperial-ledger-modal')
+    await expect(modal).toBeVisible()
+
+    const closeButton = modal.getByRole('button', { name: 'Close' })
+    await expect(closeButton).toBeFocused()
+
+    await page.keyboard.press('Tab')
+    const focusStillInModal = await page.evaluate(() => {
+      const layer = document.querySelector('[data-testid="imperial-ledger-modal"]')
+      return layer?.contains(document.activeElement) ?? false
+    })
+    expect(focusStillInModal).toBe(true)
+
+    await page.keyboard.press('Escape')
+    await expect(modal).toBeHidden()
+    await expect(ledgerOpen).toBeFocused()
+  })
+})

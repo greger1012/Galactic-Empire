@@ -37,7 +37,7 @@ export function EventLog() {
         </div>
       </div>
 
-      <div className="events">
+      <div className="events" aria-live="polite" aria-relevant="additions">
         {visible.length === 0 ? (
           <p className="event-log-empty">No entries of this kind yet.</p>
         ) : (

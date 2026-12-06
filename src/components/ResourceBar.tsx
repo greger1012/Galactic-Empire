@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { RESOURCE_TYPES } from '../game/affordability'
 import {
   EDICT_CHANGE_CREDIT_COST,
@@ -67,6 +67,7 @@ export function ResourceBar() {
   )
   const [showNewMandateConfirm, setShowNewMandateConfirm] = useState(false)
   const [showImperialLedger, setShowImperialLedger] = useState(false)
+  const imperialLedgerOpenRef = useRef<HTMLButtonElement>(null)
   const { openShortcuts } = useKeyboardShortcuts()
   const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
   const clockPaused = useGameStore((s) => s.paused)
@@ -212,6 +213,7 @@ export function ResourceBar() {
         )}
         <LastSavedIndicator />
         <button
+          ref={imperialLedgerOpenRef}
           type="button"
           className="btn btn-ghost"
           data-testid="imperial-ledger-open"
@@ -250,7 +252,10 @@ export function ResourceBar() {
         </button>
       </div>
       {showImperialLedger && (
-        <ImperialLedgerModal onClose={() => setShowImperialLedger(false)} />
+        <ImperialLedgerModal
+          onClose={() => setShowImperialLedger(false)}
+          restoreFocusRef={imperialLedgerOpenRef}
+        />
       )}
       {showNewMandateConfirm && (
         <ConfirmDialog

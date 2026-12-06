@@ -38,6 +38,8 @@ export function MandateSaveControls() {
         type="file"
         accept="application/json,.json"
         className="mandate-save-input"
+        aria-label="Import mandate save JSON file"
+        tabIndex={-1}
         onChange={(e) => {
           const file = e.target.files?.[0]
           if (file) void onFilePicked(file)
