@@ -3817,6 +3817,80 @@
   );
 }
 
+.imperial-ledger-history {
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.imperial-ledger-history h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.imperial-ledger-history-note {
+  margin: 0 0 0.65rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.imperial-ledger-history-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.imperial-ledger-history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.65rem 1rem;
+}
+
+.imperial-ledger-history-card {
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.imperial-ledger-history-card-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.imperial-ledger-history-card-summary {
+  margin: 0 0 0.35rem;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.imperial-ledger-history-latest strong {
+  color: var(--text-primary, inherit);
+  font-weight: 600;
+}
+
+.imperial-ledger-history-spark {
+  display: block;
+  width: 100%;
+  max-width: 120px;
+}
+
+.imperial-ledger-history-line {
+  stroke: var(--color-accent, #7eb8ff);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.imperial-ledger-history-dot {
+  fill: var(--color-accent, #7eb8ff);
+}
+
 .treasury-loans-panel {
   margin: 1rem 0;
   padding: 0.75rem 0;

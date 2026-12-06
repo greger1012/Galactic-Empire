@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { buildEconomyLedger, LEDGER_RESOURCES } from '../game/economyLedger'
+import { createEmptyLedgerHistory } from '../game/ledgerHistory'
 import { LORE } from '../game/lore'
 import { formatReadableResourceDelta, formatReadableResourceNumber } from '../game/readableResourceNumber'
 import { getTechModifiers } from '../game/research'
@@ -10,6 +11,7 @@ import {
 } from '../game/stockpileForecast'
 import type { ProductionRates, ResourceType } from '../game/types'
 import { useGameStore } from '../store/gameStore'
+import { ImperialLedgerHistorySection } from './ImperialLedgerHistorySection'
 import { TreasuryLoansPanel } from './TreasuryLoansPanel'
 
 const RESOURCE_SHORT: Record<ResourceType, string> = {
@@ -104,6 +106,7 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
   const resources = useGameStore((s) => s.resources)
   const treasuryLoan = useGameStore((s) => s.treasuryLoan)
   const warWeariness = useGameStore((s) => s.warWeariness)
+  const ledgerHistory = useGameStore((s) => s.ledgerHistory)
   const treasuryDefaultContentmentCycles = useGameStore((s) => s.treasuryDefaultContentmentCycles)
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
@@ -339,6 +342,8 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
             </table>
           </div>
         </section>
+
+        <ImperialLedgerHistorySection history={ledgerHistory ?? createEmptyLedgerHistory()} />
 
         <div className="imperial-ledger-table-wrap">
           <table className="imperial-ledger-table">

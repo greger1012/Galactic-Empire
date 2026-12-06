@@ -13,6 +13,7 @@ import { DEFAULT_IMPERIAL_EDICT } from './edicts'
 import { DEFAULT_TITHE_RATE } from './tithe'
 import { createDefaultTradePriceIndices } from './tradeExchange'
 import { FOUNDING_SYSTEM_ID, createInitialStarSystems } from './starSystems'
+import { createEmptyLedgerHistory } from './ledgerHistory'
 import { DEFAULT_SHIPYARD_BUILD } from './shipyardQueue'
 import type { GameState } from './types'
 
@@ -54,6 +55,7 @@ export function createInitialState(): GameState {
     warWearinessQuietCycles: 0,
     tradePriceIndices: createDefaultTradePriceIndices(),
     tickCount: 0,
+    ledgerHistory: createEmptyLedgerHistory(),
     resources: {
       minerals: 100,
       energy: 50,
