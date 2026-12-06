@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test:unit": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "benchmark:late-game": "vitest run --config vitest.benchmark.config.ts"
   },
   "dependencies": {
     "react": "^19.2.8",

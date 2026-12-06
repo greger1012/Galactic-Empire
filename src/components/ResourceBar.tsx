@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { RESOURCE_TYPES } from '../game/affordability'
-import { calculateResourceCycleDeltas } from '../game/engine'
 import {
   EDICT_CHANGE_CREDIT_COST,
   EDICT_LABELS,
@@ -23,18 +22,14 @@ import {
   warWearinessTrendLabel,
 } from '../game/warWeariness'
 import { getActiveStarSystemLabel } from '../game/galacticMandate'
-import {
-  countPlanetsWithAlerts,
-  getMostUrgentPlanetId,
-} from '../game/planetAlerts'
-import { getTechModifiers } from '../game/research'
+import { summarizePlanetTroubleSpots } from '../game/planetAlerts'
 import type { ResourceType } from '../game/types'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ImperialLedgerModal } from './ImperialLedgerModal'
 import { LastSavedIndicator } from './LastSavedIndicator'
 import { MandateSaveControls } from './MandateSaveControls'
 import { ResourceBarItem } from './ResourceBarItem'
-import { useFoundryInputRatio, useGameStore } from '../store/gameStore'
+import { useEconomyCycleSnapshot, useGameStore } from '../store/gameStore'
 import { useKeyboardShortcuts } from './KeyboardShortcutsProvider'
 import { isModalShortcutContextActive } from '../keyboard/keyboardShortcuts'
 
@@ -55,26 +50,13 @@ export function ResourceBar() {
   const stellarMapView = useGameStore((s) => s.stellarMapView)
   const starSystems = useGameStore((s) => s.starSystems)
   const planets = useGameStore((s) => s.planets)
-  const researched = useGameStore((s) => s.research.researched)
   const titheRate = useGameStore((s) => s.titheRate)
   const setTitheRate = useGameStore((s) => s.setTitheRate)
   const imperialEdict = useGameStore((s) => s.imperialEdict) ?? DEFAULT_IMPERIAL_EDICT
   const edictCooldownCycles = useGameStore((s) => s.edictCooldownCycles) ?? 0
-  const treasuryLoan = useGameStore((s) => s.treasuryLoan)
   const setImperialEdict = useGameStore((s) => s.setImperialEdict)
-  const cycleDeltas = useMemo(
-    () =>
-      calculateResourceCycleDeltas(
-        planets,
-        getTechModifiers(researched),
-        titheRate,
-        imperialEdict,
-        resources,
-        treasuryLoan
-      ),
-    [planets, researched, titheRate, imperialEdict, resources, treasuryLoan]
-  )
-  const foundryInputRatio = useFoundryInputRatio()
+  const { ledger, foundryInputRatio } = useEconomyCycleSnapshot()
+  const cycleDeltas = ledger.cycle
   const alloyNote =
     foundryInputRatio < 1
       ? `Foundry inputs short — running at ${Math.round(foundryInputRatio * 100)}%`
@@ -90,7 +72,7 @@ export function ResourceBar() {
   const clockPaused = useGameStore((s) => s.paused)
   const togglePause = useGameStore((s) => s.togglePause)
   const selectPlanet = useGameStore((s) => s.selectPlanet)
-  const troubleSpotCount = useMemo(() => countPlanetsWithAlerts(planets), [planets])
+  const troubleSpots = useMemo(() => summarizePlanetTroubleSpots(planets), [planets])
   const warWeariness = useGameStore((s) => s.warWeariness)
   const warWearinessQuietCycles = useGameStore((s) => s.warWearinessQuietCycles)
   const wearinessValue = resolveWarWeariness({ warWeariness })
@@ -208,19 +190,19 @@ export function ResourceBar() {
         ))}
       </div>
       <div className="resource-bar-actions">
-        {troubleSpotCount > 0 && (
+        {troubleSpots.troubleSpotCount > 0 && (
           <button
             type="button"
             className="btn btn-ghost trouble-spots-control"
             data-testid="trouble-spots-control"
             title="Jump to the most urgent world in revolt or unrest"
-            aria-label={`Trouble spots: ${troubleSpotCount} world${troubleSpotCount === 1 ? '' : 's'} need attention`}
+            aria-label={`Trouble spots: ${troubleSpots.troubleSpotCount} world${troubleSpots.troubleSpotCount === 1 ? '' : 's'} need attention`}
             onClick={() => {
-              const id = getMostUrgentPlanetId(planets)
+              const id = troubleSpots.mostUrgentPlanetId
               if (id) selectPlanet(id)
             }}
           >
-            Trouble spots: {troubleSpotCount}
+            Trouble spots: {troubleSpots.troubleSpotCount}
           </button>
         )}
         {clockPaused && (
