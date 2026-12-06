@@ -84,6 +84,7 @@ import {
   affordButtonA11y,
 } from './AffordabilityCost'
 import { EmpireNoosphereStrip } from './EmpireNoosphereStrip'
+import { PlanetProductionBreakdownSection } from './PlanetProductionBreakdownSection'
 
 const RESOURCE_ICONS: Record<ResourceType, string> = {
   minerals: '⛏️',
@@ -665,6 +666,8 @@ export function PlanetPanel() {
       </div>
 
       {isPlayer && <EmpireNoosphereStrip />}
+
+      {isPlayer && <PlanetProductionBreakdownSection planetId={planet.id} />}
 
       {isPlayer && (
         <div className="buildings">
