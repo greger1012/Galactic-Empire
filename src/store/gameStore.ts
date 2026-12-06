@@ -27,6 +27,7 @@ import {
   getAlloyPlatingCost,
 } from '../game/alloyPlating'
 import { conquestContentmentStart, tickPlanetContentment } from '../game/contentment'
+import { createEmptyLedgerHistory, recordLedgerHistorySample } from '../game/ledgerHistory'
 import { runFactionPulse } from '../game/factionPulse'
 import { createInitialState } from '../game/initialState'
 import { syncChronicleMandates } from '../game/chronicleMandates'
@@ -1377,6 +1378,15 @@ export const useGameStore = create<GameStore>()(
           events = [...wearinessEvents, ...events].slice(0, 50)
         }
 
+        const ledgerHistory = recordLedgerHistorySample(
+          state.ledgerHistory ?? createEmptyLedgerHistory(),
+          {
+            resources: tickResources,
+            planets: tickPlanets,
+            warWeariness,
+          }
+        )
+
         set(
           chroniclePatch(state, {
             tickCount: state.tickCount + 1,
@@ -1394,6 +1404,7 @@ export const useGameStore = create<GameStore>()(
             treasuryDefaultContentmentCycles,
             warWeariness,
             warWearinessQuietCycles,
+            ledgerHistory,
           })
         )
       },

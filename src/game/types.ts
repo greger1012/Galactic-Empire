@@ -1,4 +1,5 @@
 import type { FleetBattleDoctrine } from './doctrine'
+import type { LedgerHistoryState } from './ledgerHistory'
 import type { ShipyardBuildState } from './shipyardQueue'
 import type { ImperialEdict } from './edicts'
 import type { TitheRate } from './tithe'
@@ -223,6 +224,7 @@ export interface GameState {
   warWearinessQuietCycles?: number
   tradePriceIndices: TradePriceIndices
   tickCount: number
+  ledgerHistory: LedgerHistoryState
   resources: Resources
   planets: Planet[]
   fleet: Fleet

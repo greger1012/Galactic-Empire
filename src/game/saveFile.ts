@@ -28,11 +28,12 @@ import {
   migratePlanetsWithSystemId,
   migrateStarSystemsForSave,
 } from './starSystems'
+import { createEmptyLedgerHistory, normalizeLedgerHistory } from './ledgerHistory'
 import { normalizeShipyardBuild } from './shipyardQueue'
 import type { GameState, Resources } from './types'
 
 export const SAVE_FILE_FORMAT = 'galactic-empire-save'
-export const SAVE_FILE_VERSION = 6
+export const SAVE_FILE_VERSION = 7
 export const SAVE_STORAGE_KEY = 'galactic-empire-save-v2'
 
 export type PersistedGameState = Pick<
@@ -52,6 +53,7 @@ export type PersistedGameState = Pick<
   | 'warWearinessQuietCycles'
   | 'tradePriceIndices'
   | 'tickCount'
+  | 'ledgerHistory'
   | 'resources'
   | 'planets'
   | 'fleet'
@@ -321,6 +323,7 @@ export function extractPersistedState(state: GameState) {
     warWearinessQuietCycles: state.warWearinessQuietCycles ?? 0,
     tradePriceIndices: state.tradePriceIndices,
     tickCount: state.tickCount,
+    ledgerHistory: state.ledgerHistory ?? createEmptyLedgerHistory(),
     resources: state.resources,
     planets: state.planets,
     fleet: state.fleet,
@@ -426,6 +429,7 @@ export function mergePersistedSave(
     warWeariness: normalizeWarWeariness(saved.warWeariness),
     warWearinessQuietCycles: normalizeWarWearinessQuietCycles(saved.warWearinessQuietCycles),
     shipyardBuild: normalizeShipyardBuild(saved.shipyardBuild),
+    ledgerHistory: normalizeLedgerHistory(saved.ledgerHistory),
   }
 }
 

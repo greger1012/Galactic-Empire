@@ -22,6 +22,25 @@ test('imperial ledger shows home world and empire totals', async ({ page }) => {
   await expect(page.getByTestId('imperial-ledger-forecast')).toBeVisible()
   await expect(page.getByTestId('imperial-ledger-forecast-row-food')).toBeVisible()
 
+  await expect(page.getByTestId('imperial-ledger-history-empty')).toBeVisible()
+
+  await page.keyboard.press('Escape')
+  await expect(modal).toBeHidden()
+
+  const tickText = () => bar.locator('.tick-counter').innerText()
+  await expect
+    .poll(async () => {
+      const match = (await tickText()).match(/Mandate Cycle\s+(\d+)/i)
+      return match ? Number(match[1]) : 0
+    }, { timeout: 10_000 })
+    .toBeGreaterThanOrEqual(3)
+
+  await bar.getByTestId('imperial-ledger-open').click()
+  await expect(modal).toBeVisible()
+  await expect(page.getByTestId('imperial-ledger-history')).toBeVisible()
+  await expect(page.getByTestId('imperial-ledger-history-minerals')).toBeVisible()
+  await expect(page.getByTestId('imperial-ledger-history-empty')).toHaveCount(0)
+
   await expect(page.getByTestId('imperial-ledger-totals-row')).toBeVisible()
   await expect(page.getByTestId('imperial-ledger-totals-row')).toContainText('Empire total')
 

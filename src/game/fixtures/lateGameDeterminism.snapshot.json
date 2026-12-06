@@ -19,6 +19,340 @@
     "alloys": 0.9999994932987613
   },
   "tickCount": 200,
+  "ledgerHistory": {
+    "samples": [
+      {
+        "stockpile": {
+          "minerals": 3302.2424620000097,
+          "energy": 0,
+          "food": 1912.1231199999952,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 32.111111111111114,
+        "warWeariness": 98
+      },
+      {
+        "stockpile": {
+          "minerals": 3535.74683200001,
+          "energy": 0,
+          "food": 2047.1975199999952,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 32.111111111111114,
+        "warWeariness": 96
+      },
+      {
+        "stockpile": {
+          "minerals": 3769.25120200001,
+          "energy": 0,
+          "food": 2182.271919999995,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 32.111111111111114,
+        "warWeariness": 94
+      },
+      {
+        "stockpile": {
+          "minerals": 4002.75557200001,
+          "energy": 0,
+          "food": 2317.346319999995,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 32.111111111111114,
+        "warWeariness": 92
+      },
+      {
+        "stockpile": {
+          "minerals": 4236.25994200001,
+          "energy": 0,
+          "food": 2452.420719999995,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 90
+      },
+      {
+        "stockpile": {
+          "minerals": 4470.08111200001,
+          "energy": 0,
+          "food": 2588.099919999995,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 88
+      },
+      {
+        "stockpile": {
+          "minerals": 4703.90228200001,
+          "energy": 0,
+          "food": 2723.779119999995,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 86
+      },
+      {
+        "stockpile": {
+          "minerals": 4937.72345200001,
+          "energy": 0,
+          "food": 2859.458319999995,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 84
+      },
+      {
+        "stockpile": {
+          "minerals": 5171.54462200001,
+          "energy": 0,
+          "food": 2995.137519999995,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 82
+      },
+      {
+        "stockpile": {
+          "minerals": 5405.3657920000105,
+          "energy": 0,
+          "food": 3130.8167199999953,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 80
+      },
+      {
+        "stockpile": {
+          "minerals": 5076.186962000011,
+          "energy": 0,
+          "food": 2940.4959199999953,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 83
+      },
+      {
+        "stockpile": {
+          "minerals": 4779.008132000011,
+          "energy": 0,
+          "food": 2769.1751199999953,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 86
+      },
+      {
+        "stockpile": {
+          "minerals": 4511.829302000011,
+          "energy": 0,
+          "food": 2614.8543199999954,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 89
+      },
+      {
+        "stockpile": {
+          "minerals": 4271.650472000011,
+          "energy": 0,
+          "food": 2475.5335199999954,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 92
+      },
+      {
+        "stockpile": {
+          "minerals": 4505.471642000011,
+          "energy": 0,
+          "food": 2611.2127199999954,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 90
+      },
+      {
+        "stockpile": {
+          "minerals": 4739.2928120000115,
+          "energy": 0,
+          "food": 2746.8919199999955,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 88
+      },
+      {
+        "stockpile": {
+          "minerals": 4973.113982000012,
+          "energy": 0,
+          "food": 2882.5711199999955,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 86
+      },
+      {
+        "stockpile": {
+          "minerals": 5206.935152000012,
+          "energy": 0,
+          "food": 3018.2503199999956,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 84
+      },
+      {
+        "stockpile": {
+          "minerals": 5440.756322000012,
+          "energy": 0,
+          "food": 3153.9295199999956,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 82
+      },
+      {
+        "stockpile": {
+          "minerals": 5107.577492000012,
+          "energy": 0,
+          "food": 2961.6087199999956,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 85
+      },
+      {
+        "stockpile": {
+          "minerals": 5341.398662000012,
+          "energy": 0,
+          "food": 3097.2879199999957,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 83
+      },
+      {
+        "stockpile": {
+          "minerals": 4517.2198320000125,
+          "energy": 0,
+          "food": 2619.9671199999957,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 91
+      },
+      {
+        "stockpile": {
+          "minerals": 4751.041002000013,
+          "energy": 0,
+          "food": 2755.6463199999957,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 89
+      },
+      {
+        "stockpile": {
+          "minerals": 4486.862172000013,
+          "energy": 0,
+          "food": 2602.325519999996,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 92
+      },
+      {
+        "stockpile": {
+          "minerals": 4248.683342000013,
+          "energy": 0,
+          "food": 2465.004719999996,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 33.111111111111114,
+        "warWeariness": 95
+      },
+      {
+        "stockpile": {
+          "minerals": 4482.504512000013,
+          "energy": 0,
+          "food": 2600.683919999996,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 32.111111111111114,
+        "warWeariness": 93
+      },
+      {
+        "stockpile": {
+          "minerals": 4245.008882000013,
+          "energy": 0,
+          "food": 2462.758319999996,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 32.111111111111114,
+        "warWeariness": 96
+      },
+      {
+        "stockpile": {
+          "minerals": 4478.5132520000125,
+          "energy": 0,
+          "food": 2597.832719999996,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 32.111111111111114,
+        "warWeariness": 94
+      },
+      {
+        "stockpile": {
+          "minerals": 3817.017622000012,
+          "energy": 0,
+          "food": 2214.9071199999958,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 32.111111111111114,
+        "warWeariness": 98
+      },
+      {
+        "stockpile": {
+          "minerals": 3645.5219920000122,
+          "energy": 0,
+          "food": 2115.9815199999957,
+          "credits": 0,
+          "alloys": 4728.118
+        },
+        "averageContentment": 32.111111111111114,
+        "warWeariness": 98
+      }
+    ]
+  },
   "resources": {
     "minerals": 3645.5219920000122,
     "energy": 0,
