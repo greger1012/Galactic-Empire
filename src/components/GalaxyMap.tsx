@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AssaultForecastPanel } from './AssaultForecastPanel'
 import { ConquestDossierPanel } from './ConquestDossierPanel'
 import { SystemConquestBanner } from './SystemConquestBanner'
 import { ENEMY_FACTIONS, PLANET_TYPE_INFO, getPlanetTypeSummary } from '../game/constants'
@@ -504,6 +505,9 @@ export function GalaxyMap() {
           </p>
           {selectedPlanet.owner === 'enemy' && (
             <ConquestDossierPanel planetId={selectedPlanet.id} />
+          )}
+          {selectedPlanet.owner === 'enemy' && (
+            <AssaultForecastPanel planetId={selectedPlanet.id} />
           )}
           {selectedPlanet.owner === 'enemy' && (
             <button

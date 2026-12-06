@@ -2951,6 +2951,60 @@
   background: rgba(80, 40, 120, 0.2);
 }
 
+.assault-forecast {
+  margin: 0.65rem 0 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 120, 90, 0.35);
+  background: rgba(40, 18, 18, 0.45);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.assault-forecast h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+}
+
+.assault-forecast-odds {
+  margin: 0 0 0.4rem;
+}
+
+.assault-forecast-losses {
+  margin: 0.35rem 0;
+}
+
+.assault-forecast-losses > span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+}
+
+.assault-forecast-losses ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.assault-forecast-losses li {
+  margin: 0.1rem 0;
+}
+
+.assault-forecast-weariness {
+  margin: 0.45rem 0 0.35rem;
+}
+
+.assault-forecast-muted,
+.assault-forecast-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
 .orbital-garrison-note {
   font-size: 0.78rem;
   color: var(--accent-cyan);
