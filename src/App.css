@@ -2503,6 +2503,95 @@
   line-height: 1.4;
 }
 
+.planet-production-breakdown {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 6px;
+  border-left: 3px solid var(--accent-blue, #5b7cfa);
+  background: rgba(91, 124, 250, 0.07);
+  font-size: 0.82rem;
+}
+
+.planet-production-breakdown-summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.planet-production-breakdown-summary::-webkit-details-marker {
+  display: none;
+}
+
+.planet-production-breakdown-summary::before {
+  content: '▸';
+  font-size: 0.7rem;
+  opacity: 0.75;
+  transition: transform 0.15s ease;
+}
+
+.planet-production-breakdown[open] .planet-production-breakdown-summary::before {
+  transform: rotate(90deg);
+}
+
+.planet-production-breakdown-body {
+  margin-top: 0.55rem;
+}
+
+.planet-production-breakdown-hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.planet-production-breakdown-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.planet-production-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 0.5rem;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.planet-production-row--subtotal,
+.planet-production-row--net {
+  font-weight: 600;
+  padding-top: 0.25rem;
+  margin-top: 0.15rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.planet-production-row--consumption .planet-production-label {
+  color: var(--text-muted);
+}
+
+.planet-production-label {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.planet-production-mult {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.planet-production-amounts {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .planet-great-works {
   margin: 0.5rem 0 0.75rem;
   padding: 0.55rem 0.65rem;
