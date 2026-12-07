@@ -42,6 +42,11 @@ describe('resolveKeyboardShortcutKey', () => {
     }
   })
 
+  it('opens worlds roster on W', () => {
+    expect(resolveKeyboardShortcutKey('w', false)).toEqual({ type: 'open-worlds-roster' })
+    expect(resolveKeyboardShortcutKey('W', false)).toEqual({ type: 'open-worlds-roster' })
+  })
+
   it('ignores unrelated keys', () => {
     expect(resolveKeyboardShortcutKey('Enter', false)).toEqual({ type: 'ignore' })
     expect(resolveKeyboardShortcutKey('a', false)).toEqual({ type: 'ignore' })

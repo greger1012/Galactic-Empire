@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { RESOURCE_TYPES } from '../game/affordability'
 import {
   EDICT_CHANGE_CREDIT_COST,
@@ -27,6 +27,7 @@ import { isStockpileBelowReserve } from '../game/strategicReserves'
 import type { ResourceType } from '../game/types'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ImperialLedgerModal } from './ImperialLedgerModal'
+import { WorldsRosterModal } from './WorldsRosterModal'
 import { LastSavedIndicator } from './LastSavedIndicator'
 import { MandateSaveControls } from './MandateSaveControls'
 import { ResourceBarItem } from './ResourceBarItem'
@@ -69,8 +70,16 @@ export function ResourceBar() {
   )
   const [showNewMandateConfirm, setShowNewMandateConfirm] = useState(false)
   const [showImperialLedger, setShowImperialLedger] = useState(false)
+  const [showWorldsRoster, setShowWorldsRoster] = useState(false)
   const imperialLedgerOpenRef = useRef<HTMLButtonElement>(null)
-  const { openShortcuts } = useKeyboardShortcuts()
+  const worldsRosterOpenRef = useRef<HTMLButtonElement>(null)
+  const { openShortcuts, registerWorldsRosterOpener } = useKeyboardShortcuts()
+  const openWorldsRoster = useCallback(() => setShowWorldsRoster(true), [])
+
+  useEffect(() => {
+    registerWorldsRosterOpener(openWorldsRoster)
+    return () => registerWorldsRosterOpener(null)
+  }, [openWorldsRoster, registerWorldsRosterOpener])
   const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
   const clockPaused = useGameStore((s) => s.paused)
   const togglePause = useGameStore((s) => s.togglePause)
@@ -225,6 +234,17 @@ export function ResourceBar() {
         >
           Imperial Ledger
         </button>
+        <button
+          ref={worldsRosterOpenRef}
+          type="button"
+          className="btn btn-ghost"
+          data-testid="worlds-roster-open"
+          onClick={() => setShowWorldsRoster(true)}
+          aria-haspopup="dialog"
+          title="Empire worlds roster (W)"
+        >
+          Worlds roster
+        </button>
         <MandateSaveControls />
         <button
           type="button"
@@ -258,6 +278,13 @@ export function ResourceBar() {
         <ImperialLedgerModal
           onClose={() => setShowImperialLedger(false)}
           restoreFocusRef={imperialLedgerOpenRef}
+        />
+      )}
+      {showWorldsRoster && (
+        <WorldsRosterModal
+          onClose={() => setShowWorldsRoster(false)}
+          restoreFocusRef={worldsRosterOpenRef}
+          onSelectPlanet={selectPlanet}
         />
       )}
       {showNewMandateConfirm && (

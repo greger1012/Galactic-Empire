@@ -43,6 +43,22 @@ test.describe('accessibility', () => {
     await expectNoSeriousViolations(results, 'planet panel')
   })
 
+  test('worlds roster modal passes axe', async ({ page }) => {
+    await page.goto('/')
+    const bar = page.locator('.resource-bar')
+    await expect(bar).toBeVisible({ timeout: 15_000 })
+    await dismissTutorial(page)
+
+    await bar.getByTestId('worlds-roster-open').click()
+    const modal = page.getByTestId('worlds-roster-modal')
+    await expect(modal).toBeVisible()
+
+    const results = await new AxeBuilder({ page })
+      .include('[data-testid="worlds-roster-modal"]')
+      .analyze()
+    await expectNoSeriousViolations(results, 'worlds roster modal')
+  })
+
   test('imperial ledger modal passes axe', async ({ page }) => {
     await page.goto('/')
     const bar = page.locator('.resource-bar')

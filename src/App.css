@@ -4266,6 +4266,83 @@
   border: 0;
 }
 
+.worlds-roster-card .imperial-ledger-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+}
+
+.worlds-roster-filter {
+  flex: 1 1 12rem;
+  min-width: 10rem;
+}
+
+.worlds-roster-filter-input {
+  width: 100%;
+  max-width: 22rem;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: var(--panel-bg, rgba(0, 0, 0, 0.25));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.15));
+  border-radius: 4px;
+}
+
+.worlds-roster-close {
+  margin-inline-start: auto;
+}
+
+.worlds-roster-table-wrap {
+  max-height: min(70vh, 36rem);
+}
+
+.worlds-roster-sort-button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: inherit;
+  width: 100%;
+}
+
+.worlds-roster-th--numeric .worlds-roster-sort-button,
+.worlds-roster-td--numeric {
+  text-align: right;
+}
+
+.worlds-roster-row {
+  cursor: pointer;
+}
+
+.worlds-roster-row:focus {
+  outline: 2px solid var(--focus-ring, #8ec8ff);
+  outline-offset: -2px;
+}
+
+.worlds-roster-flags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.35rem;
+  font-size: 0.75rem;
+}
+
+.worlds-roster-flags li {
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  background: rgba(255, 200, 100, 0.12);
+  white-space: nowrap;
+}
+
+.worlds-roster-flags-empty {
+  color: var(--text-muted, rgba(255, 255, 255, 0.45));
+}
+
 /* Responsive */
 @media (max-width: 1280px) {
   .resource-bar {
