@@ -175,7 +175,8 @@ import {
   resolveWarWearinessQuietCycles,
   tickWarWearinessDecay,
 } from '../game/warWeariness'
-import type { BuildingType, Fleet, GameState, ShipType, StellarMapView } from '../game/types'
+import { normalizeStrategicReserveFloors } from '../game/strategicReserves'
+import type { BuildingType, Fleet, GameState, ResourceType, ShipType, StellarMapView } from '../game/types'
 import { useBattleStore } from './battleStore'
 
 function isHighDefenseConquestTarget(state: GameState, planetId: string): boolean {
@@ -241,6 +242,7 @@ interface GameActions {
   importMandateSave: (rawJson: string) => boolean
   takeTreasuryLoan: (principal: TreasuryLoanPrincipal) => void
   repayTreasuryLoanEarly: () => void
+  setStrategicReserveFloor: (resource: ResourceType, floor: number) => void
 }
 
 interface SessionUIState {
@@ -1514,6 +1516,16 @@ export const useGameStore = create<GameStore>()(
           ],
         })
       },
+
+      setStrategicReserveFloor: (resource, floor) =>
+        set((state) => {
+          const next = normalizeStrategicReserveFloors(state.strategicReserveFloors)
+          const clamped = Math.max(0, Math.floor(floor))
+          if (!Number.isFinite(clamped)) return {}
+          if (next[resource] === clamped) return {}
+          next[resource] = clamped
+          return { strategicReserveFloors: next }
+        }),
 
       setFleetBattleDoctrine: (doctrine) => set({ fleetBattleDoctrine: doctrine }),
 

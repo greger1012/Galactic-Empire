@@ -30,10 +30,15 @@ import {
 } from './starSystems'
 import { createEmptyLedgerHistory, normalizeLedgerHistory } from './ledgerHistory'
 import { normalizeShipyardBuild } from './shipyardQueue'
+import {
+  DEFAULT_STRATEGIC_RESERVE_FLOORS,
+  normalizeStrategicReserveFloors,
+  validateStrategicReserveFloors,
+} from './strategicReserves'
 import type { GameState, Planet, Resources } from './types'
 
 export const SAVE_FILE_FORMAT = 'galactic-empire-save'
-export const SAVE_FILE_VERSION = 7
+export const SAVE_FILE_VERSION = 8
 export const SAVE_STORAGE_KEY = 'galactic-empire-save-v2'
 
 /** Upper bound for manual import to avoid freezing the UI on hostile files. */
@@ -76,7 +81,10 @@ export type PersistedGameState = Pick<
   | 'selectedSystemId'
   | 'stellarMapView'
   | 'victoryBannerDismissed'
->
+> & {
+  /** Present from save v8 onward; older archives omit this field. */
+  strategicReserveFloors?: Resources
+}
 
 export interface MandateSaveFile {
   format: typeof SAVE_FILE_FORMAT
@@ -238,6 +246,13 @@ export function validatePersistedState(value: unknown): { ok: true; state: Persi
   ) {
     return { ok: false, error: 'Save file has invalid trade exchange price indices.' }
   }
+  if (
+    'strategicReserveFloors' in value &&
+    value.strategicReserveFloors !== undefined &&
+    !validateStrategicReserveFloors(value.strategicReserveFloors)
+  ) {
+    return { ok: false, error: 'Save file has invalid strategic reserve floors.' }
+  }
 
   return { ok: true, state: value as PersistedGameState }
 }
@@ -346,6 +361,24 @@ export function extractPersistedState(state: GameState) {
     selectedSystemId: state.selectedSystemId,
     stellarMapView: state.stellarMapView,
     victoryBannerDismissed: state.victoryBannerDismissed,
+    strategicReserveFloors: state.strategicReserveFloors,
+  }
+}
+
+/** Version 8 adds strategic reserve floors (default all lanes off). */
+export function migrateMandateSaveFile(file: MandateSaveFile): MandateSaveFile {
+  const floors =
+    file.version < 8
+      ? { ...DEFAULT_STRATEGIC_RESERVE_FLOORS }
+      : normalizeStrategicReserveFloors(file.state.strategicReserveFloors)
+
+  return {
+    ...file,
+    version: SAVE_FILE_VERSION,
+    state: {
+      ...file.state,
+      strategicReserveFloors: floors,
+    },
   }
 }
 
@@ -446,6 +479,9 @@ export function mergePersistedSave(
     warWearinessQuietCycles: normalizeWarWearinessQuietCycles(saved.warWearinessQuietCycles),
     shipyardBuild: normalizeShipyardBuild(saved.shipyardBuild),
     ledgerHistory: normalizeLedgerHistory(saved.ledgerHistory),
+    strategicReserveFloors: normalizeStrategicReserveFloors(
+      saved.strategicReserveFloors ?? current.strategicReserveFloors
+    ),
   }
 }
 
@@ -475,7 +511,9 @@ export function parseMandateSaveJson(
     return { ok: false, error: 'File is not valid JSON.' }
   }
 
-  return validateSave(parsed)
+  const validated = validateSave(parsed)
+  if (!validated.ok) return validated
+  return { ok: true, file: migrateMandateSaveFile(validated.file) }
 }
 
 export function mandateSaveFilename(empireName: string): string {

@@ -14,6 +14,11 @@ import {
 } from '../game/tradeExchange'
 import { LORE } from '../game/lore'
 import { formatShortfallHint, getResourceShortfalls } from '../game/affordability'
+import {
+  appendReserveSpendHint,
+  formatReserveSpendWarnings,
+  getReserveSpendWarnings,
+} from '../game/strategicReserves'
 import { useGameStore } from '../store/gameStore'
 
 const RESOURCE_ICONS: Record<TradableResource, string> = {
@@ -43,6 +48,7 @@ function TradeBatchRow({
   batchSize: TradeBatchSize
 }) {
   const resources = useGameStore((s) => s.resources)
+  const strategicReserveFloors = useGameStore((s) => s.strategicReserveFloors)
   const indices = useGameStore((s) => s.tradePriceIndices)
   const buyOnExchange = useGameStore((s) => s.buyOnExchange)
   const sellOnExchange = useGameStore((s) => s.sellOnExchange)
@@ -62,8 +68,13 @@ function TradeBatchRow({
   const canBuy = canAffordTradeBuy(resources, resource, batchSize, indices)
   const canSell = canAffordTradeSell(resources, resource, batchSize)
   const buyHint = formatShortfallHint(getResourceShortfalls(resources, tradeBuyCost(resource, batchSize, indices)))
-  const sellHint = formatShortfallHint(
-    getResourceShortfalls(resources, tradeSellCost(resource, batchSize))
+  const sellCost = tradeSellCost(resource, batchSize)
+  const sellReserveHint = formatReserveSpendWarnings(
+    getReserveSpendWarnings(resources, sellCost, strategicReserveFloors)
+  )
+  const sellHint = appendReserveSpendHint(
+    formatShortfallHint(getResourceShortfalls(resources, sellCost)),
+    sellReserveHint
   )
 
   return (
@@ -99,7 +110,7 @@ function TradeBatchRow({
           className="btn btn-ghost btn-compact"
           disabled={!canSell}
           onClick={() => sellOnExchange(resource, batchSize)}
-          aria-describedby={!canSell && sellHint ? sellHintId : undefined}
+          aria-describedby={sellHint ? sellHintId : undefined}
           title={sellHint || undefined}
           data-testid={`trade-sell-${resource}-${batchSize}`}
         >
@@ -111,7 +122,7 @@ function TradeBatchRow({
           {buyHint}
         </span>
       )}
-      {!canSell && sellHint && (
+      {sellHint && (
         <span id={sellHintId} className="trade-exchange-hint" role="status">
           {sellHint}
         </span>

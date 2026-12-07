@@ -11,6 +11,7 @@ import { getTechModifiers, type TechModifiers } from './research'
 import { DEFAULT_TITHE_RATE, type TitheRate } from './tithe'
 import type { Planet, ResourceType, Resources } from './types'
 import { processLoanCyclePayment, type TreasuryActiveLoan } from './treasuryLoans'
+import { DEFAULT_STRATEGIC_RESERVE_FLOORS, normalizeStrategicReserveFloors } from './strategicReserves'
 
 export const STOCKPILE_FORECAST_CYCLES = 10
 
@@ -27,6 +28,7 @@ export interface StockpileForecastTickContext {
 export interface StockpileForecastInput extends StockpileForecastTickContext {
   stockpile: Resources
   treasuryLoan?: TreasuryActiveLoan | null
+  strategicReserveFloors?: Resources
 }
 
 export interface StockpileForecastSnapshot {
@@ -119,7 +121,11 @@ export function simulateEngineStockpileTick(
 
 export function buildStockpileForecast(input: StockpileForecastInput): StockpileForecast {
   const warnings: StockpileRunwayWarning[] = []
-  const warned = new Set<ResourceType>()
+  const warnedDry = new Set<ResourceType>()
+  const warnedReserve = new Set<ResourceType>()
+  const reserveFloors = normalizeStrategicReserveFloors(
+    input.strategicReserveFloors ?? DEFAULT_STRATEGIC_RESERVE_FLOORS
+  )
 
   const snapshots: StockpileForecastSnapshot[] = [
     { cycleOffset: 0, stockpile: { ...input.stockpile } },
@@ -128,12 +134,32 @@ export function buildStockpileForecast(input: StockpileForecastInput): Stockpile
   let stockpile = { ...input.stockpile }
   let loan = input.treasuryLoan ?? null
 
+  const flagReserveWarnings = (cycle: number, levels: Resources) => {
+    for (const resource of LEDGER_RESOURCES) {
+      const floor = reserveFloors[resource] ?? 0
+      if (floor <= 0 || warnedReserve.has(resource)) continue
+      const amount = levels[resource] ?? 0
+      if (amount < floor) {
+        warnedReserve.add(resource)
+        const label = LORE.resourceLabels[resource]
+        warnings.push({
+          resource,
+          label,
+          cycle,
+          message: `${label} falls below reserve floor (${floor}) in ${cycle} cycle${cycle === 1 ? '' : 's'}.`,
+        })
+      }
+    }
+  }
+
+  flagReserveWarnings(0, input.stockpile)
+
   for (let cycle = 1; cycle <= STOCKPILE_FORECAST_CYCLES; cycle++) {
     const { raw } = simulateEngineStockpileTick(stockpile, loan, input, { clamp: false })
 
     for (const resource of LEDGER_RESOURCES) {
-      if (!warned.has(resource) && raw[resource] < 0) {
-        warned.add(resource)
+      if (!warnedDry.has(resource) && raw[resource] < 0) {
+        warnedDry.add(resource)
         const label = LORE.resourceLabels[resource]
         warnings.push({
           resource,
@@ -147,6 +173,7 @@ export function buildStockpileForecast(input: StockpileForecastInput): Stockpile
     const stepped = simulateEngineStockpileTick(stockpile, loan, input)
     stockpile = stepped.stockpile
     loan = stepped.treasuryLoan
+    flagReserveWarnings(cycle, stockpile)
     snapshots.push({ cycleOffset: cycle, stockpile: { ...stockpile } })
   }
 

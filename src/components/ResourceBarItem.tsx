@@ -20,6 +20,7 @@ interface ResourceBarItemProps {
   production: number
   consumption: number
   note?: string
+  belowReserve?: boolean
 }
 
 export function ResourceBarItem({
@@ -33,6 +34,7 @@ export function ResourceBarItem({
   production,
   consumption,
   note,
+  belowReserve = false,
 }: ResourceBarItemProps) {
   const tooltipId = useId()
   const [open, setOpen] = useState(false)
@@ -67,9 +69,10 @@ export function ResourceBarItem({
 
   return (
     <div
-      className="resource-item"
+      className={`resource-item${belowReserve ? ' resource-item--below-reserve' : ''}`}
       tabIndex={0}
       data-resource={resourceKey}
+      data-below-reserve={belowReserve ? 'true' : undefined}
       aria-label={fullName}
       aria-describedby={open ? tooltipId : undefined}
       onMouseEnter={show}
@@ -82,6 +85,13 @@ export function ResourceBarItem({
         {icon}
       </span>
       <span className="resource-label">{shortLabel}</span>
+      {belowReserve && (
+        <span
+          className="resource-reserve-marker"
+          aria-hidden="true"
+          data-testid={`resource-below-reserve-${resourceKey}`}
+        />
+      )}
       <span className="resource-amounts">
         <span className="resource-value">{formatReadableResourceNumber(amount)}</span>
         <span className={`resource-delta ${deltaClass}`}>

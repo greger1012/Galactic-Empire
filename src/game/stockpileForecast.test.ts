@@ -133,6 +133,20 @@ describe('stockpile forecast — scheduled upkeep', () => {
 })
 
 describe('stockpile forecast — shape', () => {
+  it('flags the first cycle a reserve floor is breached', () => {
+    const planet = playerPlanetWithBuildings([{ type: 'commandCenter', level: 1 }])
+    const stockpile = makeResources({ food: 40 })
+    const forecast = buildStockpileForecast({
+      planets: [planet],
+      stockpile,
+      strategicReserveFloors: makeResources({ food: 100 }),
+    })
+    const warning = forecast.warnings.find((w) => w.resource === 'food')
+    expect(warning).toBeDefined()
+    expect(warning!.cycle).toBe(0)
+    expect(warning!.message).toMatch(/falls below reserve floor/i)
+  })
+
   it('returns now plus ten forward snapshots', () => {
     const forecast = buildStockpileForecast({
       planets: [makePlanet({ id: 'p', owner: 'player' })],
