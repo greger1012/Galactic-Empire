@@ -1,3 +1,4 @@
+import type { BattleReport } from './battleReports'
 import type { FleetBattleDoctrine } from './doctrine'
 import type { LedgerHistoryState } from './ledgerHistory'
 import type { ShipyardBuildState } from './shipyardQueue'
@@ -152,6 +153,8 @@ export interface GameEvent {
   timestamp: number
   type: 'info' | 'success' | 'warning' | 'danger'
   message: string
+  /** Links chronicle entry to a stored battle report when present. */
+  battleReportId?: string
 }
 
 export interface ProductionRates {
@@ -249,4 +252,6 @@ export interface GameState {
   strategicReserveFloors: Resources
   /** Opt-in Merchant Guild delivery contracts. */
   merchantGuild: MerchantGuildState
+  /** After-action reports for recent battles (newest first, capped). */
+  battleReports: BattleReport[]
 }

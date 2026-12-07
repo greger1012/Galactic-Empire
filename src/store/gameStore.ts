@@ -81,6 +81,7 @@ import {
   type FleetVeterancyPatch,
   computeFleetVeterancyPatch,
   fleetAnnihilationVeterancyPatch,
+  getFleetVeterancyRank,
   isHighDefenseConquestThreat,
 } from '../game/veterancy'
 import {
@@ -190,6 +191,18 @@ import {
   tickMerchantGuild,
 } from '../game/merchantGuild'
 import { normalizeStrategicReserveFloors } from '../game/strategicReserves'
+import { buildAssaultForecast } from '../game/assaultForecast'
+import {
+  appendBattleReport,
+  assaultForecastSeed,
+  BATTLE_REPORT_FORECAST_SAMPLES,
+  buildBorderRaidReport,
+  buildMandateAssaultReport,
+  fleetToShipCounts,
+  type AssaultBattleDraft,
+  type BattleReport,
+} from '../game/battleReports'
+import type { OrbitalDoctrine } from '../battle/orbitalEngagement'
 import type { BuildingType, Fleet, GameState, ResourceType, ShipType, StellarMapView } from '../game/types'
 import { useBattleStore } from './battleStore'
 
@@ -204,6 +217,86 @@ function fleetVeterancyEvents(
 ): GameState['events'] {
   if (!patch.rankChangeMessage) return []
   return [createEvent('info', patch.rankChangeMessage)]
+}
+
+function enemyLegionsAlive(): number | undefined {
+  const battle = useBattleStore.getState().battle
+  if (!battle) return undefined
+  return battle.units.filter(
+    (u) => u.team === 'enemy' && u.state !== 'dead' && u.state !== 'dying'
+  ).length
+}
+
+function withBattleReportOnPrimaryEvent(
+  events: GameState['events'],
+  reportId: string
+): GameState['events'] {
+  if (events.length === 0) return events
+  const [first, ...rest] = events
+  if (first.battleReportId) return events
+  return [{ ...first, battleReportId: reportId }, ...rest]
+}
+
+function assaultForecastSnapshotForDraft(
+  state: GameState,
+  draft: AssaultBattleDraft
+): AssaultBattleDraft['forecast'] {
+  const target = state.planets.find((p) => p.id === draft.planetId)
+  if (!target) return undefined
+  const mods = getTechModifiers(state.research.researched)
+  const fleetBefore: Fleet = { ...draft.playerFleetBefore }
+  const forecast = buildAssaultForecast({
+    target,
+    planets: state.planets,
+    fleet: fleetBefore,
+    mods,
+    warWeariness: state.warWeariness,
+    fleetBattleDoctrine: draft.fleetBattleDoctrine,
+    fleetBattleXp: draft.veterancyXpBefore,
+    fleetAlloyPlating: state.fleetAlloyPlating,
+    doctrine: draft.orbitalDoctrine,
+    seed: assaultForecastSeed(draft.planetId, draft.cycle),
+    samples: BATTLE_REPORT_FORECAST_SAMPLES,
+  })
+  return {
+    successChance: forecast.successChance,
+    expectedLosses: fleetToShipCounts(forecast.expectedLosses),
+  }
+}
+
+function commitMandateReport(
+  state: GameState & { pendingAssaultDraft: AssaultBattleDraft | null },
+  planetId: string,
+  params: Omit<
+    Parameters<typeof buildMandateAssaultReport>[0],
+    'draft' | 'playerFleetAfter' | 'veterancyXpAfter'
+  > & {
+    playerFleetAfter: Fleet
+    veterancyXpAfter: number
+  }
+): { battleReports: BattleReport[]; report: BattleReport | null; draft: AssaultBattleDraft | null } {
+  const draft = state.pendingAssaultDraft
+  if (!draft || draft.planetId !== planetId) {
+    return { battleReports: state.battleReports, report: null, draft: null }
+  }
+  const draftWithForecast: AssaultBattleDraft = {
+    ...draft,
+    forecast: draft.forecast ?? assaultForecastSnapshotForDraft(state, draft),
+  }
+  const report = buildMandateAssaultReport({
+    draft: draftWithForecast,
+    playerFleetAfter: params.playerFleetAfter,
+    veterancyXpAfter: params.veterancyXpAfter,
+    outcome: params.outcome,
+    conquered: params.conquered,
+    defenderLegionsAfter: params.defenderLegionsAfter ?? enemyLegionsAlive(),
+    groundSurvivalPercent: params.groundSurvivalPercent,
+  })
+  return {
+    battleReports: appendBattleReport(state.battleReports, report),
+    report,
+    draft: null,
+  }
 }
 
 interface GameActions {
@@ -242,8 +335,10 @@ interface GameActions {
     losses: Partial<Fleet>,
     result: OrbitalEngagementResult,
     planetName: string,
-    planetId: string
+    planetId: string,
+    orbitalDoctrine?: OrbitalDoctrine
   ) => void
+  noteGroundBattleStarted: (defenderLegions: number) => void
   cancelOrbitalApproach: () => void
   cancelOrbitalApproachAfterAnnihilation: (planetName: string) => void
   stabilizeOccupation: (planetId: string) => void
@@ -266,6 +361,8 @@ interface SessionUIState {
   lastSavedAtMs: number | null
   /** Session-only mandate clock pause; not included in saves. */
   paused: boolean
+  /** In-progress mandate assault telemetry for the next battle report. */
+  pendingAssaultDraft: AssaultBattleDraft | null
 }
 
 type GameStore = GameState & GameActions & SessionUIState
@@ -328,6 +425,7 @@ export const useGameStore = create<GameStore>()(
       ...createInitialState(),
       lastSavedAtMs: null,
       paused: false,
+      pendingAssaultDraft: null,
 
       selectPlanet: (planetId) => {
         const planet = get().planets.find((p) => p.id === planetId)
@@ -526,10 +624,26 @@ export const useGameStore = create<GameStore>()(
 
         const wearinessLaunch = applyAssaultLaunchWeariness(state)
 
+        const pendingAssaultDraft: AssaultBattleDraft = {
+          planetId,
+          planetName: target.name,
+          enemyFactionId: target.enemyFaction,
+          cycle: state.tickCount,
+          playerFleetBefore: fleetToShipCounts(state.fleet),
+          fleetBattleDoctrine: state.fleetBattleDoctrine,
+          veterancyXpBefore: state.fleetBattleXp,
+          veterancyRankBefore: getFleetVeterancyRank(state.fleetBattleXp).id,
+          defenseRating: effectiveAegis,
+          defenseGridLevel: resolvePlanetDefenseGrid(target),
+          garrisonLevel: resolvePlanetGarrison(target),
+          orbitalDoctrine: suggestedDoctrine,
+        }
+
         set({
           mandateGuide: { ...state.mandateGuide, invasionIssued: true },
           warWeariness: wearinessLaunch.warWeariness,
           warWearinessQuietCycles: wearinessLaunch.warWearinessQuietCycles,
+          pendingAssaultDraft,
           events: [
             ...wearinessLaunch.events,
             ...state.events.slice(0, 49 - wearinessLaunch.events.length),
@@ -555,11 +669,20 @@ export const useGameStore = create<GameStore>()(
         )
       },
 
-      applyOrbitalEngagementResult: (losses, result, planetName, planetId) => {
+      applyOrbitalEngagementResult: (losses, result, planetName, planetId, orbitalDoctrine) => {
         const state = get()
         const fleetBefore = state.fleet
         const newFleet = applyFleetCasualtiesFromPartial(state.fleet, losses)
         const hullWeariness = applyHullLossWeariness(state, fleetBefore, newFleet)
+        let pendingAssaultDraft = state.pendingAssaultDraft
+        if (pendingAssaultDraft && pendingAssaultDraft.planetId === planetId) {
+          pendingAssaultDraft = {
+            ...pendingAssaultDraft,
+            orbitalResult: result,
+            orbitalDoctrine: orbitalDoctrine ?? pendingAssaultDraft.orbitalDoctrine,
+            playerFleetAfterOrbital: fleetToShipCounts(newFleet),
+          }
+        }
         const outcomeLabel =
           result.outcome === 'decisive'
             ? 'Decisive void victory'
@@ -579,6 +702,7 @@ export const useGameStore = create<GameStore>()(
           fleet: newFleet,
           fleetBattleXp: veterancyPatch.fleetBattleXp,
           warWeariness: hullWeariness.warWeariness,
+          pendingAssaultDraft,
           events: [
             createEvent(
               'info',
@@ -591,22 +715,46 @@ export const useGameStore = create<GameStore>()(
         })
       },
 
+      noteGroundBattleStarted: (defenderLegions) => {
+        const state = get()
+        const draft = state.pendingAssaultDraft
+        if (!draft) return
+        set({
+          pendingAssaultDraft: {
+            ...draft,
+            defenderLegionsBefore: defenderLegions,
+          },
+        })
+      },
+
       cancelOrbitalApproach: () => {
         const state = get()
         const fleetBefore = state.fleet
         const newFleet = applyFleetCasualties(state.fleet, 0.12)
         const hullWeariness = applyHullLossWeariness(state, fleetBefore, newFleet)
+        const abortPlanetId = state.pendingAssaultDraft?.planetId ?? ''
+        const committed = commitMandateReport(state, abortPlanetId, {
+          outcome: 'orbitalAbort',
+          playerFleetAfter: newFleet,
+          veterancyXpAfter: state.fleetBattleXp,
+        })
+        let events: GameState['events'] = [
+          createEvent(
+            'warning',
+            'Orbital approach broken off. Escort screens lost in the withdrawal.'
+          ),
+          ...hullWeariness.events,
+          ...state.events.slice(0, 49),
+        ]
+        if (committed.report) {
+          events = withBattleReportOnPrimaryEvent(events, committed.report.id)
+        }
         set({
           fleet: newFleet,
           warWeariness: hullWeariness.warWeariness,
-          events: [
-            createEvent(
-              'warning',
-              'Orbital approach broken off. Escort screens lost in the withdrawal.'
-            ),
-            ...hullWeariness.events,
-            ...state.events.slice(0, 49),
-          ].slice(0, 50),
+          battleReports: committed.battleReports,
+          pendingAssaultDraft: committed.draft,
+          events: events.slice(0, 50),
         })
       },
 
@@ -617,19 +765,31 @@ export const useGameStore = create<GameStore>()(
         const hullWeariness = applyHullLossWeariness(state, fleetBefore, emptyFleet)
         const veterancyPatch = fleetAnnihilationVeterancyPatch(state.fleetBattleXp)
         const veterancyEvents = fleetVeterancyEvents(veterancyPatch)
+        const planetId = state.pendingAssaultDraft?.planetId ?? ''
+        const committed = commitMandateReport(state, planetId, {
+          outcome: 'orbitalAnnihilation',
+          playerFleetAfter: emptyFleet,
+          veterancyXpAfter: veterancyPatch.fleetBattleXp,
+        })
+        let events: GameState['events'] = [
+          createEvent(
+            'danger',
+            `The void armada was annihilated in orbit above ${planetName}. Mandate assault aborted.`
+          ),
+          ...hullWeariness.events,
+          ...veterancyEvents,
+          ...state.events.slice(0, 49),
+        ]
+        if (committed.report) {
+          events = withBattleReportOnPrimaryEvent(events, committed.report.id)
+        }
         set({
           fleet: emptyFleet,
           fleetBattleXp: veterancyPatch.fleetBattleXp,
           warWeariness: hullWeariness.warWeariness,
-          events: [
-            createEvent(
-              'danger',
-              `The void armada was annihilated in orbit above ${planetName}. Mandate assault aborted.`
-            ),
-            ...hullWeariness.events,
-            ...veterancyEvents,
-            ...state.events.slice(0, 49),
-          ].slice(0, 50),
+          battleReports: committed.battleReports,
+          pendingAssaultDraft: committed.draft,
+          events: events.slice(0, 50),
         })
       },
 
@@ -965,6 +1125,14 @@ export const useGameStore = create<GameStore>()(
           }
         }
 
+        const reportCommit = commitMandateReport(state, planetId, {
+          outcome: 'victory',
+          conquered: true,
+          playerFleetAfter: newFleet,
+          veterancyXpAfter: veterancyPatch.fleetBattleXp,
+          groundSurvivalPercent: Math.round(survivalRatio * 100),
+        })
+
         const events = [
           createEvent(
             'success',
@@ -992,8 +1160,23 @@ export const useGameStore = create<GameStore>()(
           events.unshift(createEvent('success', WIN_CHRONICLE))
         }
 
-        set(
-          chroniclePatch(
+        let mergedEvents = [...hullWeariness.events, ...events]
+        if (reportCommit.report) {
+          const victoryIndex = mergedEvents.findIndex((e) =>
+            /Mandate secured|Apex shattered/.test(e.message)
+          )
+          if (victoryIndex >= 0) {
+            const tagged = { ...mergedEvents[victoryIndex], battleReportId: reportCommit.report.id }
+            mergedEvents = [
+              ...mergedEvents.slice(0, victoryIndex),
+              tagged,
+              ...mergedEvents.slice(victoryIndex + 1),
+            ]
+          }
+        }
+
+        set({
+          ...chroniclePatch(
             { ...state, chronicle },
             {
               fleet: newFleet,
@@ -1002,7 +1185,8 @@ export const useGameStore = create<GameStore>()(
               planets,
               starSystems,
               frontier,
-              events: [...hullWeariness.events, ...events].slice(0, 50),
+              battleReports: reportCommit.battleReports,
+              events: mergedEvents.slice(0, 50),
               gameWon,
               victoryKind,
               chronicle,
@@ -1010,8 +1194,9 @@ export const useGameStore = create<GameStore>()(
                 ? false
                 : state.victoryBannerDismissed,
             }
-          )
-        )
+          ),
+          pendingAssaultDraft: reportCommit.draft,
+        })
       },
 
       retreatBattle: (planetId) => {
@@ -1022,19 +1207,30 @@ export const useGameStore = create<GameStore>()(
         const fleetBefore = state.fleet
         const newFleet = applyFleetCasualties(state.fleet, 0.35)
         const hullWeariness = applyHullLossWeariness(state, fleetBefore, newFleet)
+        const reportCommit = commitMandateReport(state, planetId, {
+          outcome: 'withdrawal',
+          playerFleetAfter: newFleet,
+          veterancyXpAfter: state.fleetBattleXp,
+        })
         useBattleStore.getState().endBattle()
 
+        let events: GameState['events'] = [
+          createEvent(
+            'warning',
+            `Strategic withdrawal from ${planetName}. Ground legions recalled to the void.`
+          ),
+          ...hullWeariness.events,
+          ...state.events.slice(0, 49),
+        ]
+        if (reportCommit.report) {
+          events = withBattleReportOnPrimaryEvent(events, reportCommit.report.id)
+        }
         set({
           fleet: newFleet,
           warWeariness: hullWeariness.warWeariness,
-          events: [
-            createEvent(
-              'warning',
-              `Strategic withdrawal from ${planetName}. Ground legions recalled to the void.`
-            ),
-            ...hullWeariness.events,
-            ...state.events.slice(0, 49),
-          ].slice(0, 50),
+          battleReports: reportCommit.battleReports,
+          pendingAssaultDraft: reportCommit.draft,
+          events: events.slice(0, 50),
         })
       },
 
@@ -1058,20 +1254,34 @@ export const useGameStore = create<GameStore>()(
         )
         const veterancyEvents = fleetVeterancyEvents(veterancyPatch)
 
+        const reportCommit = commitMandateReport(state, planetId, {
+          outcome: 'defeat',
+          playerFleetAfter: newFleet,
+          veterancyXpAfter: veterancyPatch.fleetBattleXp,
+          groundSurvivalPercent: 0,
+        })
+
+        let events: GameState['events'] = [
+          createEvent(
+            'danger',
+            `Mandate broken at ${planetName}. The assault cadre has been annihilated.`
+          ),
+          ...hullWeariness.events,
+          ...failedWeariness.events,
+          ...veterancyEvents,
+          ...state.events.slice(0, 49),
+        ]
+        if (reportCommit.report) {
+          events = withBattleReportOnPrimaryEvent(events, reportCommit.report.id)
+        }
+
         set({
           fleet: newFleet,
           fleetBattleXp: veterancyPatch.fleetBattleXp,
           warWeariness: failedWeariness.warWeariness,
-          events: [
-            createEvent(
-              'danger',
-              `Mandate broken at ${planetName}. The assault cadre has been annihilated.`
-            ),
-            ...hullWeariness.events,
-            ...failedWeariness.events,
-            ...veterancyEvents,
-            ...state.events.slice(0, 49),
-          ].slice(0, 50),
+          battleReports: reportCommit.battleReports,
+          pendingAssaultDraft: reportCommit.draft,
+          events: events.slice(0, 50),
         })
       },
 
@@ -1334,8 +1544,32 @@ export const useGameStore = create<GameStore>()(
         const raids = tickBorderRaids(tickPlanets, tickResources, state.tickCount + 1)
         tickPlanets = raids.planets
         tickResources = raids.resources
+        let battleReports = state.battleReports
+        const raidReportByPlanet = new Map<string, string>()
+        for (const resolution of raids.raidResolutions) {
+          const report = buildBorderRaidReport({
+            cycle: state.tickCount + 1,
+            planetId: resolution.planetId,
+            planetName: resolution.planetName,
+            rivalShortName: resolution.rivalShortName,
+            breached: resolution.breached,
+            defenseGridLevel: resolution.defenseGridLevel,
+            garrisonLevel: resolution.garrisonLevel,
+          })
+          battleReports = appendBattleReport(battleReports, report)
+          raidReportByPlanet.set(resolution.planetId, report.id)
+        }
         if (raids.events.length > 0) {
-          events = [...raids.events, ...events].slice(0, 50)
+          const taggedRaidEvents = raids.events.map((event) => {
+            for (const resolution of raids.raidResolutions) {
+              if (event.message.includes(resolution.planetName)) {
+                const reportId = raidReportByPlanet.get(resolution.planetId)
+                if (reportId) return { ...event, battleReportId: reportId }
+              }
+            }
+            return event
+          })
+          events = [...taggedRaidEvents, ...events].slice(0, 50)
         }
         for (let breach = 0; breach < raids.breachedCount; breach++) {
           const raidWeariness = applyRaidBreachWeariness({
@@ -1437,11 +1671,13 @@ export const useGameStore = create<GameStore>()(
             warWearinessQuietCycles,
             ledgerHistory,
             merchantGuild: guildTick.guild,
+            battleReports,
           })
         )
       },
 
-      resetGame: () => set({ ...createInitialState(), lastSavedAtMs: null, paused: false }),
+      resetGame: () =>
+        set({ ...createInitialState(), lastSavedAtMs: null, paused: false, pendingAssaultDraft: null }),
 
       setEmpireName: (name) => set({ empireName: name }),
 
