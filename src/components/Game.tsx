@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { TICK_INTERVAL_MS } from '../game/constants'
+import { createEvent } from '../game/engine'
+import { consumePersistRecoveryMessage } from '../game/mandatePersistStorage'
 import { LORE } from '../game/lore'
 import { useBattleStore } from '../store/battleStore'
 import { useGameStore } from '../store/gameStore'
@@ -38,6 +40,25 @@ export function Game() {
   const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
   const reopenTutorial = useGameStore((s) => s.reopenTutorial)
   const resetCombatBriefings = useGameStore((s) => s.resetCombatBriefings)
+
+  useEffect(() => {
+    const applyRecoveryNotice = () => {
+      const recovery = consumePersistRecoveryMessage()
+      if (!recovery) return
+      useGameStore.setState((state) => ({
+        events: [createEvent('warning', recovery), ...state.events].slice(0, 50),
+      }))
+    }
+
+    if (useGameStore.persist.hasHydrated()) {
+      applyRecoveryNotice()
+      return
+    }
+
+    return useGameStore.persist.onFinishHydration(() => {
+      applyRecoveryNotice()
+    })
+  }, [])
 
   useEffect(() => {
     if (invasionPaused || clockPaused || !tutorialCompleted) return

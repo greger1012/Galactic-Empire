@@ -17,6 +17,7 @@ import {
   buildMandateSaveFile,
   extractPersistedState,
   mergePersistedSave,
+  MAX_MANDATE_SAVE_IMPORT_BYTES,
   parseMandateSaveJson,
   validateSave,
 } from './saveFile'
@@ -85,6 +86,18 @@ describe('mandate save export/import', () => {
     expect(merged.warWearinessQuietCycles).toBe(0)
   })
 
+  it('defaults missing planet buildings when loading sparse saves', () => {
+    const merged = mergePersistedSave(
+      {
+        planets: [{ id: 'lost-colony', name: 'Lost Colony', owner: 'player' }],
+      } as never,
+      createInitialState()
+    )
+    const restored = merged.planets.find((p) => p.id === 'lost-colony')
+    expect(restored?.buildings).toEqual([])
+    expect(restored?.type).toBe('terran')
+  })
+
   it('fills missing planet contentment when loading older saves', () => {
     const home = createInitialState().planets.find((p) => p.id === 'terra-prime')
     if (!home) throw new Error('missing home')
@@ -114,6 +127,21 @@ describe('mandate save export/import', () => {
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.error).toMatch(/JSON/i)
+  })
+
+  it('rejects oversize import payloads', () => {
+    const huge = ' '.repeat(MAX_MANDATE_SAVE_IMPORT_BYTES + 1)
+    const result = parseMandateSaveJson(huge)
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toMatch(/too large/i)
+  })
+
+  it('rejects truncated JSON exports', () => {
+    const file = buildMandateSaveFile(createInitialState())
+    const truncated = `${JSON.stringify(file).slice(0, 40)}`
+    const result = parseMandateSaveJson(truncated)
+    expect(result.ok).toBe(false)
   })
 
   it('round-trips full economy mandate fields through JSON', () => {
