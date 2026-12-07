@@ -88,6 +88,7 @@ import {
   affordButtonA11y,
 } from './AffordabilityCost'
 import { EmpireNoosphereStrip } from './EmpireNoosphereStrip'
+import { PlanetContentmentBreakdownSection } from './PlanetContentmentBreakdownSection'
 import { PlanetProductionBreakdownSection } from './PlanetProductionBreakdownSection'
 
 const RESOURCE_ICONS: Record<ResourceType, string> = {
@@ -686,6 +687,7 @@ export function PlanetPanel() {
 
       {isPlayer && <EmpireNoosphereStrip />}
 
+      {isPlayer && <PlanetContentmentBreakdownSection planetId={planet.id} />}
       {isPlayer && <PlanetProductionBreakdownSection planetId={planet.id} />}
 
       {isPlayer && (
