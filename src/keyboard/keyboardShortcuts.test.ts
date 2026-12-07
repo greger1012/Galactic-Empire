@@ -47,6 +47,11 @@ describe('resolveKeyboardShortcutKey', () => {
     expect(resolveKeyboardShortcutKey('W', false)).toEqual({ type: 'open-worlds-roster' })
   })
 
+  it('opens fleets roster on R', () => {
+    expect(resolveKeyboardShortcutKey('r', false)).toEqual({ type: 'open-fleets-roster' })
+    expect(resolveKeyboardShortcutKey('R', false)).toEqual({ type: 'open-fleets-roster' })
+  })
+
   it('ignores unrelated keys', () => {
     expect(resolveKeyboardShortcutKey('Enter', false)).toEqual({ type: 'ignore' })
     expect(resolveKeyboardShortcutKey('a', false)).toEqual({ type: 'ignore' })
