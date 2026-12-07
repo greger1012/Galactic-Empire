@@ -10,8 +10,6 @@ import {
 import type { Fleet, ShipType } from './types'
 
 export const BATTLE_REPORTS_MAX = 20
-/** Lighter Monte Carlo budget when persisting a report (isolated seeded RNG). */
-export const BATTLE_REPORT_FORECAST_SAMPLES = 8
 
 export const SHIP_CLASS_ORDER: ShipType[] = [
   'scout',

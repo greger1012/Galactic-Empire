@@ -191,15 +191,13 @@ import {
   tickMerchantGuild,
 } from '../game/merchantGuild'
 import { normalizeStrategicReserveFloors } from '../game/strategicReserves'
-import { buildAssaultForecast } from '../game/assaultForecast'
 import {
   appendBattleReport,
-  assaultForecastSeed,
-  BATTLE_REPORT_FORECAST_SAMPLES,
   buildBorderRaidReport,
   buildMandateAssaultReport,
   fleetToShipCounts,
   type AssaultBattleDraft,
+  type BattleForecastSnapshot,
   type BattleReport,
 } from '../game/battleReports'
 import type { OrbitalDoctrine } from '../battle/orbitalEngagement'
@@ -237,33 +235,6 @@ function withBattleReportOnPrimaryEvent(
   return [{ ...first, battleReportId: reportId }, ...rest]
 }
 
-function assaultForecastSnapshotForDraft(
-  state: GameState,
-  draft: AssaultBattleDraft
-): AssaultBattleDraft['forecast'] {
-  const target = state.planets.find((p) => p.id === draft.planetId)
-  if (!target) return undefined
-  const mods = getTechModifiers(state.research.researched)
-  const fleetBefore: Fleet = { ...draft.playerFleetBefore }
-  const forecast = buildAssaultForecast({
-    target,
-    planets: state.planets,
-    fleet: fleetBefore,
-    mods,
-    warWeariness: state.warWeariness,
-    fleetBattleDoctrine: draft.fleetBattleDoctrine,
-    fleetBattleXp: draft.veterancyXpBefore,
-    fleetAlloyPlating: state.fleetAlloyPlating,
-    doctrine: draft.orbitalDoctrine,
-    seed: assaultForecastSeed(draft.planetId, draft.cycle),
-    samples: BATTLE_REPORT_FORECAST_SAMPLES,
-  })
-  return {
-    successChance: forecast.successChance,
-    expectedLosses: fleetToShipCounts(forecast.expectedLosses),
-  }
-}
-
 function commitMandateReport(
   state: GameState & { pendingAssaultDraft: AssaultBattleDraft | null },
   planetId: string,
@@ -279,12 +250,8 @@ function commitMandateReport(
   if (!draft || draft.planetId !== planetId) {
     return { battleReports: state.battleReports, report: null, draft: null }
   }
-  const draftWithForecast: AssaultBattleDraft = {
-    ...draft,
-    forecast: draft.forecast ?? assaultForecastSnapshotForDraft(state, draft),
-  }
   const report = buildMandateAssaultReport({
-    draft: draftWithForecast,
+    draft,
     playerFleetAfter: params.playerFleetAfter,
     veterancyXpAfter: params.veterancyXpAfter,
     outcome: params.outcome,
@@ -339,6 +306,7 @@ interface GameActions {
     orbitalDoctrine?: OrbitalDoctrine
   ) => void
   noteGroundBattleStarted: (defenderLegions: number) => void
+  setCachedAssaultForecast: (planetId: string, snapshot: BattleForecastSnapshot) => void
   cancelOrbitalApproach: () => void
   cancelOrbitalApproachAfterAnnihilation: (planetName: string) => void
   stabilizeOccupation: (planetId: string) => void
@@ -363,6 +331,8 @@ interface SessionUIState {
   paused: boolean
   /** In-progress mandate assault telemetry for the next battle report. */
   pendingAssaultDraft: AssaultBattleDraft | null
+  /** Last assault-forecast panel numbers for the selected target (UI session only). */
+  cachedAssaultForecast: { planetId: string; snapshot: BattleForecastSnapshot } | null
 }
 
 type GameStore = GameState & GameActions & SessionUIState
@@ -426,6 +396,7 @@ export const useGameStore = create<GameStore>()(
       lastSavedAtMs: null,
       paused: false,
       pendingAssaultDraft: null,
+      cachedAssaultForecast: null,
 
       selectPlanet: (planetId) => {
         const planet = get().planets.find((p) => p.id === planetId)
@@ -624,6 +595,11 @@ export const useGameStore = create<GameStore>()(
 
         const wearinessLaunch = applyAssaultLaunchWeariness(state)
 
+        const forecastFromUi =
+          state.cachedAssaultForecast?.planetId === planetId
+            ? state.cachedAssaultForecast.snapshot
+            : undefined
+
         const pendingAssaultDraft: AssaultBattleDraft = {
           planetId,
           planetName: target.name,
@@ -637,6 +613,7 @@ export const useGameStore = create<GameStore>()(
           defenseGridLevel: resolvePlanetDefenseGrid(target),
           garrisonLevel: resolvePlanetGarrison(target),
           orbitalDoctrine: suggestedDoctrine,
+          forecast: forecastFromUi,
         }
 
         set({
@@ -725,6 +702,10 @@ export const useGameStore = create<GameStore>()(
             defenderLegionsBefore: defenderLegions,
           },
         })
+      },
+
+      setCachedAssaultForecast: (planetId, snapshot) => {
+        set({ cachedAssaultForecast: { planetId, snapshot } })
       },
 
       cancelOrbitalApproach: () => {
@@ -1559,17 +1540,24 @@ export const useGameStore = create<GameStore>()(
           battleReports = appendBattleReport(battleReports, report)
           raidReportByPlanet.set(resolution.planetId, report.id)
         }
-        if (raids.events.length > 0) {
+        if (raids.events.length > 0 && raids.raidResolutions.length > 0) {
+          const reportIdByPlanetName = new Map(
+            raids.raidResolutions.map((resolution) => [
+              resolution.planetName,
+              raidReportByPlanet.get(resolution.planetId),
+            ])
+          )
           const taggedRaidEvents = raids.events.map((event) => {
-            for (const resolution of raids.raidResolutions) {
-              if (event.message.includes(resolution.planetName)) {
-                const reportId = raidReportByPlanet.get(resolution.planetId)
-                if (reportId) return { ...event, battleReportId: reportId }
+            for (const [planetName, reportId] of reportIdByPlanetName) {
+              if (reportId && event.message.includes(planetName)) {
+                return { ...event, battleReportId: reportId }
               }
             }
             return event
           })
           events = [...taggedRaidEvents, ...events].slice(0, 50)
+        } else if (raids.events.length > 0) {
+          events = [...raids.events, ...events].slice(0, 50)
         }
         for (let breach = 0; breach < raids.breachedCount; breach++) {
           const raidWeariness = applyRaidBreachWeariness({
@@ -1677,7 +1665,13 @@ export const useGameStore = create<GameStore>()(
       },
 
       resetGame: () =>
-        set({ ...createInitialState(), lastSavedAtMs: null, paused: false, pendingAssaultDraft: null }),
+        set({
+          ...createInitialState(),
+          lastSavedAtMs: null,
+          paused: false,
+          pendingAssaultDraft: null,
+          cachedAssaultForecast: null,
+        }),
 
       setEmpireName: (name) => set({ empireName: name }),
 

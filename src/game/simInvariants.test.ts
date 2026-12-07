@@ -38,7 +38,7 @@ describe('simulation invariants (seeded chaos player)', () => {
   })
 
   for (const seed of SIM_INVARIANT_SEEDS) {
-    it(`seed ${seed} stays healthy for ${SIM_INVARIANT_CYCLES} mandate cycles`, { timeout: 60_000 }, () => {
+    it(`seed ${seed} stays healthy for ${SIM_INVARIANT_CYCLES} mandate cycles`, () => {
       const rng = new SeededRng(seed)
 
       runWithSeededRandom(rng, () => {
