@@ -11,6 +11,9 @@ import { DEFAULT_FLEET_BATTLE_DOCTRINE } from './doctrine'
 import { DEFAULT_FLEET_BATTLE_XP } from './veterancy'
 import { DEFAULT_IMPERIAL_EDICT } from './edicts'
 import { DEFAULT_TITHE_RATE } from './tithe'
+import { buildEconomyLedger } from './economyLedger'
+import { getTechModifiers } from './research'
+import { initialMerchantGuildForProduction } from './merchantGuild'
 import { createDefaultTradePriceIndices } from './tradeExchange'
 import { FOUNDING_SYSTEM_ID, createInitialStarSystems } from './starSystems'
 import { createEmptyLedgerHistory } from './ledgerHistory'
@@ -40,6 +43,24 @@ export function createInitialState(): GameState {
     createEnemyPlanet({ ...template, systemId: FOUNDING_SYSTEM_ID })
   )
 
+  const planets = [homePlanet, ...enemyPlanets]
+  const resources = {
+    minerals: 100,
+    energy: 50,
+    food: 30,
+    credits: 10,
+    alloys: 0,
+  }
+  const tradePriceIndices = createDefaultTradePriceIndices()
+  const openingLedger = buildEconomyLedger(
+    planets,
+    getTechModifiers([]),
+    DEFAULT_TITHE_RATE,
+    DEFAULT_IMPERIAL_EDICT,
+    resources,
+    null
+  )
+
   return {
     empireName: LORE.empireDefaultName,
     fleetBattleDoctrine: DEFAULT_FLEET_BATTLE_DOCTRINE,
@@ -54,17 +75,11 @@ export function createInitialState(): GameState {
     treasuryDefaultContentmentCycles: 0,
     warWeariness: 0,
     warWearinessQuietCycles: 0,
-    tradePriceIndices: createDefaultTradePriceIndices(),
+    tradePriceIndices,
     tickCount: 0,
     ledgerHistory: createEmptyLedgerHistory(),
-    resources: {
-      minerals: 100,
-      energy: 50,
-      food: 30,
-      credits: 10,
-      alloys: 0,
-    },
-    planets: [homePlanet, ...enemyPlanets],
+    resources,
+    planets,
     fleet: {
       scout: 2,
       frigate: 0,
@@ -104,5 +119,9 @@ export function createInitialState(): GameState {
     stellarMapView: 'galaxy',
     victoryBannerDismissed: false,
     strategicReserveFloors: { ...DEFAULT_STRATEGIC_RESERVE_FLOORS },
+    merchantGuild: initialMerchantGuildForProduction(
+      openingLedger.cycle.production,
+      tradePriceIndices
+    ),
   }
 }

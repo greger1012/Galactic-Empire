@@ -31,6 +31,11 @@ import {
 import { createEmptyLedgerHistory, normalizeLedgerHistory } from './ledgerHistory'
 import { normalizeShipyardBuild } from './shipyardQueue'
 import {
+  createDefaultMerchantGuild,
+  normalizeMerchantGuild,
+  validateMerchantGuild,
+} from './merchantGuild'
+import {
   DEFAULT_STRATEGIC_RESERVE_FLOORS,
   normalizeStrategicReserveFloors,
   validateStrategicReserveFloors,
@@ -38,7 +43,7 @@ import {
 import type { GameState, Planet, Resources } from './types'
 
 export const SAVE_FILE_FORMAT = 'galactic-empire-save'
-export const SAVE_FILE_VERSION = 8
+export const SAVE_FILE_VERSION = 9
 export const SAVE_STORAGE_KEY = 'galactic-empire-save-v2'
 
 /** Upper bound for manual import to avoid freezing the UI on hostile files. */
@@ -84,6 +89,8 @@ export type PersistedGameState = Pick<
 > & {
   /** Present from save v8 onward; older archives omit this field. */
   strategicReserveFloors?: Resources
+  /** Present from save v9 onward; older archives omit this field. */
+  merchantGuild?: GameState['merchantGuild']
 }
 
 export interface MandateSaveFile {
@@ -253,6 +260,13 @@ export function validatePersistedState(value: unknown): { ok: true; state: Persi
   ) {
     return { ok: false, error: 'Save file has invalid strategic reserve floors.' }
   }
+  if (
+    'merchantGuild' in value &&
+    value.merchantGuild !== undefined &&
+    !validateMerchantGuild(value.merchantGuild)
+  ) {
+    return { ok: false, error: 'Save file has invalid merchant guild contracts.' }
+  }
 
   return { ok: true, state: value as PersistedGameState }
 }
@@ -362,15 +376,21 @@ export function extractPersistedState(state: GameState) {
     stellarMapView: state.stellarMapView,
     victoryBannerDismissed: state.victoryBannerDismissed,
     strategicReserveFloors: state.strategicReserveFloors,
+    merchantGuild: state.merchantGuild,
   }
 }
 
-/** Version 8 adds strategic reserve floors (default all lanes off). */
+/** Version 8 adds strategic reserve floors; v9 adds merchant guild state. */
 export function migrateMandateSaveFile(file: MandateSaveFile): MandateSaveFile {
   const floors =
     file.version < 8
       ? { ...DEFAULT_STRATEGIC_RESERVE_FLOORS }
       : normalizeStrategicReserveFloors(file.state.strategicReserveFloors)
+
+  const guild =
+    file.version < 9
+      ? createDefaultMerchantGuild()
+      : normalizeMerchantGuild(file.state.merchantGuild)
 
   return {
     ...file,
@@ -378,6 +398,7 @@ export function migrateMandateSaveFile(file: MandateSaveFile): MandateSaveFile {
     state: {
       ...file.state,
       strategicReserveFloors: floors,
+      merchantGuild: guild,
     },
   }
 }
@@ -482,6 +503,7 @@ export function mergePersistedSave(
     strategicReserveFloors: normalizeStrategicReserveFloors(
       saved.strategicReserveFloors ?? current.strategicReserveFloors
     ),
+    merchantGuild: normalizeMerchantGuild(saved.merchantGuild ?? current.merchantGuild),
   }
 }
 

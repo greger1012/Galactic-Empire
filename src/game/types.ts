@@ -4,6 +4,7 @@ import type { ShipyardBuildState } from './shipyardQueue'
 import type { ImperialEdict } from './edicts'
 import type { TitheRate } from './tithe'
 import type { TreasuryActiveLoan } from './treasuryLoans'
+import type { MerchantGuildState } from './merchantGuild'
 import type { TradePriceIndices } from './tradeExchange'
 
 export type ResourceType = 'minerals' | 'energy' | 'food' | 'credits' | 'alloys'
@@ -246,4 +247,6 @@ export interface GameState {
   victoryBannerDismissed: boolean
   /** Minimum stockpile per resource; 0 disables the reserve lane. */
   strategicReserveFloors: Resources
+  /** Opt-in Merchant Guild delivery contracts. */
+  merchantGuild: MerchantGuildState
 }

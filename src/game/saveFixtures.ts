@@ -13,6 +13,7 @@ import {
   makeResources,
   playerPlanetWithBuildings,
 } from './testFixtures'
+import { createDefaultMerchantGuild } from './merchantGuild'
 import { DEFAULT_STRATEGIC_RESERVE_FLOORS } from './strategicReserves'
 import type { MandateSaveFile, PersistedGameState } from './saveFile'
 import { SAVE_FILE_FORMAT } from './saveFile'
@@ -336,7 +337,7 @@ export function buildV7MidGameFixture(): MandateSaveFile {
   })
 }
 
-/** Version 8 mid-game with ledger samples — current full envelope. */
+/** Version 8 mid-game with ledger samples — last envelope before merchant guild. */
 export function buildV8MidGameFixture(): MandateSaveFile {
   const v7 = buildV7MidGameFixture()
   return {
@@ -345,6 +346,19 @@ export function buildV8MidGameFixture(): MandateSaveFile {
     state: {
       ...v7.state,
       strategicReserveFloors: { ...DEFAULT_STRATEGIC_RESERVE_FLOORS },
+    },
+  }
+}
+
+/** Version 9 mid-game — current full envelope. */
+export function buildV9MidGameFixture(): MandateSaveFile {
+  const v8 = buildV8MidGameFixture()
+  return {
+    ...v8,
+    version: 9,
+    state: {
+      ...v8.state,
+      merchantGuild: createDefaultMerchantGuild(),
     },
   }
 }

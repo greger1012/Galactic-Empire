@@ -3341,5 +3341,38 @@
     "food": 0,
     "credits": 0,
     "alloys": 0
+  },
+  "merchantGuild": {
+    "offers": [
+      {
+        "id": "guild-40-0",
+        "resource": "minerals",
+        "quantity": 1275,
+        "deadlineCycles": 8,
+        "rewardKind": "credits",
+        "rewardAmount": 2489,
+        "depositCredits": 164
+      },
+      {
+        "id": "guild-40-1",
+        "resource": "energy",
+        "quantity": 1075,
+        "deadlineCycles": 6,
+        "rewardKind": "credits",
+        "rewardAmount": 3147,
+        "depositCredits": 207
+      },
+      {
+        "id": "guild-40-2",
+        "resource": "food",
+        "quantity": 850,
+        "deadlineCycles": 6,
+        "rewardKind": "credits",
+        "rewardAmount": 1660,
+        "depositCredits": 109
+      }
+    ],
+    "active": [],
+    "cyclesUntilRefresh": 5
   }
 }
