@@ -22,6 +22,10 @@ test('imperial ledger shows home world and empire totals', async ({ page }) => {
   await expect(page.getByTestId('imperial-ledger-forecast')).toBeVisible()
   await expect(page.getByTestId('imperial-ledger-forecast-row-food')).toBeVisible()
 
+  await expect(page.getByTestId('imperial-ledger-resource-flows')).toBeVisible()
+  await expect(page.getByTestId('imperial-ledger-resource-flows-minerals')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Resource flows' })).toBeVisible()
+
   await expect(page.getByTestId('imperial-ledger-history-empty')).toBeVisible()
 
   await page.keyboard.press('Escape')

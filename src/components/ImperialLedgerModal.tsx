@@ -13,6 +13,7 @@ import {
 import type { ProductionRates, ResourceType } from '../game/types'
 import { useGameStore } from '../store/gameStore'
 import { ImperialLedgerHistorySection } from './ImperialLedgerHistorySection'
+import { ImperialLedgerResourceFlowsSection } from './ImperialLedgerResourceFlowsSection'
 import { TreasuryLoansPanel } from './TreasuryLoansPanel'
 
 const RESOURCE_SHORT: Record<ResourceType, string> = {
@@ -398,6 +399,16 @@ export function ImperialLedgerModal({ onClose, restoreFocusRef }: ImperialLedger
         </section>
 
         <ImperialLedgerHistorySection history={ledgerHistory ?? createEmptyLedgerHistory()} />
+
+        <ImperialLedgerResourceFlowsSection
+          planets={planets}
+          researched={researched}
+          titheRate={titheRate}
+          imperialEdict={imperialEdict}
+          stockpile={resources}
+          treasuryLoan={treasuryLoan ?? null}
+          contentmentOptions={{ warWeariness, treasuryDefaultContentmentCycles }}
+        />
 
         <div className="imperial-ledger-table-wrap">
           <table className="imperial-ledger-table">
