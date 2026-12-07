@@ -27,6 +27,7 @@ import { isStockpileBelowReserve } from '../game/strategicReserves'
 import type { ResourceType } from '../game/types'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ImperialLedgerModal } from './ImperialLedgerModal'
+import { FleetsRosterModal } from './FleetsRosterModal'
 import { WorldsRosterModal } from './WorldsRosterModal'
 import { LastSavedIndicator } from './LastSavedIndicator'
 import { MandateSaveControls } from './MandateSaveControls'
@@ -71,15 +72,23 @@ export function ResourceBar() {
   const [showNewMandateConfirm, setShowNewMandateConfirm] = useState(false)
   const [showImperialLedger, setShowImperialLedger] = useState(false)
   const [showWorldsRoster, setShowWorldsRoster] = useState(false)
+  const [showFleetsRoster, setShowFleetsRoster] = useState(false)
   const imperialLedgerOpenRef = useRef<HTMLButtonElement>(null)
   const worldsRosterOpenRef = useRef<HTMLButtonElement>(null)
-  const { openShortcuts, registerWorldsRosterOpener } = useKeyboardShortcuts()
+  const fleetsRosterOpenRef = useRef<HTMLButtonElement>(null)
+  const { openShortcuts, registerFleetsRosterOpener, registerWorldsRosterOpener } =
+    useKeyboardShortcuts()
   const openWorldsRoster = useCallback(() => setShowWorldsRoster(true), [])
+  const openFleetsRoster = useCallback(() => setShowFleetsRoster(true), [])
 
   useEffect(() => {
     registerWorldsRosterOpener(openWorldsRoster)
     return () => registerWorldsRosterOpener(null)
   }, [openWorldsRoster, registerWorldsRosterOpener])
+  useEffect(() => {
+    registerFleetsRosterOpener(openFleetsRoster)
+    return () => registerFleetsRosterOpener(null)
+  }, [openFleetsRoster, registerFleetsRosterOpener])
   const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
   const clockPaused = useGameStore((s) => s.paused)
   const togglePause = useGameStore((s) => s.togglePause)
@@ -245,6 +254,17 @@ export function ResourceBar() {
         >
           Worlds roster
         </button>
+        <button
+          ref={fleetsRosterOpenRef}
+          type="button"
+          className="btn btn-ghost"
+          data-testid="fleets-roster-open"
+          onClick={() => setShowFleetsRoster(true)}
+          aria-haspopup="dialog"
+          title="Empire fleets roster (R)"
+        >
+          Fleets roster
+        </button>
         <MandateSaveControls />
         <button
           type="button"
@@ -285,6 +305,13 @@ export function ResourceBar() {
           onClose={() => setShowWorldsRoster(false)}
           restoreFocusRef={worldsRosterOpenRef}
           onSelectPlanet={selectPlanet}
+        />
+      )}
+      {showFleetsRoster && (
+        <FleetsRosterModal
+          onClose={() => setShowFleetsRoster(false)}
+          restoreFocusRef={fleetsRosterOpenRef}
+          onSelectFleet={(_fleetId, locationPlanetId) => selectPlanet(locationPlanetId)}
         />
       )}
       {showNewMandateConfirm && (

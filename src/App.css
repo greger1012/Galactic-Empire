@@ -4343,6 +4343,56 @@
   color: var(--text-muted, rgba(255, 255, 255, 0.45));
 }
 
+.fleets-roster-header.imperial-ledger-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+}
+
+.fleets-roster-close {
+  margin-inline-start: auto;
+}
+
+.fleets-roster-table-wrap {
+  max-height: min(70vh, 36rem);
+}
+
+.fleets-roster-sort-button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: inherit;
+  width: 100%;
+}
+
+.fleets-roster-th--numeric .fleets-roster-sort-button,
+.fleets-roster-td--numeric {
+  text-align: right;
+}
+
+.fleets-roster-row {
+  cursor: pointer;
+}
+
+.fleets-roster-row:focus {
+  outline: 2px solid var(--focus-ring, #8ec8ff);
+  outline-offset: -2px;
+}
+
+.fleets-roster-composition-cell {
+  font-size: 0.85rem;
+  max-width: 14rem;
+}
+
+.fleets-roster-empty {
+  margin: 1rem 0;
+  color: var(--text-muted, rgba(255, 255, 255, 0.65));
+}
+
 /* Responsive */
 @media (max-width: 1280px) {
   .resource-bar {

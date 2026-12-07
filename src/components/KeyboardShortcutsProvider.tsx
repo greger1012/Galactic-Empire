@@ -21,6 +21,7 @@ import { KeyboardShortcutsOverlay } from './KeyboardShortcutsOverlay'
 type KeyboardShortcutsContextValue = {
   openShortcuts: () => void
   registerWorldsRosterOpener: (opener: (() => void) | null) => void
+  registerFleetsRosterOpener: (opener: (() => void) | null) => void
 }
 
 const KeyboardShortcutsContext = createContext<KeyboardShortcutsContextValue | null>(null)
@@ -36,6 +37,7 @@ export function useKeyboardShortcuts(): KeyboardShortcutsContextValue {
 export function KeyboardShortcutsProvider({ children }: { children: ReactNode }) {
   const [helpOpen, setHelpOpen] = useState(false)
   const worldsRosterOpenerRef = useRef<(() => void) | null>(null)
+  const fleetsRosterOpenerRef = useRef<(() => void) | null>(null)
   const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
   const combatOpen = useBattleStore(
     (s) => (s.battle?.active ?? false) || (s.orbital?.active ?? false),
@@ -45,6 +47,9 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
   const closeShortcuts = useCallback(() => setHelpOpen(false), [])
   const registerWorldsRosterOpener = useCallback((opener: (() => void) | null) => {
     worldsRosterOpenerRef.current = opener
+  }, [])
+  const registerFleetsRosterOpener = useCallback((opener: (() => void) | null) => {
+    fleetsRosterOpenerRef.current = opener
   }, [])
 
   useEffect(() => {
@@ -81,6 +86,11 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
         worldsRosterOpenerRef.current?.()
         return
       }
+      if (action.type === 'open-fleets-roster') {
+        event.preventDefault()
+        fleetsRosterOpenerRef.current?.()
+        return
+      }
       if (action.type === 'focus-panel') {
         event.preventDefault()
         scrollToPanelShortcut(action.digit)
@@ -92,8 +102,8 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
   }, [closeShortcuts, combatOpen, helpOpen, openShortcuts, tutorialCompleted])
 
   const contextValue = useMemo(
-    () => ({ openShortcuts, registerWorldsRosterOpener }),
-    [openShortcuts, registerWorldsRosterOpener]
+    () => ({ openShortcuts, registerWorldsRosterOpener, registerFleetsRosterOpener }),
+    [openShortcuts, registerFleetsRosterOpener, registerWorldsRosterOpener]
   )
 
   return (
