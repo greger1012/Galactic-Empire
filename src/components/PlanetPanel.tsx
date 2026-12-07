@@ -71,6 +71,10 @@ import {
   resolvePlanetGarrison,
   resolvePlanetInsurrection,
 } from '../game/insurrection'
+import {
+  formatReserveSpendWarnings,
+  getReserveSpendWarnings,
+} from '../game/strategicReserves'
 import type { BuildingType, ResourceType } from '../game/types'
 import {
   useFoundryInputRatio,
@@ -120,6 +124,7 @@ export function PlanetPanel() {
     [planets, selectedPlanetId]
   )
   const resources = useGameStore((s) => s.resources)
+  const strategicReserveFloors = useGameStore((s) => s.strategicReserveFloors)
   const upgradeBuilding = useGameStore((s) => s.upgradeBuilding)
   const stabilizeOccupation = useGameStore((s) => s.stabilizeOccupation)
   const raiseGarrison = useGameStore((s) => s.raiseGarrison)
@@ -288,6 +293,11 @@ export function PlanetPanel() {
                   ? getGreatWorkStartBlockReason(planet, resources, id)
                   : 'This world already hosts or is building a great work.'
                 const disabled = blockReason != null
+                const reserveHint = disabled
+                  ? ''
+                  : formatReserveSpendWarnings(
+                      getReserveSpendWarnings(resources, def.cost, strategicReserveFloors)
+                    )
                 const hintId = `great-work-${id}-hint`
                 return (
                   <li key={id} className="planet-great-work-option">
@@ -316,6 +326,15 @@ export function PlanetPanel() {
                     {disabled && blockReason && (
                       <p className="planet-great-work-block" id={hintId}>
                         {blockReason}
+                      </p>
+                    )}
+                    {reserveHint && (
+                      <p
+                        className="cost-shortfall planet-great-work-reserve"
+                        data-testid={`great-work-reserve-${id}`}
+                        role="status"
+                      >
+                        {reserveHint}
                       </p>
                     )}
                   </li>
@@ -717,6 +736,7 @@ export function PlanetPanel() {
                       cost={cost}
                       resources={resources}
                       ratesPerCycle={rates}
+                      strategicReserveFloors={strategicReserveFloors}
                       onClick={() => upgradeBuilding(planet.id, type)}
                       label="Upgrade"
                     />

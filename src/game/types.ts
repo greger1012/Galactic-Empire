@@ -244,4 +244,6 @@ export interface GameState {
   selectedSystemId: string
   stellarMapView: StellarMapView
   victoryBannerDismissed: boolean
+  /** Minimum stockpile per resource; 0 disables the reserve lane. */
+  strategicReserveFloors: Resources
 }

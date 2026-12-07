@@ -111,6 +111,8 @@ export function ImperialLedgerModal({ onClose, restoreFocusRef }: ImperialLedger
   const warWeariness = useGameStore((s) => s.warWeariness)
   const ledgerHistory = useGameStore((s) => s.ledgerHistory)
   const treasuryDefaultContentmentCycles = useGameStore((s) => s.treasuryDefaultContentmentCycles)
+  const strategicReserveFloors = useGameStore((s) => s.strategicReserveFloors)
+  const setStrategicReserveFloor = useGameStore((s) => s.setStrategicReserveFloor)
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
   const mods = useMemo(() => getTechModifiers(researched), [researched])
@@ -138,8 +140,9 @@ export function ImperialLedgerModal({ onClose, restoreFocusRef }: ImperialLedger
         mods,
         titheRate,
         imperialEdict,
+        strategicReserveFloors,
       }),
-    [planets, resources, treasuryLoan, mods, titheRate, imperialEdict]
+    [planets, resources, treasuryLoan, mods, titheRate, imperialEdict, strategicReserveFloors]
   )
 
   useEffect(() => {
@@ -273,6 +276,41 @@ export function ImperialLedgerModal({ onClose, restoreFocusRef }: ImperialLedger
         <TreasuryLoansPanel />
 
         <section
+          className="imperial-ledger-reserves"
+          aria-labelledby="imperial-ledger-reserves-title"
+          data-testid="imperial-ledger-reserves"
+        >
+          <h3 id="imperial-ledger-reserves-title">Strategic reserves</h3>
+          <p className="imperial-ledger-reserves-note">
+            Set a floor per stockpile lane (0 turns advisories off). Spending warnings never block
+            actions.
+          </p>
+          <ul className="imperial-ledger-reserves-list">
+            {LEDGER_RESOURCES.map((resource) => (
+              <li key={resource} className="imperial-ledger-reserves-item">
+                <label htmlFor={`imperial-ledger-reserve-${resource}`}>
+                  <span aria-hidden="true">{RESOURCE_ICONS[resource]}</span>{' '}
+                  {LORE.resourceLabels[resource]}
+                </label>
+                <input
+                  id={`imperial-ledger-reserve-${resource}`}
+                  type="number"
+                  className="imperial-ledger-reserve-input"
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  value={strategicReserveFloors[resource]}
+                  onChange={(event) =>
+                    setStrategicReserveFloor(resource, Number(event.target.value))
+                  }
+                  data-testid={`imperial-ledger-reserve-${resource}`}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section
           className="imperial-ledger-forecast"
           aria-labelledby="imperial-ledger-forecast-title"
           data-testid="imperial-ledger-forecast"
@@ -309,6 +347,9 @@ export function ImperialLedgerModal({ onClose, restoreFocusRef }: ImperialLedger
                     forecastSnapshotAt(stockpileForecast, STOCKPILE_FORECAST_CYCLES)
                       ?.stockpile[resource] ?? now
                   const runway = stockpileForecast.warnings.find((w) => w.resource === resource)
+                  const belowReserveNow =
+                    (strategicReserveFloors[resource] ?? 0) > 0 &&
+                    now < (strategicReserveFloors[resource] ?? 0)
                   const peak = Math.max(
                     now,
                     at5,
@@ -320,7 +361,11 @@ export function ImperialLedgerModal({ onClose, restoreFocusRef }: ImperialLedger
                     <tr
                       key={resource}
                       data-testid={`imperial-ledger-forecast-row-${resource}`}
-                      className={runway ? 'imperial-ledger-forecast-row--warn' : undefined}
+                      className={
+                        runway || belowReserveNow
+                          ? 'imperial-ledger-forecast-row--warn'
+                          : undefined
+                      }
                     >
                       <th scope="row">
                         <span aria-hidden="true">{RESOURCE_ICONS[resource]}</span>{' '}

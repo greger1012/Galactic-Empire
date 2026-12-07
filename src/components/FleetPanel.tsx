@@ -41,6 +41,7 @@ export function FleetPanel() {
   const refitAlloyPlating = useGameStore((s) => s.refitAlloyPlating)
   const alloyPlatingCost = useMemo(() => getAlloyPlatingCost(), [])
   const resources = useGameStore((s) => s.resources)
+  const strategicReserveFloors = useGameStore((s) => s.strategicReserveFloors)
   const productionRates = useProductionRates()
   const planets = useGameStore((s) => s.planets)
   const selectedPlanetId = useGameStore((s) => s.selectedPlanetId)
@@ -142,6 +143,7 @@ export function FleetPanel() {
             cost={alloyPlatingCost}
             resources={resources}
             ratesPerCycle={productionRates}
+            strategicReserveFloors={strategicReserveFloors}
             onClick={refitAlloyPlating}
             label="Refit armada"
           />
@@ -313,6 +315,7 @@ export function FleetPanel() {
                   cost={cost}
                   resources={resources}
                   ratesPerCycle={productionRates}
+                  strategicReserveFloors={strategicReserveFloors}
                   blockHint={blockHint}
                   onClick={() => buildShip(type)}
                   label={shipyardBuild.current || shipyardBuild.pendingStart ? 'Queue' : 'Commission'}

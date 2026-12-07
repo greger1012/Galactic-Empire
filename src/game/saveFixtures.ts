@@ -13,6 +13,7 @@ import {
   makeResources,
   playerPlanetWithBuildings,
 } from './testFixtures'
+import { DEFAULT_STRATEGIC_RESERVE_FLOORS } from './strategicReserves'
 import type { MandateSaveFile, PersistedGameState } from './saveFile'
 import { SAVE_FILE_FORMAT } from './saveFile'
 import type { Planet } from './types'
@@ -124,10 +125,10 @@ function midV2State(): PersistedGameState {
   }
 }
 
-/** Historic save envelopes v1–v6 using shapes from migration code and version bumps. */
+/** Historic save envelopes v1–v7 using shapes from migration code and version bumps. */
 export function buildHistoricSaveFixture(version: number, kind: HistoricSaveKind): MandateSaveFile {
-  if (version < 1 || version > 6) {
-    throw new Error(`fixture version must be 1–6, got ${version}`)
+  if (version < 1 || version > 7) {
+    throw new Error(`fixture version must be 1–7, got ${version}`)
   }
 
   const home = legacyHomePlanet()
@@ -276,31 +277,48 @@ export function buildHistoricSaveFixture(version: number, kind: HistoricSaveKind
     } as unknown as PersistedGameState)
   }
 
-  // version 6
-  const base = midV2State()
-  const { ledgerHistory: _l, ...rest } = base
-  void _l
-  if (kind === 'minimal') {
+  if (version === 6) {
+    const base = midV2State()
+    const { ledgerHistory: _l, strategicReserveFloors: _sr, ...rest } = base
+    void _l
+    void _sr
+    if (kind === 'minimal') {
+      return baseEnvelope(6, {
+        ...rest,
+        warWeariness: 0,
+        warWearinessQuietCycles: 0,
+      } as PersistedGameState)
+    }
     return baseEnvelope(6, {
       ...rest,
+      warWeariness: 28,
+      warWearinessQuietCycles: 6,
+      treasuryLoan: createActiveLoan(computeLoanOffer(1000)),
+      shipyardBuild: {
+        current: null,
+        queue: [],
+        pendingStart: null,
+      },
+    } as unknown as PersistedGameState)
+  }
+
+  // version 7 — ledger history; strategic reserves added in v8
+  const baseV6Mid = midV2State()
+  const { strategicReserveFloors: _sr, ...baseV6WithoutReserves } = baseV6Mid
+  void _sr
+  if (kind === 'minimal') {
+    const { ledgerHistory: _l, ...restV7 } = baseV6WithoutReserves
+    void _l
+    return baseEnvelope(7, {
+      ...restV7,
       warWeariness: 0,
       warWearinessQuietCycles: 0,
     } as PersistedGameState)
   }
-  return baseEnvelope(6, {
-    ...rest,
-    warWeariness: 28,
-    warWearinessQuietCycles: 6,
-    treasuryLoan: createActiveLoan(computeLoanOffer(1000)),
-    shipyardBuild: {
-      current: null,
-      queue: [],
-      pendingStart: null,
-    },
-  } as unknown as PersistedGameState)
+  return buildV7MidGameFixture()
 }
 
-/** Version 7 mid-game with ledger samples — current full envelope. */
+/** Version 7 mid-game with ledger samples — last envelope before strategic reserves. */
 export function buildV7MidGameFixture(): MandateSaveFile {
   let history = createEmptyLedgerHistory()
   history = recordLedgerHistorySample(history, {
@@ -308,11 +326,25 @@ export function buildV7MidGameFixture(): MandateSaveFile {
     planets: createInitialState().planets,
     warWeariness: 3,
   })
-  const state = midV2State()
+  const { strategicReserveFloors: _sr, ...state } = midV2State()
+  void _sr
   return baseEnvelope(7, {
     ...state,
     ledgerHistory: history,
     fleetBattleDoctrine: DEFAULT_FLEET_BATTLE_DOCTRINE,
     titheRate: DEFAULT_TITHE_RATE,
   })
+}
+
+/** Version 8 mid-game with ledger samples — current full envelope. */
+export function buildV8MidGameFixture(): MandateSaveFile {
+  const v7 = buildV7MidGameFixture()
+  return {
+    ...v7,
+    version: 8,
+    state: {
+      ...v7.state,
+      strategicReserveFloors: { ...DEFAULT_STRATEGIC_RESERVE_FLOORS },
+    },
+  }
 }

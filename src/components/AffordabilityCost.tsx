@@ -5,6 +5,12 @@ import {
   getResourceShortfalls,
   isAffordable,
 } from '../game/affordability'
+import {
+  DEFAULT_STRATEGIC_RESERVE_FLOORS,
+  appendReserveSpendHint,
+  formatReserveSpendWarnings,
+  getReserveSpendWarnings,
+} from '../game/strategicReserves'
 import type { ProductionRates, ResourceType, Resources } from '../game/types'
 
 const RESOURCE_ICONS: Record<ResourceType, string> = {
@@ -18,18 +24,24 @@ const RESOURCE_ICONS: Record<ResourceType, string> = {
 export function useResourceAffordability(
   current: Resources,
   cost: Resources,
-  ratesPerCycle?: ProductionRates
+  ratesPerCycle?: ProductionRates,
+  strategicReserveFloors: Resources = DEFAULT_STRATEGIC_RESERVE_FLOORS
 ) {
   return useMemo(() => {
     const shortfalls = getResourceShortfalls(current, cost)
-    const hint = formatAffordabilityHint(current, cost, ratesPerCycle)
+    const affordabilityHint = formatAffordabilityHint(current, cost, ratesPerCycle)
+    const reserveHint = formatReserveSpendWarnings(
+      getReserveSpendWarnings(current, cost, strategicReserveFloors)
+    )
+    const hint = appendReserveSpendHint(affordabilityHint, reserveHint)
     const shortResources = new Set(shortfalls.map((s) => s.resource))
     return {
       affordable: isAffordable(current, cost),
       hint,
+      reserveHint,
       shortResources,
     }
-  }, [current, cost, ratesPerCycle])
+  }, [current, cost, ratesPerCycle, strategicReserveFloors])
 }
 
 export function ResourceCostLine({
@@ -82,6 +94,7 @@ export function AffordabilityCostButton({
   onClick,
   label,
   children,
+  strategicReserveFloors = DEFAULT_STRATEGIC_RESERVE_FLOORS,
 }: {
   cost: Resources
   resources: Resources
@@ -93,14 +106,16 @@ export function AffordabilityCostButton({
   onClick: () => void
   label: string
   children?: ReactNode
+  strategicReserveFloors?: Resources
 }) {
   const hintId = useId()
-  const { affordable, hint, shortResources } = useResourceAffordability(
+  const { affordable, hint, reserveHint, shortResources } = useResourceAffordability(
     resources,
     cost,
-    ratesPerCycle
+    ratesPerCycle,
+    strategicReserveFloors
   )
-  const displayHint = blockHint || hint
+  const displayHint = blockHint ? appendReserveSpendHint(blockHint, reserveHint) : hint
   const a11y = affordButtonA11y(displayHint, hintId)
   const blocked = Boolean(blockHint)
   const isDisabled = disabled ?? (blocked || !affordable)

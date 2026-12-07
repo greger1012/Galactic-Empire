@@ -23,6 +23,7 @@ import {
 } from '../game/warWeariness'
 import { getActiveStarSystemLabel } from '../game/galacticMandate'
 import { summarizePlanetTroubleSpots } from '../game/planetAlerts'
+import { isStockpileBelowReserve } from '../game/strategicReserves'
 import type { ResourceType } from '../game/types'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ImperialLedgerModal } from './ImperialLedgerModal'
@@ -43,6 +44,7 @@ const RESOURCE_ICONS: Record<ResourceType, string> = {
 
 export function ResourceBar() {
   const resources = useGameStore((s) => s.resources)
+  const strategicReserveFloors = useGameStore((s) => s.strategicReserveFloors)
   const tickCount = useGameStore((s) => s.tickCount)
   const empireName = useGameStore((s) => s.empireName)
   const resetGame = useGameStore((s) => s.resetGame)
@@ -187,6 +189,7 @@ export function ResourceBar() {
             production={cycleDeltas.production[key]}
             consumption={cycleDeltas.consumption[key]}
             note={key === 'alloys' ? alloyNote : undefined}
+            belowReserve={isStockpileBelowReserve(resources[key], key, strategicReserveFloors)}
           />
         ))}
       </div>

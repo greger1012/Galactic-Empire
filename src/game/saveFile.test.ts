@@ -11,12 +11,15 @@ import { computeLoanOffer, createActiveLoan } from './treasuryLoans'
 import { makeEnemySibling, makeFleet, makeResources, playerPlanetWithBuildings } from './testFixtures'
 import type { PersistedGameState } from './saveFile'
 import { createInitialState } from './initialState'
+import { DEFAULT_STRATEGIC_RESERVE_FLOORS } from './strategicReserves'
+import { buildV7MidGameFixture } from './saveFixtures'
 import {
   SAVE_FILE_FORMAT,
   SAVE_FILE_VERSION,
   buildMandateSaveFile,
   extractPersistedState,
   mergePersistedSave,
+  migrateMandateSaveFile,
   MAX_MANDATE_SAVE_IMPORT_BYTES,
   parseMandateSaveJson,
   validateSave,
@@ -498,5 +501,21 @@ describe('validateSave', () => {
       },
     })
     expect(result.ok).toBe(true)
+  })
+
+  it('migrates version 7 saves to v8 with default reserve floors', () => {
+    const v7 = buildV7MidGameFixture()
+    expect(v7.version).toBe(7)
+    expect(v7.state.strategicReserveFloors).toBeUndefined()
+
+    const migrated = migrateMandateSaveFile(v7)
+    expect(migrated.version).toBe(8)
+    expect(migrated.state.strategicReserveFloors).toEqual(DEFAULT_STRATEGIC_RESERVE_FLOORS)
+
+    const parsed = parseMandateSaveJson(JSON.stringify(v7))
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    expect(parsed.file.version).toBe(SAVE_FILE_VERSION)
+    expect(parsed.file.state.strategicReserveFloors).toEqual(DEFAULT_STRATEGIC_RESERVE_FLOORS)
   })
 })

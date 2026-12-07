@@ -7,7 +7,7 @@ import { createInitialState } from './initialState'
 import { mergePersistedSave, parseMandateSaveJson, validateSave } from './saveFile'
 
 const TICK_CYCLES = 20
-const VERSIONS = [1, 2, 3, 4, 5, 6] as const
+const VERSIONS = [1, 2, 3, 4, 5, 6, 7] as const
 const KINDS: HistoricSaveKind[] = ['minimal', 'mid']
 
 describe('historic save migration chain', () => {

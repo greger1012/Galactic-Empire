@@ -3334,5 +3334,12 @@
     }
   ],
   "selectedSystemId": "founding",
-  "stellarMapView": "galaxy"
+  "stellarMapView": "galaxy",
+  "strategicReserveFloors": {
+    "minerals": 0,
+    "energy": 0,
+    "food": 0,
+    "credits": 0,
+    "alloys": 0
+  }
 }
