@@ -30,11 +30,14 @@ import {
 } from './starSystems'
 import { createEmptyLedgerHistory, normalizeLedgerHistory } from './ledgerHistory'
 import { normalizeShipyardBuild } from './shipyardQueue'
-import type { GameState, Resources } from './types'
+import type { GameState, Planet, Resources } from './types'
 
 export const SAVE_FILE_FORMAT = 'galactic-empire-save'
 export const SAVE_FILE_VERSION = 7
 export const SAVE_STORAGE_KEY = 'galactic-empire-save-v2'
+
+/** Upper bound for manual import to avoid freezing the UI on hostile files. */
+export const MAX_MANDATE_SAVE_IMPORT_BYTES = 8 * 1024 * 1024
 
 export type PersistedGameState = Pick<
   GameState,
@@ -169,7 +172,7 @@ function validateOptionalNumber(record: Record<string, unknown>, key: string): b
   return !(key in record) || (typeof record[key] === 'number' && Number.isFinite(record[key] as number))
 }
 
-function validatePersistedState(value: unknown): { ok: true; state: PersistedGameState } | { ok: false; error: string } {
+export function validatePersistedState(value: unknown): { ok: true; state: PersistedGameState } | { ok: false; error: string } {
   if (!isPlainObject(value)) {
     return { ok: false, error: 'Save file is missing mandate state data.' }
   }
@@ -361,7 +364,7 @@ export function mergePersistedSave(
 ): GameState {
   if (persisted == null) return current
   const saved = persisted
-  let planets = migratePlanetsBorderRaids(
+  const planets: Planet[] = migratePlanetsBorderRaids(
     migratePlanetsInsurrection(
       migratePlanetsGreatWorks(
         migratePlanetsWorldDesignation(
@@ -369,7 +372,20 @@ export function mergePersistedSave(
         )
       )
     )
-  )
+  ).map((planet) => {
+    const template = current.planets.find((candidate) => candidate.id === planet.id)
+    return {
+      ...template,
+      ...planet,
+      buildings: Array.isArray(planet.buildings) ? planet.buildings : (template?.buildings ?? []),
+      type: planet.type ?? template?.type ?? 'terran',
+      population: planet.population ?? template?.population ?? 1000,
+      maxPopulation: planet.maxPopulation ?? template?.maxPopulation ?? 5000,
+      defenseRating: planet.defenseRating ?? template?.defenseRating ?? 15,
+      systemId: (planet.systemId ?? template?.systemId ?? FOUNDING_SYSTEM_ID) as string,
+      name: planet.name ?? template?.name ?? planet.id,
+    } as Planet
+  })
   const starSystems = migrateStarSystemsForSave(saved.starSystems)
   const frontier = mergeFrontierState(saved.frontier)
   let mergedPlanets = planets
@@ -445,6 +461,13 @@ export function buildMandateSaveFile(state: GameState): MandateSaveFile {
 export function parseMandateSaveJson(
   raw: string
 ): { ok: true; file: MandateSaveFile } | { ok: false; error: string } {
+  if (raw.length > MAX_MANDATE_SAVE_IMPORT_BYTES) {
+    return {
+      ok: false,
+      error: `Save file is too large to import (max ${Math.round(MAX_MANDATE_SAVE_IMPORT_BYTES / (1024 * 1024))} MB).`,
+    }
+  }
+
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)

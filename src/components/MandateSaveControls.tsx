@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import { createEvent } from '../game/engine'
+import { MAX_MANDATE_SAVE_IMPORT_BYTES } from '../game/saveFile'
 import { useGameStore } from '../store/gameStore'
 import { ConfirmDialog } from './ConfirmDialog'
 
@@ -10,6 +12,19 @@ export function MandateSaveControls() {
   const [pendingImport, setPendingImport] = useState<string | null>(null)
 
   const onFilePicked = async (file: File) => {
+    if (file.size > MAX_MANDATE_SAVE_IMPORT_BYTES) {
+      useGameStore.setState((s) => ({
+        events: [
+          createEvent(
+            'warning',
+            `Import failed: Save file is too large to import (max ${Math.round(MAX_MANDATE_SAVE_IMPORT_BYTES / (1024 * 1024))} MB).`
+          ),
+          ...s.events.slice(0, 49),
+        ],
+      }))
+      if (inputRef.current) inputRef.current.value = ''
+      return
+    }
     const text = await file.text()
     setPendingImport(text)
     if (inputRef.current) inputRef.current.value = ''

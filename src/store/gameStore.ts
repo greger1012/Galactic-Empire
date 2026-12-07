@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { lazyMandatePersistStorage } from '../game/mandatePersistStorage'
 import { BUILDING_INFO, ENEMY_FACTIONS, PLANET_TYPE_INFO, SHIP_INFO, getPlanetMaxPopulation } from '../game/constants'
 import {
   calculatePlanetDefense,
@@ -1640,6 +1641,7 @@ export const useGameStore = create<GameStore>()(
     }),
     {
       name: SAVE_STORAGE_KEY,
+      storage: lazyMandatePersistStorage,
       partialize: (state) => extractPersistedState(state),
       merge: (persisted, current) =>
         ({
