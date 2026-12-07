@@ -28,6 +28,10 @@ import {
   type TradableResource,
   type TradeBatchSize,
 } from './tradeExchange'
+import {
+  canAcceptGuildOffer,
+  canDeliverGuildContract,
+} from './merchantGuild'
 import { LOAN_PRINCIPAL_OPTIONS } from './treasuryLoans'
 import {
   canTakeTreasuryLoan,
@@ -64,6 +68,8 @@ export type SimPlayerAction =
   | { kind: 'setStrategicReserveFloor'; resource: ResourceType; floor: number }
   | { kind: 'initiateInvasion'; planetId: string }
   | { kind: 'selectPlanet'; planetId: string }
+  | { kind: 'acceptGuildContract'; offerId: string }
+  | { kind: 'deliverGuildContract'; contractId: string }
 
 function playerPlanets(state: ReturnType<typeof useGameStore.getState>) {
   return state.planets.filter((p) => p.owner === 'player')
@@ -231,6 +237,17 @@ export function collectLegalSimActions(state: ReturnType<typeof useGameStore.get
     }
   }
 
+  for (const offer of state.merchantGuild.offers) {
+    if (canAcceptGuildOffer(state.merchantGuild, offer.id, state.resources.credits)) {
+      actions.push({ kind: 'acceptGuildContract', offerId: offer.id })
+    }
+  }
+  for (const contract of state.merchantGuild.active) {
+    if (canDeliverGuildContract(contract, state.resources)) {
+      actions.push({ kind: 'deliverGuildContract', contractId: contract.id })
+    }
+  }
+
   return actions
 }
 
@@ -298,6 +315,12 @@ export function applySimAction(store: GameStore, action: SimPlayerAction): void 
       break
     case 'selectPlanet':
       store.selectPlanet(action.planetId)
+      break
+    case 'acceptGuildContract':
+      store.acceptGuildContract(action.offerId)
+      break
+    case 'deliverGuildContract':
+      store.deliverGuildContract(action.contractId)
       break
     default:
       break

@@ -207,6 +207,7 @@ export function normalizeMerchantGuild(value: unknown): MerchantGuildState {
         ? (o.rewardResource as TradableResource)
         : undefined
     if (quantity <= 0 || deadlineCycles <= 0 || rewardAmount <= 0) return null
+    if (rewardKind === 'resource' && rewardResource == null) return null
     const base: GuildContractOffer = {
       id,
       resource: resource as TradableResource,
@@ -238,11 +239,89 @@ export function normalizeMerchantGuild(value: unknown): MerchantGuildState {
   }
 }
 
+function isValidGuildOfferShape(
+  entry: unknown,
+  withRemaining: boolean
+): entry is Record<string, unknown> {
+  if (entry == null || typeof entry !== 'object' || Array.isArray(entry)) return false
+  const o = entry as Record<string, unknown>
+  const resource = o.resource
+  if (typeof resource !== 'string' || !TRADABLE_RESOURCES.includes(resource as TradableResource)) {
+    return false
+  }
+  const quantity = o.quantity
+  const deadlineCycles = o.deadlineCycles
+  const rewardAmount = o.rewardAmount
+  const depositCredits = o.depositCredits
+  const id = o.id
+  const rewardKind = o.rewardKind
+  if (typeof id !== 'string' || id.length === 0) return false
+  if (typeof quantity !== 'number' || !Number.isFinite(quantity) || quantity < 1) return false
+  if (Math.floor(quantity) !== quantity) return false
+  if (typeof deadlineCycles !== 'number' || !Number.isFinite(deadlineCycles) || deadlineCycles < 1) {
+    return false
+  }
+  if (Math.floor(deadlineCycles) !== deadlineCycles) return false
+  if (typeof rewardAmount !== 'number' || !Number.isFinite(rewardAmount) || rewardAmount < 1) {
+    return false
+  }
+  if (Math.floor(rewardAmount) !== rewardAmount) return false
+  if (
+    typeof depositCredits !== 'number' ||
+    !Number.isFinite(depositCredits) ||
+    depositCredits < 0
+  ) {
+    return false
+  }
+  if (Math.floor(depositCredits) !== depositCredits) return false
+  if (rewardKind !== 'credits' && rewardKind !== 'resource') return false
+  const rewardResource = o.rewardResource
+  if (rewardKind === 'resource') {
+    if (
+      typeof rewardResource !== 'string' ||
+      !TRADABLE_RESOURCES.includes(rewardResource as TradableResource)
+    ) {
+      return false
+    }
+  } else if (rewardResource !== undefined) {
+    return false
+  }
+  if (withRemaining) {
+    const cyclesRemaining = o.cyclesRemaining
+    if (
+      typeof cyclesRemaining !== 'number' ||
+      !Number.isFinite(cyclesRemaining) ||
+      cyclesRemaining < 0
+    ) {
+      return false
+    }
+    if (Math.floor(cyclesRemaining) !== cyclesRemaining) return false
+  }
+  return true
+}
+
 export function validateMerchantGuild(value: unknown): boolean {
-  const normalized = normalizeMerchantGuild(value)
-  return (
-    normalized.offers.length <= GUILD_MAX_OFFERS && normalized.active.length <= GUILD_MAX_ACTIVE
-  )
+  if (value === undefined) return true
+  if (value == null || typeof value !== 'object' || Array.isArray(value)) return false
+  const record = value as Record<string, unknown>
+  if (!Array.isArray(record.offers) || !Array.isArray(record.active)) return false
+  if (record.offers.length > GUILD_MAX_OFFERS || record.active.length > GUILD_MAX_ACTIVE) {
+    return false
+  }
+  const cyclesUntilRefresh = record.cyclesUntilRefresh
+  if (cyclesUntilRefresh !== undefined) {
+    if (
+      typeof cyclesUntilRefresh !== 'number' ||
+      !Number.isFinite(cyclesUntilRefresh) ||
+      cyclesUntilRefresh < 0 ||
+      Math.floor(cyclesUntilRefresh) !== cyclesUntilRefresh
+    ) {
+      return false
+    }
+  }
+  if (!record.offers.every((entry) => isValidGuildOfferShape(entry, false))) return false
+  if (!record.active.every((entry) => isValidGuildOfferShape(entry, true))) return false
+  return true
 }
 
 export function canAcceptGuildOffer(
@@ -323,6 +402,10 @@ export function guildAcceptBlockedMessage(reason: 'slots' | 'deposit'): string {
     return 'Merchant Guild limit reached — honor existing charters before accepting another.'
   }
   return 'Insufficient sovereign-marks for the guild performance deposit.'
+}
+
+export function guildOfferStaleMessage(): string {
+  return 'That charter listing is no longer on the board — offers refresh each cycle tranche.'
 }
 
 export function guildDeliverBlockedMessage(offer: GuildContractOffer, resources: Resources): string {

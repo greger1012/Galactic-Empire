@@ -6,6 +6,11 @@ import {
   type GuildContractOffer,
   type GuildActiveContract,
 } from '../game/merchantGuild'
+import {
+  appendReserveSpendHint,
+  formatReserveSpendWarnings,
+  getReserveSpendWarnings,
+} from '../game/strategicReserves'
 import { useGameStore } from '../store/gameStore'
 import type { Resources } from '../game/types'
 
@@ -94,12 +99,19 @@ function GuildOfferCard({ offer }: { offer: GuildContractOffer }) {
 
 function GuildActiveCard({ contract }: { contract: GuildActiveContract }) {
   const resources = useGameStore((s) => s.resources)
+  const strategicReserveFloors = useGameStore((s) => s.strategicReserveFloors)
   const deliverGuildContract = useGameStore((s) => s.deliverGuildContract)
   const hintId = useId()
 
   const cost = deliverCost(contract)
   const canDeliver = (resources[contract.resource] ?? 0) >= contract.quantity
-  const hint = formatShortfallHint(getResourceShortfalls(resources, cost))
+  const reserveHint = formatReserveSpendWarnings(
+    getReserveSpendWarnings(resources, cost, strategicReserveFloors)
+  )
+  const hint = appendReserveSpendHint(
+    formatShortfallHint(getResourceShortfalls(resources, cost)),
+    reserveHint
+  )
 
   return (
     <article className="merchant-guild-card merchant-guild-card--active" data-testid={`guild-active-${contract.id}`}>
@@ -122,13 +134,18 @@ function GuildActiveCard({ contract }: { contract: GuildActiveContract }) {
         className="btn btn-primary btn-compact"
         disabled={!canDeliver}
         onClick={() => deliverGuildContract(contract.id)}
-        aria-describedby={!canDeliver && hint ? hintId : undefined}
+        aria-describedby={hint ? hintId : undefined}
+        title={hint || undefined}
         data-testid={`guild-deliver-${contract.id}`}
       >
         Deliver cargo
       </button>
-      {!canDeliver && hint && (
-        <span id={hintId} className="merchant-guild-hint" role="status">
+      {hint && (
+        <span
+          id={hintId}
+          className="merchant-guild-hint"
+          role={!canDeliver ? 'status' : undefined}
+        >
           {hint}
         </span>
       )}
@@ -146,7 +163,7 @@ export function MerchantGuildPanel() {
         Pan-galactic couriers post delivery charters for a modest deposit and a premium above exchange rates.
         Fresh listings every few mandate cycles.
       </p>
-      <p className="merchant-guild-refresh" role="status">
+      <p className="merchant-guild-refresh" aria-live="off">
         Next charter refresh in {guild.cyclesUntilRefresh} cycle
         {guild.cyclesUntilRefresh === 1 ? '' : 's'}
       </p>
