@@ -12,6 +12,7 @@ export type QuickJumpAction =
   | { type: 'open-imperial-ledger' }
   | { type: 'open-worlds-roster' }
   | { type: 'open-fleets-roster' }
+  | { type: 'open-battle-reports' }
   | { type: 'open-shortcuts-help' }
   | { type: 'focus-panel'; digit: string }
 
@@ -57,6 +58,14 @@ const STATIC_ACTIONS: QuickJumpItem[] = [
     searchLabel: 'Empire fleets roster',
     searchAliases: ['fleets roster', 'fleets', 'armada', 'r'],
     action: { type: 'open-fleets-roster' },
+  },
+  {
+    id: 'action-battle-reports',
+    kind: 'action',
+    label: 'Battle reports',
+    searchLabel: 'Battle reports',
+    searchAliases: ['battle report', 'after action', 'combat log', 'losses'],
+    action: { type: 'open-battle-reports' },
   },
   {
     id: 'action-shortcuts-help',
@@ -181,6 +190,7 @@ export interface QuickJumpActionHooks {
   openImperialLedger: () => void
   openWorldsRoster: () => void
   openFleetsRoster: () => void
+  openBattleReports: () => void
   openShortcuts: () => void
   scrollToPanelDigit: (digit: string) => void
 }
@@ -211,6 +221,9 @@ export function runQuickJumpAction(action: QuickJumpAction, hooks: QuickJumpActi
       return
     case 'open-fleets-roster':
       hooks.openFleetsRoster()
+      return
+    case 'open-battle-reports':
+      hooks.openBattleReports()
       return
     case 'open-shortcuts-help':
       hooks.openShortcuts()

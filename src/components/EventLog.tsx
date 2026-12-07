@@ -9,9 +9,11 @@ import {
 import { LORE } from '../game/lore'
 import type { GameEvent } from '../game/types'
 import { useGameStore } from '../store/gameStore'
+import { useKeyboardShortcuts } from './KeyboardShortcutsProvider'
 
 export function EventLog() {
   const events = useGameStore((s) => s.events)
+  const { openBattleReports } = useKeyboardShortcuts()
   const [filter, setFilter] = useState<EventLogFilter>('all')
 
   const visible = useMemo(() => filterGameEvents(events, filter), [events, filter])
@@ -44,6 +46,16 @@ export function EventLog() {
           visible.map((event: GameEvent) => (
             <div key={event.id} className={`event event-${event.type}`}>
               <span className="event-message">{event.message}</span>
+              {event.battleReportId && (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-compact event-battle-report-link"
+                  data-testid={`event-battle-report-${event.battleReportId}`}
+                  onClick={() => openBattleReports(event.battleReportId)}
+                >
+                  View battle report
+                </button>
+              )}
             </div>
           ))
         )}

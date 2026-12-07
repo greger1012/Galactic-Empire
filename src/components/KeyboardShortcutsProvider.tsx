@@ -26,9 +26,11 @@ type KeyboardShortcutsContextValue = {
   registerWorldsRosterOpener: (opener: (() => void) | null) => void
   registerFleetsRosterOpener: (opener: (() => void) | null) => void
   registerImperialLedgerOpener: (opener: (() => void) | null) => void
+  registerBattleReportsOpener: (opener: ((reportId?: string) => void) | null) => void
   openWorldsRoster: () => void
   openFleetsRoster: () => void
   openImperialLedger: () => void
+  openBattleReports: (reportId?: string) => void
 }
 
 const KeyboardShortcutsContext = createContext<KeyboardShortcutsContextValue | null>(null)
@@ -47,6 +49,7 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
   const worldsRosterOpenerRef = useRef<(() => void) | null>(null)
   const fleetsRosterOpenerRef = useRef<(() => void) | null>(null)
   const imperialLedgerOpenerRef = useRef<(() => void) | null>(null)
+  const battleReportsOpenerRef = useRef<((reportId?: string) => void) | null>(null)
   const quickJumpRestoreFocusRef = useRef<HTMLElement | null>(null)
   const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
   const combatOpen = useBattleStore(
@@ -71,6 +74,9 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
   const registerImperialLedgerOpener = useCallback((opener: (() => void) | null) => {
     imperialLedgerOpenerRef.current = opener
   }, [])
+  const registerBattleReportsOpener = useCallback((opener: ((reportId?: string) => void) | null) => {
+    battleReportsOpenerRef.current = opener
+  }, [])
 
   const openWorldsRoster = useCallback(() => {
     worldsRosterOpenerRef.current?.()
@@ -80,6 +86,9 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
   }, [])
   const openImperialLedger = useCallback(() => {
     imperialLedgerOpenerRef.current?.()
+  }, [])
+  const openBattleReports = useCallback((reportId?: string) => {
+    battleReportsOpenerRef.current?.(reportId)
   }, [])
 
   useEffect(() => {
@@ -151,16 +160,20 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
       registerWorldsRosterOpener,
       registerFleetsRosterOpener,
       registerImperialLedgerOpener,
+      registerBattleReportsOpener,
       openWorldsRoster,
       openFleetsRoster,
       openImperialLedger,
+      openBattleReports,
     }),
     [
+      openBattleReports,
       openFleetsRoster,
       openImperialLedger,
       openQuickJump,
       openShortcuts,
       openWorldsRoster,
+      registerBattleReportsOpener,
       registerFleetsRosterOpener,
       registerImperialLedgerOpener,
       registerWorldsRosterOpener,

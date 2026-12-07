@@ -17,6 +17,7 @@ import { initialMerchantGuildForProduction } from './merchantGuild'
 import { createDefaultTradePriceIndices } from './tradeExchange'
 import { FOUNDING_SYSTEM_ID, createInitialStarSystems } from './starSystems'
 import { createEmptyLedgerHistory } from './ledgerHistory'
+import { createEmptyBattleReports } from './battleReports'
 import { DEFAULT_SHIPYARD_BUILD } from './shipyardQueue'
 import { DEFAULT_STRATEGIC_RESERVE_FLOORS } from './strategicReserves'
 import type { GameState } from './types'
@@ -123,5 +124,6 @@ export function createInitialState(): GameState {
       openingLedger.cycle.production,
       tradePriceIndices
     ),
+    battleReports: createEmptyBattleReports(),
   }
 }

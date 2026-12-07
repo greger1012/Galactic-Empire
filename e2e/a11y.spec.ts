@@ -75,6 +75,44 @@ test.describe('accessibility', () => {
     await expectNoSeriousViolations(results, 'worlds roster modal')
   })
 
+  test('battle reports modal passes axe', async ({ page }) => {
+    await page.goto('/')
+    await dismissTutorial(page)
+    await page.evaluate(() => {
+      const key = 'galactic-empire-save-v2'
+      const raw = localStorage.getItem(key)
+      if (!raw) return
+      const data = JSON.parse(raw) as { state?: { battleReports?: unknown[] } }
+      if (!data.state) return
+      data.state.battleReports = [
+        {
+          id: 'axe-report',
+          cycle: 1,
+          kind: 'borderRaid',
+          locationPlanetId: 'terra-prime',
+          locationName: 'Helios Prime',
+          attackerLabel: 'Rival',
+          defenderLabel: 'Garrison',
+          outcome: 'repelled',
+          playerFleetBefore: { scout: 0, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 },
+          playerFleetAfter: { scout: 0, frigate: 0, destroyer: 0, carrier: 0, battleship: 0 },
+          veterancyXpBefore: 0,
+          veterancyXpAfter: 0,
+          veterancyRankBefore: 'green',
+          veterancyRankAfter: 'green',
+        },
+      ]
+      localStorage.setItem(key, JSON.stringify(data))
+    })
+    await page.reload()
+    await dismissTutorial(page)
+    await page.getByTestId('fleet-battle-reports-open').click()
+    const modal = page.getByTestId('battle-reports-modal')
+    await expect(modal).toBeVisible()
+    const results = await new AxeBuilder({ page }).include('[data-testid="battle-reports-modal"]').analyze()
+    await expectNoSeriousViolations(results, 'battle reports modal')
+  })
+
   test('quick jump palette passes axe', async ({ page }) => {
     await page.goto('/')
     const bar = page.locator('.resource-bar')

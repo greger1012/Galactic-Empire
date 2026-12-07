@@ -136,12 +136,22 @@ export function defenseGridRaisedMessage(planetName: string, level: number): str
   return `${LORE.defenseGrid.shortName} on ${planetName} raised to tier ${level}/${DEFENSE_GRID_MAX_LEVEL}.`
 }
 
+export interface BorderRaidResolution {
+  planetId: string
+  planetName: string
+  rivalShortName: string
+  breached: boolean
+  defenseGridLevel: number
+  garrisonLevel: number
+}
+
 export interface BorderRaidsTickResult {
   planets: Planet[]
   resources: Resources
   events: GameEvent[]
   /** Worlds whose defenses were overrun this cycle. */
   breachedCount: number
+  raidResolutions: BorderRaidResolution[]
 }
 
 export function tickBorderRaids(
@@ -150,6 +160,7 @@ export function tickBorderRaids(
   tickCount: number
 ): BorderRaidsTickResult {
   const events: GameEvent[] = []
+  const raidResolutions: BorderRaidResolution[] = []
   let nextResources = resources
   let breachedCount = 0
 
@@ -172,6 +183,8 @@ export function tickBorderRaids(
       const raidStrength = computeRaidStrength(aggression, tickCount)
       const worldDefense = computeWorldRaidDefense(updated)
 
+      const defenseGridLevel = resolvePlanetDefenseGrid(updated)
+      const garrisonLevel = resolvePlanetGarrison(updated)
       if (raidStrength > worldDefense) {
         nextResources = applyRaidResourceLoss(nextResources)
         const insurrection = Math.min(
@@ -187,6 +200,14 @@ export function tickBorderRaids(
         }
         breachedCount += 1
         events.push(createEvent('danger', raidBreachedMessage(updated.name, shortName)))
+        raidResolutions.push({
+          planetId: updated.id,
+          planetName: updated.name,
+          rivalShortName: shortName,
+          breached: true,
+          defenseGridLevel,
+          garrisonLevel,
+        })
       } else {
         updated = {
           ...updated,
@@ -195,6 +216,14 @@ export function tickBorderRaids(
           lastRaidTick: tickCount,
         }
         events.push(createEvent('success', raidRepelledMessage(updated.name, shortName)))
+        raidResolutions.push({
+          planetId: updated.id,
+          planetName: updated.name,
+          rivalShortName: shortName,
+          breached: false,
+          defenseGridLevel,
+          garrisonLevel,
+        })
       }
       return updated
     }
@@ -223,7 +252,7 @@ export function tickBorderRaids(
     return updated
   })
 
-  return { planets: nextPlanets, resources: nextResources, events, breachedCount }
+  return { planets: nextPlanets, resources: nextResources, events, breachedCount, raidResolutions }
 }
 
 export function migratePlanetsBorderRaids(planets: Planet[]): Planet[] {
