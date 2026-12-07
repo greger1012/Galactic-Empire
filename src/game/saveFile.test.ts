@@ -503,19 +503,21 @@ describe('validateSave', () => {
     expect(result.ok).toBe(true)
   })
 
-  it('migrates version 7 saves to v8 with default reserve floors', () => {
+  it('migrates version 7 saves to current version with reserve floors and guild state', () => {
     const v7 = buildV7MidGameFixture()
     expect(v7.version).toBe(7)
     expect(v7.state.strategicReserveFloors).toBeUndefined()
 
     const migrated = migrateMandateSaveFile(v7)
-    expect(migrated.version).toBe(8)
+    expect(migrated.version).toBe(SAVE_FILE_VERSION)
     expect(migrated.state.strategicReserveFloors).toEqual(DEFAULT_STRATEGIC_RESERVE_FLOORS)
+    expect(migrated.state.merchantGuild).toBeDefined()
 
     const parsed = parseMandateSaveJson(JSON.stringify(v7))
     expect(parsed.ok).toBe(true)
     if (!parsed.ok) return
     expect(parsed.file.version).toBe(SAVE_FILE_VERSION)
     expect(parsed.file.state.strategicReserveFloors).toEqual(DEFAULT_STRATEGIC_RESERVE_FLOORS)
+    expect(parsed.file.state.merchantGuild).toBeDefined()
   })
 })

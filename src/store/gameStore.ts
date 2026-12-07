@@ -175,6 +175,18 @@ import {
   resolveWarWearinessQuietCycles,
   tickWarWearinessDecay,
 } from '../game/warWeariness'
+import {
+  acceptGuildOfferState,
+  canAcceptGuildOffer,
+  canDeliverGuildContract,
+  deliverGuildContractResources,
+  guildAcceptBlockedMessage,
+  guildAcceptMessage,
+  guildDeliverBlockedMessage,
+  guildDeliverMessage,
+  removeActiveGuildContract,
+  tickMerchantGuild,
+} from '../game/merchantGuild'
 import { normalizeStrategicReserveFloors } from '../game/strategicReserves'
 import type { BuildingType, Fleet, GameState, ResourceType, ShipType, StellarMapView } from '../game/types'
 import { useBattleStore } from './battleStore'
@@ -243,6 +255,8 @@ interface GameActions {
   takeTreasuryLoan: (principal: TreasuryLoanPrincipal) => void
   repayTreasuryLoanEarly: () => void
   setStrategicReserveFloor: (resource: ResourceType, floor: number) => void
+  acceptGuildContract: (offerId: string) => void
+  deliverGuildContract: (contractId: string) => void
 }
 
 interface SessionUIState {
@@ -1359,6 +1373,18 @@ export const useGameStore = create<GameStore>()(
         }
 
         const tradePriceIndices = driftTradePriceIndices(state.tradePriceIndices)
+        const guildTick = tickMerchantGuild(
+          state.merchantGuild,
+          state.tickCount + 1,
+          cycleLedger.cycle.production,
+          tradePriceIndices
+        )
+        if (guildTick.events.length > 0) {
+          events = [
+            ...guildTick.events.map((e) => createEvent(e.type, e.message)),
+            ...events,
+          ].slice(0, 50)
+        }
         const edictCooldownCycles = Math.max(0, (state.edictCooldownCycles ?? 0) - 1)
         treasuryLoanLockoutCycles = Math.max(0, treasuryLoanLockoutCycles - 1)
         treasuryDefaultContentmentCycles = Math.max(0, treasuryDefaultContentmentCycles - 1)
@@ -1408,6 +1434,7 @@ export const useGameStore = create<GameStore>()(
             warWeariness,
             warWearinessQuietCycles,
             ledgerHistory,
+            merchantGuild: guildTick.guild,
           })
         )
       },
@@ -1559,6 +1586,70 @@ export const useGameStore = create<GameStore>()(
         set({
           resources: result.resources,
           tradePriceIndices: result.indices,
+        })
+      },
+
+      acceptGuildContract: (offerId) => {
+        const state = get()
+        const guild = state.merchantGuild
+        if (guild.active.length >= 2) {
+          set({
+            events: [
+              createEvent('warning', guildAcceptBlockedMessage('slots')),
+              ...state.events.slice(0, 49),
+            ],
+          })
+          return
+        }
+        const offer = guild.offers.find((o) => o.id === offerId)
+        if (!offer) return
+        if (!canAcceptGuildOffer(guild, offerId, state.resources.credits)) {
+          set({
+            events: [
+              createEvent('warning', guildAcceptBlockedMessage('deposit')),
+              ...state.events.slice(0, 49),
+            ],
+          })
+          return
+        }
+        const nextGuild = acceptGuildOfferState(guild, offerId)
+        if (!nextGuild) return
+        set({
+          merchantGuild: nextGuild,
+          resources: {
+            ...state.resources,
+            credits: Math.max(0, state.resources.credits - offer.depositCredits),
+          },
+          events: [
+            createEvent('success', guildAcceptMessage(offer)),
+            ...state.events.slice(0, 49),
+          ],
+        })
+      },
+
+      deliverGuildContract: (contractId) => {
+        const state = get()
+        const contract = state.merchantGuild.active.find((c) => c.id === contractId)
+        if (!contract) return
+        if (!canDeliverGuildContract(contract, state.resources)) {
+          set({
+            events: [
+              createEvent(
+                'warning',
+                guildDeliverBlockedMessage(contract, state.resources)
+              ),
+              ...state.events.slice(0, 49),
+            ],
+          })
+          return
+        }
+        set({
+          merchantGuild: removeActiveGuildContract(state.merchantGuild, contractId),
+          resources: deliverGuildContractResources(contract, state.resources),
+          events: [
+            createEvent('success', guildDeliverMessage(contract)),
+            ...state.events.slice(0, 49),
+          ],
         })
       },
 
