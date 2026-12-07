@@ -13,15 +13,22 @@ import {
   isModalShortcutContextActive,
   resolveKeyboardShortcutKey,
   scrollToPanelShortcut,
+  shouldOpenQuickJumpFromKeyboardEvent,
 } from '../keyboard/keyboardShortcuts'
 import { useBattleStore } from '../store/battleStore'
 import { useGameStore } from '../store/gameStore'
 import { KeyboardShortcutsOverlay } from './KeyboardShortcutsOverlay'
+import { QuickJumpPalette } from './QuickJumpPalette'
 
 type KeyboardShortcutsContextValue = {
   openShortcuts: () => void
+  openQuickJump: () => void
   registerWorldsRosterOpener: (opener: (() => void) | null) => void
   registerFleetsRosterOpener: (opener: (() => void) | null) => void
+  registerImperialLedgerOpener: (opener: (() => void) | null) => void
+  openWorldsRoster: () => void
+  openFleetsRoster: () => void
+  openImperialLedger: () => void
 }
 
 const KeyboardShortcutsContext = createContext<KeyboardShortcutsContextValue | null>(null)
@@ -36,8 +43,11 @@ export function useKeyboardShortcuts(): KeyboardShortcutsContextValue {
 
 export function KeyboardShortcutsProvider({ children }: { children: ReactNode }) {
   const [helpOpen, setHelpOpen] = useState(false)
+  const [quickJumpOpen, setQuickJumpOpen] = useState(false)
   const worldsRosterOpenerRef = useRef<(() => void) | null>(null)
   const fleetsRosterOpenerRef = useRef<(() => void) | null>(null)
+  const imperialLedgerOpenerRef = useRef<(() => void) | null>(null)
+  const quickJumpRestoreFocusRef = useRef<HTMLElement | null>(null)
   const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
   const combatOpen = useBattleStore(
     (s) => (s.battle?.active ?? false) || (s.orbital?.active ?? false),
@@ -45,16 +55,38 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
 
   const openShortcuts = useCallback(() => setHelpOpen(true), [])
   const closeShortcuts = useCallback(() => setHelpOpen(false), [])
+  const openQuickJump = useCallback(() => {
+    quickJumpRestoreFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setQuickJumpOpen(true)
+  }, [])
+  const closeQuickJump = useCallback(() => setQuickJumpOpen(false), [])
+
   const registerWorldsRosterOpener = useCallback((opener: (() => void) | null) => {
     worldsRosterOpenerRef.current = opener
   }, [])
   const registerFleetsRosterOpener = useCallback((opener: (() => void) | null) => {
     fleetsRosterOpenerRef.current = opener
   }, [])
+  const registerImperialLedgerOpener = useCallback((opener: (() => void) | null) => {
+    imperialLedgerOpenerRef.current = opener
+  }, [])
+
+  const openWorldsRoster = useCallback(() => {
+    worldsRosterOpenerRef.current?.()
+  }, [])
+  const openFleetsRoster = useCallback(() => {
+    fleetsRosterOpenerRef.current?.()
+  }, [])
+  const openImperialLedger = useCallback(() => {
+    imperialLedgerOpenerRef.current?.()
+  }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!tutorialCompleted || combatOpen) return
+
+      if (quickJumpOpen) return
 
       if (helpOpen) {
         const action = resolveKeyboardShortcutKey(event.key, true)
@@ -63,6 +95,17 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
           event.stopPropagation()
           closeShortcuts()
         }
+        return
+      }
+
+      if (
+        shouldOpenQuickJumpFromKeyboardEvent(event) &&
+        !isModalShortcutContextActive() &&
+        !isEditableShortcutTarget(event.target)
+      ) {
+        event.preventDefault()
+        event.stopPropagation()
+        openQuickJump()
         return
       }
 
@@ -99,17 +142,38 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
 
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [closeShortcuts, combatOpen, helpOpen, openShortcuts, tutorialCompleted])
+  }, [closeShortcuts, combatOpen, helpOpen, openQuickJump, openShortcuts, quickJumpOpen, tutorialCompleted])
 
   const contextValue = useMemo(
-    () => ({ openShortcuts, registerWorldsRosterOpener, registerFleetsRosterOpener }),
-    [openShortcuts, registerFleetsRosterOpener, registerWorldsRosterOpener]
+    () => ({
+      openShortcuts,
+      openQuickJump,
+      registerWorldsRosterOpener,
+      registerFleetsRosterOpener,
+      registerImperialLedgerOpener,
+      openWorldsRoster,
+      openFleetsRoster,
+      openImperialLedger,
+    }),
+    [
+      openFleetsRoster,
+      openImperialLedger,
+      openQuickJump,
+      openShortcuts,
+      openWorldsRoster,
+      registerFleetsRosterOpener,
+      registerImperialLedgerOpener,
+      registerWorldsRosterOpener,
+    ]
   )
 
   return (
     <KeyboardShortcutsContext.Provider value={contextValue}>
       {children}
       {helpOpen && <KeyboardShortcutsOverlay onClose={closeShortcuts} />}
+      {quickJumpOpen && (
+        <QuickJumpPalette onClose={closeQuickJump} restoreFocusRef={quickJumpRestoreFocusRef} />
+      )}
     </KeyboardShortcutsContext.Provider>
   )
 }

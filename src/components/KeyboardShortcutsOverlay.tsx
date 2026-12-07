@@ -3,6 +3,7 @@ import {
   GAME_PANEL_SHORTCUTS,
   GENERAL_SHORTCUTS,
   MAP_VIEW_SHORTCUTS,
+  QUICK_JUMP_SHORTCUTS,
 } from '../keyboard/keyboardShortcuts'
 
 export interface KeyboardShortcutsOverlayProps {
@@ -71,6 +72,17 @@ export function KeyboardShortcutsOverlay({ onClose }: KeyboardShortcutsOverlayPr
             {MAP_VIEW_SHORTCUTS.map((entry) => (
               <li key={entry.key}>
                 <kbd>{entry.key}</kbd>
+                <span>{entry.label}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="keyboard-shortcuts-section" aria-label="Quick jump">
+          <h4>Quick jump</h4>
+          <ul className="keyboard-shortcuts-list">
+            {QUICK_JUMP_SHORTCUTS.map((entry) => (
+              <li key={entry.keys}>
+                <kbd>{entry.keys}</kbd>
                 <span>{entry.label}</span>
               </li>
             ))}
