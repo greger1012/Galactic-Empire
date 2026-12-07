@@ -3,6 +3,7 @@ import {
   GAME_PANEL_SHORTCUTS,
   isEditableShortcutTarget,
   resolveKeyboardShortcutKey,
+  shouldOpenQuickJumpFromKeyboardEvent,
 } from './keyboardShortcuts'
 
 describe('isEditableShortcutTarget', () => {
@@ -60,5 +61,49 @@ describe('resolveKeyboardShortcutKey', () => {
   it('toggles pause on P', () => {
     expect(resolveKeyboardShortcutKey('p', false)).toEqual({ type: 'toggle-pause' })
     expect(resolveKeyboardShortcutKey('P', false)).toEqual({ type: 'toggle-pause' })
+  })
+})
+
+describe('shouldOpenQuickJumpFromKeyboardEvent', () => {
+  it('opens on slash and Ctrl+K', () => {
+    expect(
+      shouldOpenQuickJumpFromKeyboardEvent({
+        key: '/',
+        metaKey: false,
+        ctrlKey: false,
+        altKey: false,
+        shiftKey: false,
+      })
+    ).toBe(true)
+    expect(
+      shouldOpenQuickJumpFromKeyboardEvent({
+        key: 'k',
+        metaKey: false,
+        ctrlKey: true,
+        altKey: false,
+        shiftKey: false,
+      })
+    ).toBe(true)
+  })
+
+  it('ignores modified slash and plain k', () => {
+    expect(
+      shouldOpenQuickJumpFromKeyboardEvent({
+        key: '/',
+        metaKey: true,
+        ctrlKey: false,
+        altKey: false,
+        shiftKey: false,
+      })
+    ).toBe(false)
+    expect(
+      shouldOpenQuickJumpFromKeyboardEvent({
+        key: 'k',
+        metaKey: false,
+        ctrlKey: false,
+        altKey: false,
+        shiftKey: false,
+      })
+    ).toBe(false)
   })
 })

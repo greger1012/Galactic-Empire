@@ -1661,6 +1661,111 @@
   color: var(--accent-gold);
 }
 
+.quick-jump-card {
+  width: min(540px, 100%);
+  max-height: min(82vh, 520px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.quick-jump-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.quick-jump-field {
+  display: block;
+}
+
+.quick-jump-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  background: rgba(8, 12, 20, 0.92);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.quick-jump-input:focus {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 1px;
+}
+
+.quick-jump-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  max-height: min(52vh, 380px);
+  border: 1px solid rgba(201, 162, 39, 0.18);
+  border-radius: 6px;
+}
+
+.quick-jump-empty {
+  padding: 1rem 0.85rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.quick-jump-option {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  padding: 0.5rem 0.65rem;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.08);
+}
+
+.quick-jump-option:last-child {
+  border-bottom: none;
+}
+
+.quick-jump-option--active,
+.quick-jump-option:hover {
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.quick-jump-option-kind {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.quick-jump-option-label {
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.quick-jump-option-detail {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.quick-jump-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.quick-jump-tag--owned {
+  color: #e8c85a;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+}
+
+.quick-jump-tag--rival {
+  color: #f0a0a0;
+  border: 1px solid rgba(196, 75, 75, 0.45);
+}
+
 .assault-debrief-layer {
   position: absolute;
   inset: 0;

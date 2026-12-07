@@ -75,6 +75,20 @@ test.describe('accessibility', () => {
     await expectNoSeriousViolations(results, 'worlds roster modal')
   })
 
+  test('quick jump palette passes axe', async ({ page }) => {
+    await page.goto('/')
+    const bar = page.locator('.resource-bar')
+    await expect(bar).toBeVisible({ timeout: 15_000 })
+    await dismissTutorial(page)
+
+    await page.keyboard.press('/')
+    const palette = page.getByTestId('quick-jump-palette')
+    await expect(palette).toBeVisible()
+
+    const results = await new AxeBuilder({ page }).include('[data-testid="quick-jump-palette"]').analyze()
+    await expectNoSeriousViolations(results, 'quick jump palette')
+  })
+
   test('imperial ledger modal passes axe', async ({ page }) => {
     await page.goto('/')
     const bar = page.locator('.resource-bar')

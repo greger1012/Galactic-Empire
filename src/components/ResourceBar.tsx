@@ -76,10 +76,15 @@ export function ResourceBar() {
   const imperialLedgerOpenRef = useRef<HTMLButtonElement>(null)
   const worldsRosterOpenRef = useRef<HTMLButtonElement>(null)
   const fleetsRosterOpenRef = useRef<HTMLButtonElement>(null)
-  const { openShortcuts, registerFleetsRosterOpener, registerWorldsRosterOpener } =
-    useKeyboardShortcuts()
+  const {
+    openShortcuts,
+    registerFleetsRosterOpener,
+    registerImperialLedgerOpener,
+    registerWorldsRosterOpener,
+  } = useKeyboardShortcuts()
   const openWorldsRoster = useCallback(() => setShowWorldsRoster(true), [])
   const openFleetsRoster = useCallback(() => setShowFleetsRoster(true), [])
+  const openImperialLedger = useCallback(() => setShowImperialLedger(true), [])
 
   useEffect(() => {
     registerWorldsRosterOpener(openWorldsRoster)
@@ -89,6 +94,10 @@ export function ResourceBar() {
     registerFleetsRosterOpener(openFleetsRoster)
     return () => registerFleetsRosterOpener(null)
   }, [openFleetsRoster, registerFleetsRosterOpener])
+  useEffect(() => {
+    registerImperialLedgerOpener(openImperialLedger)
+    return () => registerImperialLedgerOpener(null)
+  }, [openImperialLedger, registerImperialLedgerOpener])
   const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
   const clockPaused = useGameStore((s) => s.paused)
   const togglePause = useGameStore((s) => s.togglePause)

@@ -24,6 +24,11 @@ export const GENERAL_SHORTCUTS = [
   { key: 'R', label: 'Empire fleets roster' },
 ] as const
 
+export const QUICK_JUMP_SHORTCUTS = [
+  { keys: 'Ctrl+K', label: 'Open quick jump palette' },
+  { keys: '/', label: 'Open quick jump palette' },
+] as const
+
 export type KeyboardShortcutAction =
   | { type: 'open-help' }
   | { type: 'close-help' }
@@ -50,8 +55,18 @@ export function isModalShortcutContextActive(): boolean {
     document.querySelector('.battle-overlay') != null ||
     document.querySelector('.worlds-roster-layer') != null ||
     document.querySelector('.fleets-roster-layer') != null ||
-    document.querySelector('.imperial-ledger-layer') != null
+    document.querySelector('.imperial-ledger-layer') != null ||
+    document.querySelector('.quick-jump-layer') != null
   )
+}
+
+export function shouldOpenQuickJumpFromKeyboardEvent(
+  event: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey'>
+): boolean {
+  if (event.altKey || event.shiftKey) return false
+  if (event.key === '/' && !event.metaKey && !event.ctrlKey) return true
+  if ((event.key === 'k' || event.key === 'K') && (event.metaKey || event.ctrlKey)) return true
+  return false
 }
 
 export function resolveKeyboardShortcutKey(key: string, helpOpen: boolean): KeyboardShortcutAction {
