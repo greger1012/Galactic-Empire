@@ -134,6 +134,19 @@ test.describe('accessibility', () => {
     await expectNoSeriousViolations(results, 'assault forecast')
   })
 
+  test('merchant guild panel passes axe', async ({ page }) => {
+    await page.goto('/')
+    const bar = page.locator('.resource-bar')
+    await expect(bar).toBeVisible({ timeout: 15_000 })
+    await dismissTutorial(page)
+
+    const panel = page.getByTestId('merchant-guild-panel')
+    await expect(panel).toBeVisible()
+
+    const results = await new AxeBuilder({ page }).include('[data-testid="merchant-guild-panel"]').analyze()
+    await expectNoSeriousViolations(results, 'merchant guild panel')
+  })
+
   test('shipyard queue passes axe', async ({ page }) => {
     await page.goto('/')
     const bar = page.locator('.resource-bar')

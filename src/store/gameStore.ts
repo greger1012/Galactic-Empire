@@ -176,6 +176,7 @@ import {
   tickWarWearinessDecay,
 } from '../game/warWeariness'
 import {
+  GUILD_MAX_ACTIVE,
   acceptGuildOfferState,
   canAcceptGuildOffer,
   canDeliverGuildContract,
@@ -184,6 +185,7 @@ import {
   guildAcceptMessage,
   guildDeliverBlockedMessage,
   guildDeliverMessage,
+  guildOfferStaleMessage,
   removeActiveGuildContract,
   tickMerchantGuild,
 } from '../game/merchantGuild'
@@ -1590,66 +1592,72 @@ export const useGameStore = create<GameStore>()(
       },
 
       acceptGuildContract: (offerId) => {
-        const state = get()
-        const guild = state.merchantGuild
-        if (guild.active.length >= 2) {
-          set({
+        set((state) => {
+          const guild = state.merchantGuild
+          if (guild.active.length >= GUILD_MAX_ACTIVE) {
+            return {
+              events: [
+                createEvent('warning', guildAcceptBlockedMessage('slots')),
+                ...state.events.slice(0, 49),
+              ],
+            }
+          }
+          const offer = guild.offers.find((o) => o.id === offerId)
+          if (!offer) {
+            return {
+              events: [
+                createEvent('warning', guildOfferStaleMessage()),
+                ...state.events.slice(0, 49),
+              ],
+            }
+          }
+          if (!canAcceptGuildOffer(guild, offerId, state.resources.credits)) {
+            return {
+              events: [
+                createEvent('warning', guildAcceptBlockedMessage('deposit')),
+                ...state.events.slice(0, 49),
+              ],
+            }
+          }
+          const nextGuild = acceptGuildOfferState(guild, offerId)
+          if (!nextGuild) return {}
+          return {
+            merchantGuild: nextGuild,
+            resources: {
+              ...state.resources,
+              credits: state.resources.credits - offer.depositCredits,
+            },
             events: [
-              createEvent('warning', guildAcceptBlockedMessage('slots')),
+              createEvent('success', guildAcceptMessage(offer)),
               ...state.events.slice(0, 49),
             ],
-          })
-          return
-        }
-        const offer = guild.offers.find((o) => o.id === offerId)
-        if (!offer) return
-        if (!canAcceptGuildOffer(guild, offerId, state.resources.credits)) {
-          set({
-            events: [
-              createEvent('warning', guildAcceptBlockedMessage('deposit')),
-              ...state.events.slice(0, 49),
-            ],
-          })
-          return
-        }
-        const nextGuild = acceptGuildOfferState(guild, offerId)
-        if (!nextGuild) return
-        set({
-          merchantGuild: nextGuild,
-          resources: {
-            ...state.resources,
-            credits: Math.max(0, state.resources.credits - offer.depositCredits),
-          },
-          events: [
-            createEvent('success', guildAcceptMessage(offer)),
-            ...state.events.slice(0, 49),
-          ],
+          }
         })
       },
 
       deliverGuildContract: (contractId) => {
-        const state = get()
-        const contract = state.merchantGuild.active.find((c) => c.id === contractId)
-        if (!contract) return
-        if (!canDeliverGuildContract(contract, state.resources)) {
-          set({
+        set((state) => {
+          const contract = state.merchantGuild.active.find((c) => c.id === contractId)
+          if (!contract) return {}
+          if (!canDeliverGuildContract(contract, state.resources)) {
+            return {
+              events: [
+                createEvent(
+                  'warning',
+                  guildDeliverBlockedMessage(contract, state.resources)
+                ),
+                ...state.events.slice(0, 49),
+              ],
+            }
+          }
+          return {
+            merchantGuild: removeActiveGuildContract(state.merchantGuild, contractId),
+            resources: deliverGuildContractResources(contract, state.resources),
             events: [
-              createEvent(
-                'warning',
-                guildDeliverBlockedMessage(contract, state.resources)
-              ),
+              createEvent('success', guildDeliverMessage(contract)),
               ...state.events.slice(0, 49),
             ],
-          })
-          return
-        }
-        set({
-          merchantGuild: removeActiveGuildContract(state.merchantGuild, contractId),
-          resources: deliverGuildContractResources(contract, state.resources),
-          events: [
-            createEvent('success', guildDeliverMessage(contract)),
-            ...state.events.slice(0, 49),
-          ],
+          }
         })
       },
 
