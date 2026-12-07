@@ -306,8 +306,8 @@ export function PlanetPanel() {
                       title={blockReason ?? undefined}
                       aria-label={
                         disabled
-                          ? `Commission ${def.name} on ${planet.name} — ${blockReason}`
-                          : `Commission ${def.name} on ${planet.name}`
+                          ? `Break ground: commission ${def.name} on ${planet.name}. ${blockReason}`
+                          : `Break ground: commission ${def.name} on ${planet.name}`
                       }
                       onClick={() => startGreatWork(planet.id, id)}
                     >

@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react'
+import { handleDialogTabKey } from '../a11y/dialogFocus'
 import { buildEconomyLedger, LEDGER_RESOURCES } from '../game/economyLedger'
 import { createEmptyLedgerHistory } from '../game/ledgerHistory'
 import { LORE } from '../game/lore'
@@ -94,10 +95,12 @@ function MultiplierBreakdown({ multipliers, baseOutput }: { multipliers: ReturnT
 
 export interface ImperialLedgerModalProps {
   onClose: () => void
+  restoreFocusRef?: RefObject<HTMLElement | null>
 }
 
-export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
+export function ImperialLedgerModal({ onClose, restoreFocusRef }: ImperialLedgerModalProps) {
   const titleId = useId()
+  const cardRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const planets = useGameStore((s) => s.planets)
   const researched = useGameStore((s) => s.research.researched)
@@ -141,7 +144,10 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
 
   useEffect(() => {
     closeRef.current?.focus()
-  }, [])
+    return () => {
+      restoreFocusRef?.current?.focus()
+    }
+  }, [restoreFocusRef])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -149,7 +155,10 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
         event.preventDefault()
         event.stopPropagation()
         onClose()
+        return
       }
+      const card = cardRef.current
+      if (card) handleDialogTabKey(event, card)
       event.stopPropagation()
     }
     window.addEventListener('keydown', onKeyDown, true)
@@ -167,7 +176,7 @@ export function ImperialLedgerModal({ onClose }: ImperialLedgerModalProps) {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="imperial-ledger-card panel">
+      <div ref={cardRef} className="imperial-ledger-card panel">
         <header className="imperial-ledger-header">
           <h2 id={titleId}>Imperial Ledger</h2>
           <p className="imperial-ledger-intro">
