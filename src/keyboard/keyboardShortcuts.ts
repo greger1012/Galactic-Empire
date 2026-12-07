@@ -18,13 +18,17 @@ export const MAP_VIEW_SHORTCUTS = [
   { key: 'F', label: 'Fit map to viewport' },
 ] as const
 
-export const GENERAL_SHORTCUTS = [{ key: 'P', label: 'Pause / resume mandate clock' }] as const
+export const GENERAL_SHORTCUTS = [
+  { key: 'P', label: 'Pause / resume mandate clock' },
+  { key: 'W', label: 'Empire worlds roster' },
+] as const
 
 export type KeyboardShortcutAction =
   | { type: 'open-help' }
   | { type: 'close-help' }
   | { type: 'focus-panel'; digit: string }
   | { type: 'toggle-pause' }
+  | { type: 'open-worlds-roster' }
   | { type: 'ignore' }
 
 export function isEditableShortcutTarget(target: EventTarget | null): boolean {
@@ -41,7 +45,9 @@ export function isModalShortcutContextActive(): boolean {
     document.querySelector('.confirm-dialog-layer') != null ||
     document.querySelector('.keyboard-shortcuts-layer') != null ||
     document.querySelector('.tutorial-overlay') != null ||
-    document.querySelector('.battle-overlay') != null
+    document.querySelector('.battle-overlay') != null ||
+    document.querySelector('.worlds-roster-layer') != null ||
+    document.querySelector('.imperial-ledger-layer') != null
   )
 }
 
@@ -54,6 +60,8 @@ export function resolveKeyboardShortcutKey(key: string, helpOpen: boolean): Keyb
   if (key === '?') return { type: 'open-help' }
 
   if (key === 'p' || key === 'P') return { type: 'toggle-pause' }
+
+  if (key === 'w' || key === 'W') return { type: 'open-worlds-roster' }
 
   const panel = GAME_PANEL_SHORTCUTS.find((entry) => entry.digit === key)
   if (panel) return { type: 'focus-panel', digit: panel.digit }

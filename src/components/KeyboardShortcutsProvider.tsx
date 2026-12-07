@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -19,6 +20,7 @@ import { KeyboardShortcutsOverlay } from './KeyboardShortcutsOverlay'
 
 type KeyboardShortcutsContextValue = {
   openShortcuts: () => void
+  registerWorldsRosterOpener: (opener: (() => void) | null) => void
 }
 
 const KeyboardShortcutsContext = createContext<KeyboardShortcutsContextValue | null>(null)
@@ -33,6 +35,7 @@ export function useKeyboardShortcuts(): KeyboardShortcutsContextValue {
 
 export function KeyboardShortcutsProvider({ children }: { children: ReactNode }) {
   const [helpOpen, setHelpOpen] = useState(false)
+  const worldsRosterOpenerRef = useRef<(() => void) | null>(null)
   const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
   const combatOpen = useBattleStore(
     (s) => (s.battle?.active ?? false) || (s.orbital?.active ?? false),
@@ -40,6 +43,9 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
 
   const openShortcuts = useCallback(() => setHelpOpen(true), [])
   const closeShortcuts = useCallback(() => setHelpOpen(false), [])
+  const registerWorldsRosterOpener = useCallback((opener: (() => void) | null) => {
+    worldsRosterOpenerRef.current = opener
+  }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -70,6 +76,11 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
         useGameStore.getState().togglePause()
         return
       }
+      if (action.type === 'open-worlds-roster') {
+        event.preventDefault()
+        worldsRosterOpenerRef.current?.()
+        return
+      }
       if (action.type === 'focus-panel') {
         event.preventDefault()
         scrollToPanelShortcut(action.digit)
@@ -80,7 +91,10 @@ export function KeyboardShortcutsProvider({ children }: { children: ReactNode })
     return () => window.removeEventListener('keydown', onKeyDown, true)
   }, [closeShortcuts, combatOpen, helpOpen, openShortcuts, tutorialCompleted])
 
-  const contextValue = useMemo(() => ({ openShortcuts }), [openShortcuts])
+  const contextValue = useMemo(
+    () => ({ openShortcuts, registerWorldsRosterOpener }),
+    [openShortcuts, registerWorldsRosterOpener]
+  )
 
   return (
     <KeyboardShortcutsContext.Provider value={contextValue}>
