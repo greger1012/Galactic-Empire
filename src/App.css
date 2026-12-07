@@ -2592,6 +2592,120 @@
   font-variant-numeric: tabular-nums;
 }
 
+.planet-contentment-breakdown {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 6px;
+  border-left: 3px solid var(--accent-amber, #c9a227);
+  background: rgba(201, 162, 39, 0.07);
+  font-size: 0.82rem;
+}
+
+.planet-contentment-breakdown-summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.planet-contentment-breakdown-summary::-webkit-details-marker {
+  display: none;
+}
+
+.planet-contentment-breakdown-summary::before {
+  content: '▸';
+  font-size: 0.7rem;
+  opacity: 0.75;
+  transition: transform 0.15s ease;
+}
+
+.planet-contentment-breakdown[open] .planet-contentment-breakdown-summary::before {
+  transform: rotate(90deg);
+}
+
+.planet-contentment-breakdown-trend {
+  font-weight: 500;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.planet-contentment-breakdown-body {
+  margin-top: 0.55rem;
+}
+
+.planet-contentment-breakdown-hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.planet-contentment-breakdown-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.planet-contentment-breakdown-lines--cycle {
+  margin-top: 0.45rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.planet-contentment-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 0.5rem;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.planet-contentment-row--subtotal {
+  font-weight: 600;
+  padding-top: 0.25rem;
+  margin-top: 0.15rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.planet-contentment-row--positive .planet-contentment-value {
+  font-weight: 600;
+}
+
+.planet-contentment-row--negative .planet-contentment-value {
+  font-weight: 600;
+}
+
+.planet-contentment-label {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.planet-contentment-reason {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+}
+
+.planet-contentment-value {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.planet-contentment-threshold-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+  border-left: 2px solid var(--accent-red, #c45c5c);
+  padding-left: 0.45rem;
+}
+
 .planet-great-works {
   margin: 0.5rem 0 0.75rem;
   padding: 0.55rem 0.65rem;
