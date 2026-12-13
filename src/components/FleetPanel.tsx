@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SHIP_INFO } from '../game/constants'
 import { formatAffordabilityHint } from '../game/affordability'
 import { formatShipyardRequirementHint, getShipCost } from '../game/engine'
@@ -31,6 +31,8 @@ import type { ShipType } from '../game/types'
 import { getMandateFocus } from '../game/mandateGuide'
 import { useFleetPower, useGameStore, useProductionRates, useTechModifiers } from '../store/gameStore'
 import { AffordabilityCostButton } from './AffordabilityCost'
+import { BattleReportsModal } from './BattleReportsModal'
+import { useKeyboardShortcuts } from './KeyboardShortcutsProvider'
 
 export function FleetPanel() {
   const fleet = useGameStore((s) => s.fleet)
@@ -60,10 +62,36 @@ export function FleetPanel() {
     [fleet, resources, planets, selectedPlanetId, mods]
   )
   const queueEtas = useMemo(() => computeShipyardQueueEtas(shipyardBuild), [shipyardBuild])
+  const battleReportCount = useGameStore((s) => s.battleReports.length)
+  const [showBattleReports, setShowBattleReports] = useState(false)
+  const [initialReportId, setInitialReportId] = useState<string | null>(null)
+  const battleReportsOpenRef = useRef<HTMLButtonElement>(null)
+  const { registerBattleReportsOpener } = useKeyboardShortcuts()
+
+  const openBattleReports = useCallback((reportId?: string) => {
+    setInitialReportId(reportId ?? null)
+    setShowBattleReports(true)
+  }, [])
+
+  useEffect(() => {
+    registerBattleReportsOpener((reportId?: string) => openBattleReports(reportId))
+    return () => registerBattleReportsOpener(null)
+  }, [openBattleReports, registerBattleReportsOpener])
 
   return (
     <section className={`panel fleet-panel${mandateFocus === 'fleet' ? ' mandate-focus' : ''}`}>
-      <h2>{LORE.fleetTitle}</h2>
+      <div className="fleet-panel-header">
+        <h2>{LORE.fleetTitle}</h2>
+        <button
+          ref={battleReportsOpenRef}
+          type="button"
+          className="btn btn-ghost btn-compact fleet-battle-reports-btn"
+          data-testid="fleet-battle-reports-open"
+          onClick={() => openBattleReports()}
+        >
+          Battle reports{battleReportCount > 0 ? ` (${battleReportCount})` : ''}
+        </button>
+      </div>
       <div className="fleet-summary" data-testid="fleet-strength-summary">
         <div className="fleet-summary-stats">
           <span>Voidships Commissioned: {fleetSummary.totalShips}</span>
@@ -325,6 +353,16 @@ export function FleetPanel() {
           })}
         </div>
       </div>
+      {showBattleReports && (
+        <BattleReportsModal
+          initialReportId={initialReportId}
+          restoreFocusRef={battleReportsOpenRef}
+          onClose={() => {
+            setShowBattleReports(false)
+            setInitialReportId(null)
+          }}
+        />
+      )}
     </section>
   )
 }

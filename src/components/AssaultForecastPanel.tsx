@@ -1,6 +1,7 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { SHIP_INFO } from '../game/constants'
 import { ASSAULT_FORECAST_UI_SAMPLES, buildAssaultForecast } from '../game/assaultForecast'
+import { fleetToShipCounts } from '../game/battleReports'
 import { useFleetPower, useGameStore, useTechModifiers } from '../store/gameStore'
 import type { ShipType } from '../game/types'
 
@@ -39,6 +40,16 @@ export function AssaultForecastPanel({ planetId }: { planetId: string }) {
     fleetAlloyPlating,
     fleetPower,
   ])
+
+  const setCachedAssaultForecast = useGameStore((s) => s.setCachedAssaultForecast)
+
+  useEffect(() => {
+    if (!forecast) return
+    setCachedAssaultForecast(planetId, {
+      successChance: forecast.successChance,
+      expectedLosses: fleetToShipCounts(forecast.expectedLosses),
+    })
+  }, [forecast, planetId, setCachedAssaultForecast])
 
   if (!forecast) return null
 

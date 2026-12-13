@@ -52,6 +52,7 @@ export function QuickJumpPalette({ onClose, restoreFocusRef }: QuickJumpPaletteP
     openImperialLedger,
     openWorldsRoster,
     openFleetsRoster,
+    openBattleReports,
   } = useKeyboardShortcuts()
 
   const [query, setQuery] = useState('')
@@ -81,12 +82,14 @@ export function QuickJumpPalette({ onClose, restoreFocusRef }: QuickJumpPaletteP
         openImperialLedger,
         openWorldsRoster,
         openFleetsRoster,
+        openBattleReports,
         openShortcuts,
         scrollToPanelDigit: scrollToPanelShortcut,
       })
     },
     [
       onClose,
+      openBattleReports,
       openFleetsRoster,
       openImperialLedger,
       openShortcuts,

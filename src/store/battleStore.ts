@@ -146,7 +146,8 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
       losses,
       result,
       orbital.pendingSetup.planetName,
-      orbital.pendingSetup.planetId
+      orbital.pendingSetup.planetId,
+      orbital.doctrine
     )
 
     const fleetAfter = useGameStore.getState().fleet
@@ -184,18 +185,22 @@ export const useBattleStore = create<BattleStore>((set, get) => ({
       Math.floor(orbital.originalDefenseRating * (1 - result.defenseSuppression))
     )
 
+    const battle = createBattle({
+      ...setup,
+      fleetPower: getFleetPower(game.fleet, mods),
+      defenseRating: groundDefense,
+      deploymentMult: result.deploymentMult,
+      legionDamageMult: result.legionDamageMult,
+      orbitalChronicle: result.chronicle,
+      fleetBattleDoctrine: game.fleetBattleDoctrine,
+      fleetBattleXp: game.fleetBattleXp,
+      fleetAlloyPlating: game.fleetAlloyPlating,
+    })
+    const defenderLegions = battle.units.filter((u) => u.team === 'enemy').length
+    game.noteGroundBattleStarted(defenderLegions)
+
     set({
-      battle: createBattle({
-        ...setup,
-        fleetPower: getFleetPower(game.fleet, mods),
-        defenseRating: groundDefense,
-        deploymentMult: result.deploymentMult,
-        legionDamageMult: result.legionDamageMult,
-        orbitalChronicle: result.chronicle,
-        fleetBattleDoctrine: game.fleetBattleDoctrine,
-        fleetBattleXp: game.fleetBattleXp,
-        fleetAlloyPlating: game.fleetAlloyPlating,
-      }),
+      battle,
       orbital: null,
       isDragging: false,
     })

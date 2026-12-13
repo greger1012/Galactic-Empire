@@ -123,6 +123,7 @@ function midV2State(): PersistedGameState {
     selectedSystemId: FOUNDING_SYSTEM_ID,
     stellarMapView: 'galaxy',
     victoryBannerDismissed: false,
+    strategicReserveFloors: initial.strategicReserveFloors,
   }
 }
 
@@ -350,7 +351,7 @@ export function buildV8MidGameFixture(): MandateSaveFile {
   }
 }
 
-/** Version 9 mid-game — current full envelope. */
+/** Version 9 mid-game — merchant guild envelope. */
 export function buildV9MidGameFixture(): MandateSaveFile {
   const v8 = buildV8MidGameFixture()
   return {
@@ -359,6 +360,19 @@ export function buildV9MidGameFixture(): MandateSaveFile {
     state: {
       ...v8.state,
       merchantGuild: createDefaultMerchantGuild(),
+    },
+  }
+}
+
+/** Version 10 mid-game — current full envelope. */
+export function buildV10MidGameFixture(): MandateSaveFile {
+  const v9 = buildV9MidGameFixture()
+  return {
+    ...v9,
+    version: 10,
+    state: {
+      ...v9.state,
+      battleReports: [],
     },
   }
 }

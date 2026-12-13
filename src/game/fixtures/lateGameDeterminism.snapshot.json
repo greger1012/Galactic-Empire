@@ -3374,5 +3374,620 @@
     ],
     "active": [],
     "cyclesUntilRefresh": 5
-  }
+  },
+  "battleReports": [
+    {
+      "id": "battle-report-200-220",
+      "cycle": 200,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-51",
+      "locationName": "Bench Throne 52",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 52 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 0,
+      "garrisonLevel": 3,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-199-219",
+      "cycle": 199,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-35",
+      "locationName": "Bench Throne 36",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 36 garrison & defense grid",
+      "outcome": "repelled",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 2,
+      "garrisonLevel": 3
+    },
+    {
+      "id": "battle-report-199-218",
+      "cycle": 199,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-19",
+      "locationName": "Bench Throne 20",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 20 garrison & defense grid",
+      "outcome": "repelled",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 1,
+      "garrisonLevel": 3
+    },
+    {
+      "id": "battle-report-199-217",
+      "cycle": 199,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-8",
+      "locationName": "Bench Throne 9",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 9 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 2,
+      "garrisonLevel": 0,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-199-216",
+      "cycle": 199,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-6",
+      "locationName": "Bench Throne 7",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 7 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 0,
+      "garrisonLevel": 2,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-198-215",
+      "cycle": 198,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-14",
+      "locationName": "Bench Throne 15",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 15 garrison & defense grid",
+      "outcome": "repelled",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 2,
+      "garrisonLevel": 2
+    },
+    {
+      "id": "battle-report-197-214",
+      "cycle": 197,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-3",
+      "locationName": "Bench Throne 4",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 4 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 0,
+      "garrisonLevel": 3,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-195-213",
+      "cycle": 195,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-49",
+      "locationName": "Bench Throne 50",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 50 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 1,
+      "garrisonLevel": 1,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-195-212",
+      "cycle": 195,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-11",
+      "locationName": "Bench Throne 12",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 12 garrison & defense grid",
+      "outcome": "repelled",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 2,
+      "garrisonLevel": 3
+    },
+    {
+      "id": "battle-report-194-211",
+      "cycle": 194,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-16",
+      "locationName": "Bench Throne 17",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 17 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 1,
+      "garrisonLevel": 0,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-192-210",
+      "cycle": 192,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-13",
+      "locationName": "Bench Throne 14",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 14 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 1,
+      "garrisonLevel": 1,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-192-209",
+      "cycle": 192,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-4",
+      "locationName": "Bench Throne 5",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 5 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 1,
+      "garrisonLevel": 0,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-191-208",
+      "cycle": 191,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-7",
+      "locationName": "Bench Throne 8",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 8 garrison & defense grid",
+      "outcome": "repelled",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 1,
+      "garrisonLevel": 3
+    },
+    {
+      "id": "battle-report-190-207",
+      "cycle": 190,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-9",
+      "locationName": "Bench Throne 10",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 10 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 0,
+      "garrisonLevel": 1,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-185-206",
+      "cycle": 185,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-47",
+      "locationName": "Bench Throne 48",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 48 garrison & defense grid",
+      "outcome": "repelled",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 2,
+      "garrisonLevel": 3
+    },
+    {
+      "id": "battle-report-184-205",
+      "cycle": 184,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-41",
+      "locationName": "Bench Throne 42",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 42 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 2,
+      "garrisonLevel": 1,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-183-204",
+      "cycle": 183,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-51",
+      "locationName": "Bench Throne 52",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 52 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 0,
+      "garrisonLevel": 3,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-182-203",
+      "cycle": 182,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-18",
+      "locationName": "Bench Throne 19",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 19 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 0,
+      "garrisonLevel": 2,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-181-202",
+      "cycle": 181,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-21",
+      "locationName": "Bench Throne 22",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 22 garrison & defense grid",
+      "outcome": "breached",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 0,
+      "garrisonLevel": 1,
+      "lootSummary": "Mandate stockpiles raided; planetary unrest increased."
+    },
+    {
+      "id": "battle-report-175-201",
+      "cycle": 175,
+      "kind": "borderRaid",
+      "locationPlanetId": "bench-throne-19",
+      "locationName": "Bench Throne 20",
+      "attackerLabel": "Kryll",
+      "defenderLabel": "Bench Throne 20 garrison & defense grid",
+      "outcome": "repelled",
+      "playerFleetBefore": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "playerFleetAfter": {
+        "scout": 0,
+        "frigate": 0,
+        "destroyer": 0,
+        "carrier": 0,
+        "battleship": 0
+      },
+      "veterancyXpBefore": 0,
+      "veterancyXpAfter": 0,
+      "veterancyRankBefore": "green",
+      "veterancyRankAfter": "green",
+      "defenseGridLevel": 1,
+      "garrisonLevel": 3
+    }
+  ]
 }

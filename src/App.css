@@ -4719,6 +4719,130 @@
   }
 }
 
+.fleet-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.fleet-panel-header h2 {
+  margin: 0;
+}
+
+.battle-reports-card {
+  max-width: min(920px, 96vw);
+  max-height: min(88vh, 720px);
+}
+
+.battle-reports-body {
+  overflow: auto;
+  max-height: calc(88vh - 7rem);
+}
+
+.battle-reports-layout {
+  display: grid;
+  grid-template-columns: minmax(11rem, 16rem) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.battle-reports-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.battle-reports-list-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+}
+
+.battle-reports-list-item--active,
+.battle-reports-list-item:hover {
+  background: rgba(120, 180, 255, 0.12);
+}
+
+.battle-reports-list-title {
+  display: block;
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+.battle-reports-list-meta {
+  display: block;
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.battle-report-losses-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  margin: 0.75rem 0;
+}
+
+.battle-report-losses-table th,
+.battle-report-losses-table td {
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  padding: 0.35rem 0.45rem;
+  text-align: left;
+}
+
+.battle-report-subhead {
+  font-weight: normal;
+  font-size: 0.68rem;
+}
+
+.battle-report-loss {
+  opacity: 0.85;
+}
+
+.battle-report-meta,
+.battle-report-defenses,
+.battle-report-orbital,
+.battle-report-ground,
+.battle-report-veterancy,
+.battle-report-doctrine,
+.battle-report-loot {
+  font-size: 0.78rem;
+  margin: 0.35rem 0;
+}
+
+.battle-report-forecast {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+}
+
+.battle-report-forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.35rem 1rem;
+  font-size: 0.78rem;
+}
+
+.event-battle-report-link {
+  margin-left: 0.5rem;
+}
+
+@media (max-width: 700px) {
+  .battle-reports-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 900px) {
   .game-layout {
     grid-template-columns: 1fr;

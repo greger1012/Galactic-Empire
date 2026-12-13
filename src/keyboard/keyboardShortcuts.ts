@@ -56,6 +56,7 @@ export function isModalShortcutContextActive(): boolean {
     document.querySelector('.worlds-roster-layer') != null ||
     document.querySelector('.fleets-roster-layer') != null ||
     document.querySelector('.imperial-ledger-layer') != null ||
+    document.querySelector('.battle-reports-layer') != null ||
     document.querySelector('.quick-jump-layer') != null
   )
 }
