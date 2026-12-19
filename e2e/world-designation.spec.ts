@@ -6,7 +6,7 @@ test('planet designation selector shows effect summary', async ({ page }) => {
   await expect(bar).toBeVisible({ timeout: 15_000 })
   const tutorial = page.locator('.tutorial-overlay')
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
 
@@ -25,7 +25,7 @@ test('planet designation selector shows effect summary', async ({ page }) => {
   await page.reload()
   await expect(bar).toBeVisible({ timeout: 15_000 })
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
   await expect(panel).toBeVisible({ timeout: 10_000 })

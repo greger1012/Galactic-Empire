@@ -22,6 +22,7 @@ import { ResourceBar } from './ResourceBar'
 import { BattleOverlay } from './BattleOverlay'
 import { OrbitalOverlay } from './OrbitalOverlay'
 import { TutorialOverlay } from './TutorialOverlay'
+import { TutorialGatedPanel } from './TutorialGatedPanel'
 import { KeyboardShortcutsProvider } from './KeyboardShortcutsProvider'
 
 export function Game() {
@@ -62,12 +63,12 @@ export function Game() {
   }, [])
 
   useEffect(() => {
-    if (invasionPaused || clockPaused || !tutorialCompleted) return
+    if (invasionPaused || clockPaused) return
     const interval = setInterval(() => {
       useGameStore.getState().advanceTick()
     }, TICK_INTERVAL_MS)
     return () => clearInterval(interval)
-  }, [clockPaused, invasionPaused, tutorialCompleted])
+  }, [clockPaused, invasionPaused])
 
   return (
     <KeyboardShortcutsProvider>
@@ -75,8 +76,12 @@ export function Game() {
       <div className="stars" />
       <div className="scanlines" />
       <ResourceBar />
-      <ChronicleTrackerStrip />
-      <FactionPulseIndicator />
+      <TutorialGatedPanel region="chronicle-tracker">
+        <ChronicleTrackerStrip />
+      </TutorialGatedPanel>
+      <TutorialGatedPanel region="faction-pulse">
+        <FactionPulseIndicator />
+      </TutorialGatedPanel>
       {gameWon && !victoryBannerDismissed && (
         <div className="victory-banner">
           <h2>
@@ -95,14 +100,30 @@ export function Game() {
 
       <main className="game-layout">
         <div className="left-column">
-          <MandateGuide />
-          <GalacticMandatePanel />
-          <ChroniclePanel />
-          <GalaxyMap />
-          <RivalMandatePanel />
-          <TradeExchangePanel />
-          <MerchantGuildPanel />
-          <EventLog />
+          <TutorialGatedPanel region="mandate-guide">
+            <MandateGuide />
+          </TutorialGatedPanel>
+          <TutorialGatedPanel region="galactic-mandate">
+            <GalacticMandatePanel />
+          </TutorialGatedPanel>
+          <TutorialGatedPanel region="chronicle-panel">
+            <ChroniclePanel />
+          </TutorialGatedPanel>
+          <TutorialGatedPanel region="galaxy-panel">
+            <GalaxyMap />
+          </TutorialGatedPanel>
+          <TutorialGatedPanel region="rival-mandate">
+            <RivalMandatePanel />
+          </TutorialGatedPanel>
+          <TutorialGatedPanel region="trade-exchange">
+            <TradeExchangePanel />
+          </TutorialGatedPanel>
+          <TutorialGatedPanel region="merchant-guild">
+            <MerchantGuildPanel />
+          </TutorialGatedPanel>
+          <TutorialGatedPanel region="event-log">
+            <EventLog />
+          </TutorialGatedPanel>
         </div>
         <div className="right-column">
           <PlanetPanel />

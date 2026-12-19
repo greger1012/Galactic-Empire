@@ -2,13 +2,13 @@ import { LORE } from './lore'
 import type { TutorialState } from './types'
 
 export type TutorialStepId =
-  | 'welcome'
-  | 'mandateCycles'
-  | 'throneWorld'
-  | 'voidArmada'
-  | 'stellarCartograph'
-  | 'firstMandate'
-  | 'ready'
+  | 'stockpile'
+  | 'developWorld'
+  | 'beginInquiry'
+  | 'commissionHull'
+  | 'chartStars'
+  | 'imperialLedger'
+  | 'takeCommand'
 
 export interface TutorialStep {
   id: TutorialStepId
@@ -16,62 +16,65 @@ export interface TutorialStep {
   body: string
   /** Matches `data-tutorial-id` on a panel for spotlight */
   highlight?: string
+  /** CSS selector for "Show me" scroll target; defaults to highlight */
+  scrollTarget?: string
 }
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
   {
-    id: 'welcome',
-    title: 'Warden of the Iron Sun',
-    body:
-      `You command the ${LORE.empireDefaultName} from ${LORE.homePlanetName}. ` +
-      'This briefing walks the throne-interface in a few minutes. You can replay it anytime from the footer.',
-  },
-  {
-    id: 'mandateCycles',
-    title: 'Mandate cycles & resources',
+    id: 'stockpile',
+    title: 'Read your stockpile',
     highlight: 'resource-bar',
     body:
-      `Time advances in ${LORE.cycleLabel.toLowerCase()}s while you play. Watch Adamant, Lumin, Sustenance, and Sovereign Marks ` +
-      'at the top — buildings on your worlds produce them each cycle. Hover a resource for its meaning.',
+      `Mandate cycles advance while you command. Scan Adamant, Lumin, Sustenance, and Sovereign Marks along the top — ` +
+      'throne worlds feed the treasury each cycle. Focus any resource chip to continue.',
   },
   {
-    id: 'throneWorld',
-    title: 'Develop your throne world',
+    id: 'developWorld',
+    title: 'Strengthen your throne world',
     highlight: 'planet-panel',
     body:
-      'The planetary panel lists structures you can raise or upgrade. Start with a Throne Node (command center) for Noospheric insight, ' +
-      'then orbital drydocks when you are ready to expand the void armada. Costs are paid from your imperial stockpile.',
+      `On ${LORE.homePlanetName}, raise or upgrade a production structure — a Throne Node opens Noospheric inquiry, ` +
+      'orbital drydocks commission hulls. Pick one upgrade below when costs allow.',
   },
   {
-    id: 'voidArmada',
-    title: 'Armada & inquiry',
-    highlight: 'fleet-research',
+    id: 'beginInquiry',
+    title: 'Open a research discipline',
+    highlight: 'research-panel',
+    scrollTarget: '[data-tutorial-id="research-panel"]',
     body:
-      'Order voidships in the Void Forge panel — each hull assembles over mandate cycles, and up to five keels may wait in the forge queue. ' +
-      'Direct Noospheric inquiry in the research panel — insight flows from Throne Node tiers and tech.',
+      'Direct Noospheric inquiry toward any tier-one discipline. Insight accrues each cycle once a project is active.',
   },
   {
-    id: 'stellarCartograph',
-    title: 'Stellar Cartograph',
+    id: 'commissionHull',
+    title: 'Queue a voidship',
+    highlight: 'fleet-panel',
+    scrollTarget: '[data-tutorial-id="fleet-panel"]',
+    body:
+      'In the Void Forge, commission a hull beyond your starting Spectre Corvettes. Keels may queue while others assemble.',
+  },
+  {
+    id: 'chartStars',
+    title: 'Study a neighboring world',
     highlight: 'galaxy-panel',
     body:
-      'The Stellar Cartograph spans twelve star systems. Use Galactic chart and Star system views — drag to pan, scroll to zoom. ' +
-      'Open Helios Corridor, select a contested world, then issue a Mandate of Conquest when your armada is ready. Clearing a system charts neighboring stars.',
+      'Open the Stellar Cartograph and select a world that is not your throne — drag to pan, scroll to zoom. ' +
+      'You need only inspect a neighbor for now.',
   },
   {
-    id: 'firstMandate',
-    title: 'First Mandate Briefing',
-    highlight: 'mandate-guide',
+    id: 'imperialLedger',
+    title: 'Review the Imperial Ledger',
+    highlight: 'resource-bar',
+    scrollTarget: '[data-testid="imperial-ledger-open"]',
     body:
-      'The checklist below tracks your opening objectives: infrastructure, a voidship order beyond your scouts, your first assault, and research. ' +
-      'Forge orders count before the hull joins the armada. Highlighted panels match the current objective.',
+      'Open the Imperial Ledger from the header to see cycle flows, tithe pressure, and treasury posture — the economy obeys these ledgers.',
   },
   {
-    id: 'ready',
+    id: 'takeCommand',
     title: 'The mandate is yours',
     body:
-      'Rival factions pulse every 15 cycles. Follow Imperial Cartography to secure Helios Corridor, chart hyperlanes, and push into neighboring stars. ' +
-      'Begin when you are ready — the First Mandate Briefing and cartography panels guide your next clicks.',
+      'The First Mandate Briefing tracks longer objectives. Rival mandates stir every fifteen cycles — chart Helios Corridor, ' +
+      'then press Take command when you are ready for the full throne interface.',
   },
 ]
 

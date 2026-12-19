@@ -35,6 +35,7 @@ import { ResourceBarItem } from './ResourceBarItem'
 import { useEconomyCycleSnapshot, useGameStore } from '../store/gameStore'
 import { useKeyboardShortcuts } from './KeyboardShortcutsProvider'
 import { isModalShortcutContextActive } from '../keyboard/keyboardShortcuts'
+import { isTutorialRegionVisible } from '../game/tutorialUi'
 
 const RESOURCE_ICONS: Record<ResourceType, string> = {
   minerals: '⛏️',
@@ -98,7 +99,13 @@ export function ResourceBar() {
     registerImperialLedgerOpener(openImperialLedger)
     return () => registerImperialLedgerOpener(null)
   }, [openImperialLedger, registerImperialLedgerOpener])
-  const tutorialCompleted = useGameStore((s) => s.tutorial.completed)
+  const tutorial = useGameStore((s) => s.tutorial)
+  const tutorialCompleted = tutorial.completed
+  const markTutorialLedgerOpened = useGameStore((s) => s.markTutorialLedgerOpened)
+  const showHeaderPolicy = isTutorialRegionVisible('header-policy', tutorial)
+  const showHeaderRosters = isTutorialRegionVisible('header-rosters', tutorial)
+  const showHeaderLedger = isTutorialRegionVisible('header-ledger', tutorial)
+  const showHeaderShortcuts = isTutorialRegionVisible('header-shortcuts', tutorial)
   const clockPaused = useGameStore((s) => s.paused)
   const togglePause = useGameStore((s) => s.togglePause)
   const selectPlanet = useGameStore((s) => s.selectPlanet)
@@ -129,6 +136,7 @@ export function ResourceBar() {
         <span className="active-system-context" title="Stellar cartograph focus">
           📍 {activeSystem.name} · {activeSystem.starLabel} · {activeSystem.viewLabel}
         </span>
+        {showHeaderPolicy && (
         <div className="tithe-control" data-testid="tithe-control">
           <label className="tithe-control-label" htmlFor="empire-tithe-rate">
             Imperial tithe
@@ -151,6 +159,8 @@ export function ResourceBar() {
             {formatTitheEffectSummary(titheRate)}
           </span>
         </div>
+        )}
+        {showHeaderPolicy && (
         <div className="edicts-control" data-testid="edicts-control">
           <label className="edicts-control-label" htmlFor="empire-imperial-edict">
             Imperial edict
@@ -184,8 +194,10 @@ export function ResourceBar() {
             </span>
           )}
         </div>
+        )}
       </div>
       <div className="resources">
+        {showHeaderPolicy && (
         <div
           className="resource-item war-weariness-indicator"
           data-testid="war-weariness-indicator"
@@ -203,6 +215,7 @@ export function ResourceBar() {
             </span>
           </span>
         </div>
+        )}
         {RESOURCE_TYPES.map((key) => (
           <ResourceBarItem
             key={key}
@@ -242,16 +255,22 @@ export function ResourceBar() {
           </span>
         )}
         <LastSavedIndicator />
+        {showHeaderLedger && (
         <button
           ref={imperialLedgerOpenRef}
           type="button"
           className="btn btn-ghost"
           data-testid="imperial-ledger-open"
-          onClick={() => setShowImperialLedger(true)}
+          onClick={() => {
+            markTutorialLedgerOpened()
+            setShowImperialLedger(true)
+          }}
           aria-haspopup="dialog"
         >
           Imperial Ledger
         </button>
+        )}
+        {showHeaderRosters && (
         <button
           ref={worldsRosterOpenRef}
           type="button"
@@ -263,6 +282,8 @@ export function ResourceBar() {
         >
           Worlds roster
         </button>
+        )}
+        {showHeaderRosters && (
         <button
           ref={fleetsRosterOpenRef}
           type="button"
@@ -274,6 +295,7 @@ export function ResourceBar() {
         >
           Fleets roster
         </button>
+        )}
         <MandateSaveControls />
         <button
           type="button"
@@ -285,6 +307,7 @@ export function ResourceBar() {
         >
           {clockPaused ? 'Resume' : 'Pause'}
         </button>
+        {showHeaderShortcuts && (
         <button
           type="button"
           className="btn btn-ghost"
@@ -295,6 +318,7 @@ export function ResourceBar() {
         >
           ? Shortcuts
         </button>
+        )}
         <button
           className="btn btn-ghost"
           onClick={() => setShowNewMandateConfirm(true)}
