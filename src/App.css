@@ -1438,38 +1438,28 @@
   50% { opacity: 0.85; }
 }
 
-/* Warden tutorial */
+/* Warden tutorial — non-blocking guided coach */
 .tutorial-overlay {
   position: fixed;
-  inset: 0;
-  z-index: 10050;
-  pointer-events: none;
-}
-
-.tutorial-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(6, 10, 18, 0.72);
-  pointer-events: auto;
-}
-
-.tutorial-overlay--spotlight .tutorial-backdrop {
-  background: transparent;
-  pointer-events: none;
-}
-
-.tutorial-dialog {
-  position: absolute;
   left: 50%;
   bottom: max(1.25rem, env(safe-area-inset-bottom));
   transform: translateX(-50%);
+  z-index: 10050;
   width: min(520px, calc(100vw - 2rem));
-  max-height: min(70vh, 520px);
-  overflow-y: auto;
+  pointer-events: none;
+}
+
+.tutorial-coach {
   pointer-events: auto;
+  max-height: min(70vh, 420px);
+  overflow-y: auto;
   margin: 0;
-  z-index: 2;
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.55);
+  outline: none;
+}
+
+.tutorial-overlay--spotlight {
+  z-index: 10040;
 }
 
 .tutorial-dialog-header {
@@ -1502,8 +1492,17 @@
 
 .tutorial-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+
+.tutorial-waiting-hint {
+  flex: 1 1 12rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: right;
 }
 
 [data-tutorial-id].tutorial-spotlight {

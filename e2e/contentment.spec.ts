@@ -6,7 +6,7 @@ test('shows populace contentment on the selected throne world', async ({ page })
   await expect(bar).toBeVisible({ timeout: 15_000 })
   const tutorial = page.locator('.tutorial-overlay')
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
   const panel = page.locator('.planet-panel')

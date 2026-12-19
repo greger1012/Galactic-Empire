@@ -9,7 +9,7 @@ test('resource bar controls stay visible without overlap at 1024px', async ({ pa
 
   const tutorial = page.locator('.tutorial-overlay')
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
 

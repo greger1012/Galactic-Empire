@@ -60,6 +60,10 @@ import {
 } from '../game/conquestAssessment'
 import { type CombatBriefingId, DEFAULT_COMBAT_TUTORIAL } from '../game/combatTutorial'
 import { TUTORIAL_STEPS } from '../game/tutorial'
+import {
+  EMPTY_TUTORIAL_SESSION,
+  type TutorialSessionSignals,
+} from '../game/tutorialProgress'
 import { WIN_CHRONICLE } from '../game/lore'
 import {
   TECHS,
@@ -296,6 +300,8 @@ interface GameActions {
   completeTutorial: () => void
   skipTutorial: () => void
   reopenTutorial: () => void
+  markTutorialStockpileViewed: () => void
+  markTutorialLedgerOpened: () => void
   dismissCombatBriefing: (id: CombatBriefingId) => void
   resetCombatBriefings: () => void
   applyOrbitalEngagementResult: (
@@ -333,6 +339,8 @@ interface SessionUIState {
   pendingAssaultDraft: AssaultBattleDraft | null
   /** Last assault-forecast panel numbers for the selected target (UI session only). */
   cachedAssaultForecast: { planetId: string; snapshot: BattleForecastSnapshot } | null
+  /** Session-only guided tutorial milestones; not persisted. */
+  tutorialSession: TutorialSessionSignals
 }
 
 type GameStore = GameState & GameActions & SessionUIState
@@ -397,6 +405,7 @@ export const useGameStore = create<GameStore>()(
       paused: false,
       pendingAssaultDraft: null,
       cachedAssaultForecast: null,
+      tutorialSession: { ...EMPTY_TUTORIAL_SESSION },
 
       selectPlanet: (planetId) => {
         const planet = get().planets.find((p) => p.id === planetId)
@@ -1671,6 +1680,7 @@ export const useGameStore = create<GameStore>()(
           paused: false,
           pendingAssaultDraft: null,
           cachedAssaultForecast: null,
+          tutorialSession: { ...EMPTY_TUTORIAL_SESSION },
         }),
 
       setEmpireName: (name) => set({ empireName: name }),
@@ -1922,17 +1932,34 @@ export const useGameStore = create<GameStore>()(
             completed: true,
             stepIndex: TUTORIAL_STEPS.length - 1,
           },
+          tutorialSession: { ...EMPTY_TUTORIAL_SESSION },
         })),
 
       skipTutorial: () =>
         set((s) => ({
           tutorial: { ...s.tutorial, completed: true },
+          tutorialSession: { ...EMPTY_TUTORIAL_SESSION },
         })),
 
       reopenTutorial: () =>
         set({
           tutorial: { completed: false, stepIndex: 0 },
+          tutorialSession: { ...EMPTY_TUTORIAL_SESSION },
         }),
+
+      markTutorialStockpileViewed: () =>
+        set((s) =>
+          s.tutorialSession.stockpileViewed
+            ? s
+            : { tutorialSession: { ...s.tutorialSession, stockpileViewed: true } }
+        ),
+
+      markTutorialLedgerOpened: () =>
+        set((s) =>
+          s.tutorialSession.ledgerOpened
+            ? s
+            : { tutorialSession: { ...s.tutorialSession, ledgerOpened: true } }
+        ),
 
       dismissCombatBriefing: (id) =>
         set((s) => ({

@@ -12,6 +12,7 @@ import {
   getResearchProgressPercent,
 } from '../game/researchProgress'
 import { getEmpireNoosphereSummary, getMandateFocus } from '../game/mandateGuide'
+import { isTutorialRegionVisible } from '../game/tutorialUi'
 import { useMemo } from 'react'
 import { useGameStore, useResearchRate } from '../store/gameStore'
 
@@ -28,6 +29,8 @@ export function ResearchPanel() {
     [planets, researched]
   )
   const mandateFocus = useGameStore((s) => getMandateFocus(s))
+  const tutorial = useGameStore((s) => s.tutorial)
+  if (!isTutorialRegionVisible('research-panel', tutorial)) return null
 
   const current = research.current ? TECHS[research.current as TechId] : null
   const progressPct = current
@@ -40,7 +43,10 @@ export function ResearchPanel() {
     : null
 
   return (
-    <section className={`panel research-panel${mandateFocus === 'research' ? ' mandate-focus' : ''}`}>
+    <section
+      className={`panel research-panel${mandateFocus === 'research' ? ' mandate-focus' : ''}`}
+      data-tutorial-id="research-panel"
+    >
       <h2>Noospheric Research</h2>
       <p className="research-empire-rate">
         Empire: {noosphere.throneNodeTiers} throne-node tiers · {noosphere.insightPerCycle.toFixed(1)}{' '}

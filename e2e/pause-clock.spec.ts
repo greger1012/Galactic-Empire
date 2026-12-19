@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 async function skipTutorialIfVisible(page: import('@playwright/test').Page) {
   const tutorial = page.locator('.tutorial-overlay')
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
 }
@@ -25,35 +25,35 @@ test('pause holds cycle and resources, resume continues', async ({ page }) => {
     .poll(async () => parseCycleFromBar(await tickText()), { timeout: 8_000 })
     .toBeGreaterThan(0)
 
-  const cycleBefore = parseCycleFromBar(await tickText())
-  const adamantBefore = await bar
-    .locator('.resource-item[data-resource="minerals"] .resource-value')
-    .innerText()
-
   const pauseButton = bar.getByRole('button', { name: 'Pause mandate clock', pressed: false })
   await pauseButton.click()
   await expect(bar.getByTestId('mandate-clock-paused')).toBeVisible()
   await expect(bar.getByRole('button', { name: 'Resume mandate clock', pressed: true })).toBeVisible()
 
+  const cyclePaused = parseCycleFromBar(await tickText())
+  const adamantPausedBaseline = await bar
+    .locator('.resource-item[data-resource="minerals"] .resource-value')
+    .innerText()
+
   await page.waitForTimeout(2_500)
 
-  expect(parseCycleFromBar(await tickText())).toBe(cycleBefore)
+  expect(parseCycleFromBar(await tickText())).toBe(cyclePaused)
   const adamantPaused = await bar
     .locator('.resource-item[data-resource="minerals"] .resource-value')
     .innerText()
-  expect(adamantPaused).toBe(adamantBefore)
+  expect(adamantPaused).toBe(adamantPausedBaseline)
 
   await bar.getByRole('button', { name: 'Resume mandate clock', pressed: true }).click()
   await expect(bar.getByTestId('mandate-clock-paused')).toHaveCount(0)
 
   await expect
     .poll(async () => parseCycleFromBar(await tickText()), { timeout: 5_000 })
-    .toBeGreaterThan(cycleBefore)
+    .toBeGreaterThan(cyclePaused)
   await expect
     .poll(
       async () =>
         bar.locator('.resource-item[data-resource="minerals"] .resource-value').innerText(),
       { timeout: 5_000 },
     )
-    .not.toBe(adamantBefore)
+    .not.toBe(adamantPausedBaseline)
 })

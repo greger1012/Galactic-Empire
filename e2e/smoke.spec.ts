@@ -16,7 +16,7 @@ test('new mandate confirm cancel keeps current progress', async ({ page }) => {
   await expect(bar).toBeVisible({ timeout: 15_000 })
   const tutorial = page.locator('.tutorial-overlay')
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
   const empireName = await bar.locator('.empire-name').innerText()
@@ -34,7 +34,7 @@ test('new mandate enter with cancel focused does not reset', async ({ page }) =>
   await expect(bar).toBeVisible({ timeout: 15_000 })
   const tutorial = page.locator('.tutorial-overlay')
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
   const empireName = await bar.locator('.empire-name').innerText()
@@ -53,7 +53,7 @@ test('rejects garbage import and leaves mandate unchanged', async ({ page }) => 
   await expect(bar).toBeVisible({ timeout: 15_000 })
   const tutorial = page.locator('.tutorial-overlay')
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
   const empireName = await bar.locator('.empire-name').innerText()
@@ -77,7 +77,7 @@ test('chronicle topic filter shows only that topic and All restores the log', as
   await expect(bar).toBeVisible({ timeout: 15_000 })
   const tutorial = page.locator('.tutorial-overlay')
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
   await page.locator('.mandate-save-input').setInputFiles({
@@ -121,7 +121,7 @@ test('unaffordable commission shows Need more resource hint', async ({ page }) =
   await expect(bar).toBeVisible({ timeout: 15_000 })
   const tutorial = page.locator('.tutorial-overlay')
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
   const carrierButton = page
@@ -141,7 +141,7 @@ test('resource bar tooltip shows detail on hover and focus', async ({ page }) =>
   await expect(bar).toBeVisible({ timeout: 15_000 })
   const tutorial = page.locator('.tutorial-overlay')
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
   const adamant = bar.locator('.resource-item[data-resource="minerals"]')
@@ -166,7 +166,7 @@ test('export save updates last-saved indicator', async ({ page }) => {
   await expect(bar).toBeVisible({ timeout: 15_000 })
   const tutorial = page.locator('.tutorial-overlay')
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
   const indicator = page.getByTestId('last-saved-indicator')
@@ -180,5 +180,5 @@ test('shows warden tutorial on a fresh mandate', async ({ page }) => {
   await page.evaluate(() => localStorage.removeItem('galactic-empire-save-v2'))
   await page.reload()
   await expect(page.locator('.tutorial-overlay')).toBeVisible({ timeout: 15_000 })
-  await expect(page.locator('#tutorial-title')).toContainText('Warden of the Iron Sun')
+  await expect(page.locator('#tutorial-title')).toContainText('Read your stockpile')
 })

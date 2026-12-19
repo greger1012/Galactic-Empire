@@ -29,6 +29,7 @@ import {
 import { getFleetSummary } from '../game/fleetSummary'
 import type { ShipType } from '../game/types'
 import { getMandateFocus } from '../game/mandateGuide'
+import { isTutorialRegionVisible } from '../game/tutorialUi'
 import { useFleetPower, useGameStore, useProductionRates, useTechModifiers } from '../store/gameStore'
 import { AffordabilityCostButton } from './AffordabilityCost'
 import { BattleReportsModal } from './BattleReportsModal'
@@ -78,8 +79,14 @@ export function FleetPanel() {
     return () => registerBattleReportsOpener(null)
   }, [openBattleReports, registerBattleReportsOpener])
 
+  const tutorial = useGameStore((s) => s.tutorial)
+  if (!isTutorialRegionVisible('fleet-panel', tutorial)) return null
+
   return (
-    <section className={`panel fleet-panel${mandateFocus === 'fleet' ? ' mandate-focus' : ''}`}>
+    <section
+      className={`panel fleet-panel${mandateFocus === 'fleet' ? ' mandate-focus' : ''}`}
+      data-tutorial-id="fleet-panel"
+    >
       <div className="fleet-panel-header">
         <h2>{LORE.fleetTitle}</h2>
         <button

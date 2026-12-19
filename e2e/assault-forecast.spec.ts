@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 async function dismissTutorial(page: import('@playwright/test').Page) {
   const tutorial = page.locator('.tutorial-overlay')
   if (await tutorial.isVisible()) {
-    await tutorial.getByRole('button', { name: 'Skip' }).click()
+    await tutorial.getByRole('button', { name: 'Skip tutorial' }).click()
     await expect(tutorial).toBeHidden()
   }
 }
